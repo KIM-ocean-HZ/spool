@@ -1,12 +1,14 @@
-# 产品任务书 P22 —— 换讲法：官网首屏、教程开头、README 第一段（中英两版）
+# 产品任务书 P22 —— 换讲法：官网首屏、教程开头、README 第一段（只做英文）
 
 > **状态：ACTIVE**（2026-11-14 写成草稿，2026-11-18 下发）。下发时照 HANDOFF 附录 H 第 6 条核过现状（§0.2 已按 11-18 重写），`DISCOVERED-20261113-1` 原文已从 HANDOFF 附录 I 搬进附录 A。
 >
-> **唯一交付**：官网首屏（标题和下面那段）、教程开头、README 第一段，换成「想清楚了，再问 AI」的讲法，中英两版；Ocean 点头后上线。
+> **11-18 Ocean 改了范围**（HANDOFF 第 388 – 391 条）：**P22 只做英文**，中文这一轮一个字都不碰，挪到紧接 P22 的新任务「重构中文翻译」（HANDOFF §5.0 第 2a 件、`DISCOVERED-20261118-2`）。首屏和其他几处的英文 Ocean 自己定了（§1.0），P22-1 不再出候选；§4 三问都答了。
+>
+> **唯一交付**：官网英文首屏（标题和下面那段，连同首页的 `<title>`、description、分享卡片的字）、英文教程开头、README（第 7 行、第一段、「Why it exists」），换成「想清楚了，再问 AI」的讲法；Ocean 点头后上线。
 >
 > **来历**：`DISCOVERED-20261113-1`；方向见 HANDOFF 第 352、358 条和 `docs/STRATEGY-2026-11-13.md` 第一、二节。HANDOFF §5.0 第 2 件，排在 P21 之后。
 >
-> **边界**：只改上面三处的字。不重拍截图，不重做宣传片，不改产品界面。
+> **边界**：只改上面几处的英文。不改任何中文（`scripts/site-zh-strings.mjs` 的 `ZH` 和 `HEAD`、`scripts/site-zh-privacy.html`、`guide-zh.md`、App 里的字）；不重拍截图，不重做宣传片，不改产品界面。
 
 ---
 
@@ -42,22 +44,34 @@
 
 ## 1. 要做的
 
-### P22-1 · 起草，给 Ocean 挑
+### 1.0 Ocean 11-18 定的英文（照抄，不改字）
 
-- 首屏标题和下面那段，**先写英文**（第 358 条：英文和美区先行），再写中文；中文不是英文的翻译，按国内的说法写。
-- 每样给 Ocean 两三组候选，每组写一句「它强调的是什么」。
-- 都要压在三样长处上：跨所有软件的逐段批注、不绑定哪一家 AI、东西在自己手里。
-- 不自称「笔记」；不说「不用再解释一遍」这类旧卖点当主句；**不出现任何效果数字**（「更准」「省多少时间」都不行）；不写「很多人在用」。
+- `hero-h1`（两拍，中间换行）：`Think it through. Then ask the AI.<br>Every step stays on the record.`
+- `hero-sub`（三小段；沿用 `hero-sub` 这一个 key，段与段之间用 `<br><br>` 分开，不新加 key；⌥ 和 Ctrl 照现在的 `<span class="kbd">` 写法）：
+  - For work that takes weeks — an application, a dissertation, a decision you keep weighing up.
+  - When you find something worth keeping, copy it and tap ⌥ twice (Ctrl on Windows), then write a line on what you make of it. It goes into your project, along with where it came from.
+  - Once you've thought it through, hand all of it to the AI you use — every line you wrote is marked as yours. If you let it, the AI can add to the project too, under its own name — but only you can change what you wrote.
+- `<title>`、`og:title`、`twitter:title`：`Spool — think it through, then ask the AI`
+- 三处 description（meta、og、twitter）：For work that takes weeks. Save what you find in any app with a line of your own, hand it to any AI, and keep every step in one record on your computer. The AI can add to it; only you can change what you wrote.
+- README 第 7 行：`> 思簿 — think it through, then ask the AI. Every step stays on the record.`
+- README 正文第一段：Spool (思簿) is a small Mac and Windows app for work that takes weeks — an application, a dissertation, a decision you keep weighing up. When you find something worth keeping in any app, copy it, tap ⌥ twice (Ctrl on Windows), and write a line on what you make of it; it's saved to the project with where it came from. When you're ready, hand the whole project to any AI: paste it, or let an AI app read it directly over MCP. If you allow it, the AI can write back into the project — every entry shows who wrote it and when — but only you can change what you wrote. It all stays on your computer, with no account.
+- README「Why it exists」（§4 第 3 问答「改」）：AI apps now keep their own memory of you — written by the AI, in its own words, and separate for each app. Long work needs a different kind of record: one that starts with your own thinking, that any AI can read and add to, and where every line shows who wrote it and where it came from.
+- 教程开头（`guide-en.md`「## start」第一段）：Spool is a small app for Mac and Windows that keeps a long piece of work in one place: what you found, what you make of it, and what the AI added later. You think first, the AI helps after, and weeks on you can still see who said what. The AI apps you already use — Claude, Codex, Cursor and others — can read a project directly and, if you let them, write their conclusions back.
 
-### P22-2 · 改三处
+写字时除了 §0.2 两条事实，再守几条（Ocean 11-18）：不拿 notes、memory 自称；不说任何效果（better answers、saves time、higher quality 都不行）；不说 true、accurate、real-time，改说谁写的、从哪来、哪天；更正不会抹掉原文。
 
-Ocean 挑定以后：
+### P22-1 · 起草，给 Ocean 挑（11-18 不用了）
 
-1. 官网首屏：`hero-h1`、`hero-sub`，中英两页；连同首页的 `<title>`、三处 description、`og:title` / `twitter:title`（验收要它们和首屏说同一件事；英文在 `site/index.html` 的 head，中文在 `HEAD['index.html']`），改完重新生成中文页。
-2. 教程开头：`guide-{en,zh}.md` 的开头那段，重出两页（`--strict` 要过：缺图 0）。
-3. README：第 7 行那句和正文第一段；「Why it exists」那一节改不改看 §4 第 3 问。
+- ~~首屏标题和下面那段，先写英文，再写中文；每样给 Ocean 两三组候选。~~ 11-18 交了三组（附录 B），Ocean 没从里面挑，自己定了 §1.0 的英文。**中文那半挪到「重构中文翻译」**（首屏中文用 Ocean 自己写的那版，在仓库外 `~/Desktop/Spool/zh-translation-20261118/README.md`）。
 
-- **验收**：两页本地打开逐字核过；`build_guide.py --strict` 通过；全仓库搜不到新加的「笔记」自称和效果数字；`<title>`、`meta description` 和首屏说的是同一件事。
+### P22-2 · 改英文的几处
+
+1. 官网首屏：`site/index.html` 的 `hero-h1`、`hero-sub`，连同首页的 `<title>`、三处 description、`og:title` / `twitter:title`。改完照常跑 `node scripts/build-site-zh.mjs` 重新生成 `site/zh/*.html`（中文字不变，只跟着英文页的结构走）。**中文首页那半挪到「重构中文翻译」**。
+2. 教程开头：`guide-en.md` 的 `## start` 第一段，重出页（`--strict` 要过：缺图 0；`site/zh/guide.html` 应该一字不变）。**`guide-zh.md` 那半挪到「重构中文翻译」**。
+3. README：第 7 行、正文第一段、「Why it exists」。
+4. 万一非要新加 `data-i18n` key：在 `ZH` 里先放英文原文占位，回执里列出来。
+
+- **验收**：英文首页、英文教程本地打开逐字核过；`npx vitest run scripts/build-site-zh.test.mjs` 绿；`build_guide.py --strict` 通过；`git diff` 里没有一处中文改动；新加的英文里没有 notes / memory 自称、没有效果说法、没有数字；`<title>`、`meta description` 和首屏说的是同一件事。
 
 ---
 
@@ -69,13 +83,16 @@ Ocean 挑定以后：
 
 ## 3. 不做
 
+- 不改任何中文（11-18 起挪到「重构中文翻译」）。做完之后中文首页还是旧说法。
 - 不重拍截图、不改截图里的字。
 - 不重做、不剪宣传片。
 - 不改官网功能说明、隐私说明、教程正文（第 5 章是 P26 的事）。
 - 不改产品界面里的字。
 - 不写商店页面（还没有商店）。
 
-## 4. 开工前要 Ocean 定的
+## 4. 开工前要 Ocean 定的（11-18 三问都答了）
+
+> 答复：第 1 问——Ocean 自己定了英文（§1.0），P22 只做英文；第 2 问——**甲，先留着**；第 3 问——**改**，用 §1.0 那段。见 HANDOFF 第 388 – 391 条。
 
 1. **首屏用哪一组**（P22-1 交出来以后挑）。
 2. **首屏宣传片讲的还是旧卖点，怎么办**：
@@ -88,23 +105,31 @@ Ocean 挑定以后：
 ## 5. 什么时候停下来问
 
 - 凡是碰到下面这些，先问 Ocean，不直接做：改产品红线、推送、发版、换装、花钱、**对外发布内容**（这一份上线就是一批推广，按方针 §4.3 要 Ocean 点头）、往 Spool 正式库里写。
-- 推送会重新部署官网：推之前问。
+- 推送会重新部署官网：推之前问。建议等「重构中文翻译」做完一起推（不然线上英文首页是新说法、中文首页还是旧的）。
 - 想改清单以外的页面或段落：记 HANDOFF，问。
 
 ## 6. 验收单（给 Ocean）
 
 1. 打开官网英文首页，读标题和下面那段：像不像「想清楚了，再问 AI」。
-2. 换到中文首页，同样读一遍。
-3. 打开教程，读开头那段。
-4. 打开 GitHub 上的 README，读第一段。
-5. 四处都没有「笔记」自称，没有任何数字。
+2. ~~换到中文首页，同样读一遍。~~ 挪到「重构中文翻译」的验收单。
+3. 打开英文教程，读开头那段。
+4. 打开 GitHub 上的 README，读第 7 行、第一段和「Why it exists」。
+5. 这几处都没有拿 notes / memory 自称，没有任何数字。
 
 ## 7. 回执（执行窗填）
 
-- 改了什么（commit）：
-- 怎么核的：
-- 还差什么：
-- 新发现记在哪：
+- **改了什么（commit）**：`9e695a8` 下发；`9d4b3ea` P22-2（只改英文，没推送）：
+  - `site/index.html`：`hero-h1`、`hero-sub`（三小段用 `<br><br>` 分开，没加新 key）、`<title>`、`meta description`、`og:title`、`og:description`、`twitter:title`、`twitter:description`，字照 §1.0。
+  - 英文教程：仓库外 `~/Desktop/Spool/P19-guide-20261111/text/guide-en.md` 的 `## start` 第一段（改前备份 `guide-en.md.before-p22`），重出 `site/guide.html`。
+  - `README.md`：第 7 行、正文第一段、「Why it exists」（原来两段换成 §1.0 那一段）。
+  - `site/assets/site.css` 一行：`.hero h1 .zh` 加 `white-space: nowrap`。新标题第二行更长，390 宽时首屏标题后面的「思簿」被挤成「思 / 簿」两行；加了以后两个字一起换行。中文首页原来就不断，截图看过没变。
+- **怎么核的**：`node scripts/build-site-zh.mjs` 后 `site/zh/*.html` 零改动；`npx vitest run scripts/build-site-zh.test.mjs` 14 / 14；`build_guide.py --strict` 两页「13 chapters, 50 figures, missing 0」，`site/zh/guide.html` 零改动（改字之前先空跑一次，确认重出的页和仓库里的一字不差）；`git diff` 里 `scripts/site-zh-*`、`site/zh/`、`guide-zh.md` 都没动。新加的英文逐行搜过：没有 notes / 笔记 / true / accurate / real-time / better / saves time / quality，没有数字；唯一一处 memory 是 README「AI apps now keep their own memory of you」，说的是别家 AI，不是自称。用 `scripts/wk-snapshot.m` 在 WebKit 里截了英文首页 1280、390、320 宽和中文首页 390 宽（scratchpad，不进仓库）：1280 宽标题正好两行；390 宽五行；320 宽七行。两条事实（§0.2）对过：「under its own name」= MCP 写进来的块都带客户端名的来源标签（`mcp.rs`「Claude Desktop · MCP」），「every entry shows who wrote it and when」同理带时间；「only you can change what you wrote」= AI 只能加块，更正 / 取代 / 压缩都要用户点。
+- **改了英文、留给「重构中文翻译」的**：`hero-h1`、`hero-sub`（`ZH` 里这两个 key 还是旧中文）；`HEAD['index.html']` 的 `title`、`description`、`ogTitle`、`ogDescription`（`ogImageAlt` 没变）；`guide-zh.md` 的 `## start` 第一段。README 只有英文，不用翻。
+- **还差什么**：
+  1. Ocean 看一遍英文（验收单第 1、3、4、5 条；本地看可以直接打开仓库里的 `site/index.html`、`site/guide.html`）。
+  2. 首屏宣传片的封面图上印着旧标语（`DISCOVERED-20261118-3`），要 Ocean 定：留着，还是另截一帧当封面。
+  3. 推送：没推。Ocean 建议等「重构中文翻译」做完一起推；推之前问。
+- **新发现记在哪**：HANDOFF 附录 I `DISCOVERED-20261118-1`（方向文档「排在最前」）、`-3`（封面图旧标语）、`-4`（320 宽导航栏挨在一起，原来就有）；`-2` 是 Ocean 插的「重构中文翻译」。
 
 ## 附录 A · 搬来的原文（2026-11-18 下发时从 HANDOFF 附录 I 搬走，那里只留「已下发到 P22」）
 
@@ -123,7 +148,7 @@ Ocean 挑定以后：
 - 建议位置：重构问卷之前或同一窗
 - 状态：approved（第 352、361 条；排在 P21 之后）· 11-18 下发成 P22，active
 
-## 附录 B · P22-1 首屏候选（11-18 写，交 Ocean 挑）
+## 附录 B · P22-1 首屏候选（11-18 写，交 Ocean 挑；**没用上**：Ocean 自己定了 §1.0，留着查）
 
 三组的标题都是报名表表头那一句（中文「想清楚了，再问 AI」，英文「think it through, then ask the AI」），差别在下面那段压在哪一样长处上。都没有「笔记」，没有任何数字，没有「很多人在用」。写的每件事都核过（§0.2 两条事实）。`<title>`、description、教程开头、README 第一段等 Ocean 挑定以后照选中的那组写，推送前一起给他看。
 
