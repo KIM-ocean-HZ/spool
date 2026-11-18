@@ -4,7 +4,7 @@
 
 # Spool
 
-> 思簿 — a context hub for long-running projects.
+> 思簿 — think it through, then ask the AI. Every step stays on the record.
 > Logo: a spool viewed from above, its thread pulling free — [watch it assemble](docs/logo/spool-logo-assembly.mp4).
 
 The app icon has an [editable Icon Composer source](docs/logo/README.md); one command exports it for macOS, Windows and the website.
@@ -19,13 +19,11 @@ The app icon has an [editable Icon Composer source](docs/logo/README.md); one co
   Free, offline, no account.</sub>
 </p>
 
-At the moment you naturally produce a fragment of information — a good answer from an AI, a decision buried in an email, a link to a document, a half-formed thought — Spool lets you capture that fragment effortlessly, files fragments under a two-tier **Workspace → Project** structure, and packs any project into a paste-ready briefing on demand — so you can re-enter a project, or re-brief an AI, instantly.
+Spool (思簿) is a small Mac and Windows app for work that takes weeks — an application, a dissertation, a decision you keep weighing up. When you find something worth keeping in any app, copy it, tap ⌥ twice (Ctrl on Windows), and write a line on what you make of it; it's saved to the project with where it came from. When you're ready, hand the whole project to any AI: paste it, or let an AI app read it directly over MCP. If you allow it, the AI can write back into the project — every entry shows who wrote it and when — but only you can change what you wrote. It all stays on your computer, with no account.
 
 ## Why it exists
 
-LLMs do not remember your project. Every new conversation, you re-explain the context. Across multiple AIs, multiple tabs, multiple emails, spanning many days, a project's context gets shredded — and reassembling it falls on your memory.
-
-Spool compresses "re-explaining" into "a single paste."
+AI apps now keep their own memory of you — written by the AI, in its own words, and separate for each app. Long work needs a different kind of record: one that starts with your own thinking, that any AI can read and add to, and where every line shows who wrote it and where it came from.
 
 ## The core loop
 

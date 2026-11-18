@@ -411,7 +411,7 @@ section.beta { padding: 0 0 3.5rem; }
   letter-spacing: -0.018em;
   margin: 0 0 1.1rem;
 }
-.hero h1 .zh { font-weight: 400; color: var(--muted); font-size: 0.55em; vertical-align: 0.15em; margin-left: 0.35em; }
+.hero h1 .zh { font-weight: 400; color: var(--muted); font-size: 0.55em; vertical-align: 0.15em; margin-left: 0.35em; white-space: nowrap; }
 /* the only paragraph under the h1 now that the tagline is gone, so it carries the
    weight the tagline used to — a little larger than body text, still not a headline */
 .hero .sub {
