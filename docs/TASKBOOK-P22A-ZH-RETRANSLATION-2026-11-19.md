@@ -74,6 +74,12 @@
 - 去掉 `README.md` 说没人用的三条旧词条（让 AI 维护、AI 活动、没有新增块），先核真的没人用。
 - 验收：`node scripts/i18n-check.mjs` 无 `MISSING`；`npx tsc -b`；`npx vitest run` 全绿（断言中文的测试跟着换的，回执里点名）；`grep` 旧 key 在 `src/` 里只剩 `formerly` 和注释。
 
+### ZH-2b · 只有中文的字补英文（第 396 条）
+
+- 前端：`RefBlockItem.tsx` 的「（已删除）」、`blocks.ts` 合并块时写进来源的「(无来源)」、`LibraryTransfer.tsx` 导出库的默认文件名，走 `t()`。
+- Rust：`pack.rs`、`transfer.rs` 的报错，`capture.rs` 菜单栏兜底文字，跟界面语言走（先看 `mcp.rs` 的 `t!` / `ts!` 怎么拿语言，能复用就复用）；`main.tsx` 启动失败页（那时设置还没读出来，按系统语言判）。
+- 验收：英文界面下这几处都是英文；对应的 Rust / vitest 测试中英各一条。
+
 ### ZH-3 · 示例项目
 
 - `TUTORIAL.zh`、`INBOX_TITLE`、`UNSORTED_THREAD_TITLE`、`DEMO_PROJECT.zh` 换成回稿；旧中文进 `formerly`。
@@ -114,11 +120,11 @@
 - README（只有英文）。
 - 改功能、改库结构、改按键行为。
 
-## 4. 要 Ocean 定的
+## 4. 要 Ocean 定的（11-19 三问都答了，HANDOFF 第 394 – 396 条）
 
-1. **§0.6 那三处英文先改对再翻吗**（follow-up goals、「AI 最先读你的话」、「Spool is the memory they do not have」）。
-2. **什么时候上线**：官网和教程的中文引用的是 App 的新按钮名，可 App 的新中文要等下次发版才到用户手里。
-3. **§0.7 只有中文的那几处这一件补不补英文**。
+1. **§0.6 那三处英文先改对再翻吗**（follow-up goals、「AI 最先读你的话」、「Spool is the memory they do not have」）——**甲 三处都改**：drafting follow-up goals → suggesting what a project should watch；l1-p 末句 → every AI you hand it to sees them marked as yours；l3-p → your own words marked as yours；w3-p → each keeps its own memory of you, in its own words. Spool keeps one record in yours；示例项目「AIs read them first」同样意思。推送前整批给 Ocean 看。
+2. **什么时候上线**：官网和教程的中文引用的是 App 的新按钮名，可 App 的新中文要等下次发版才到用户手里。——**乙 官网和教程先上**：P22A 做完就推（连同 P22 的英文；推之前照旧问），App 下次发版。
+3. **§0.7 只有中文的那几处这一件补不补英文**。——**乙 全补**：前端三处 + Rust 报错 + 菜单栏兜底文字 + 启动失败页，并进 ZH-2 之后单列一步 ZH-2b。
 
 ## 5. 什么时候停下来问
 
