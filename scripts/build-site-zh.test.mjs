@@ -48,7 +48,7 @@ describe('site/zh is in sync with the English pages', () => {
     const english = flat(readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'));
     const pairs = [
       ['site/index.html', english, 'surveymars.com', 'stored on their servers'],
-      ['site/zh/index.html', flat(pages['index.html']), 'v.wjx.cn', '存在他们的服务器上'],
+      ['site/zh/index.html', flat(pages['index.html']), 'v.wjx.cn', '保存在他们的服务器里'],
     ];
     for (const [name, html, host, whereItGoes] of pairs) {
       expect(html, `${name} lost its form link`).toContain(host);

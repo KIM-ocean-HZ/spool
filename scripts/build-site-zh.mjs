@@ -139,9 +139,10 @@ function escapeAttribute(value) {
     .replaceAll('>', '&gt;');
 }
 
-/* Swap the whole element marked data-zh-body for a hand-written Chinese
-   fragment. Only the privacy policy needs this: its Chinese text is the
-   authoritative version and is written as Chinese, not keyed phrase by phrase. */
+/* Swap the whole element marked data-zh-body for a whole Chinese fragment.
+   Only the privacy policy needs this: it is translated as one piece rather than
+   keyed phrase by phrase. (Since 2026-11-19 the English page is the authoritative
+   version; before that the Chinese one was.) */
 function applyBody(html, page) {
   const marked = /<([a-z0-9]+)\b[^>]*\bdata-zh-body="([^"]+)"[^>]*>/i.exec(html);
   if (!marked) return html;

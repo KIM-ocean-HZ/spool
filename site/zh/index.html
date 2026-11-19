@@ -5,8 +5,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spool 思簿 — 在 Mac 和 Windows 上保存项目背景，一次交给任何 AI</title>
-<meta name="description" content="Spool 把长期项目的背景保存在你自己的电脑上，Mac 和 Windows 都能用。复制内容并连按两下修饰键，即可连同来源存入当前项目；随后一键生成 Pack，粘贴给任何 AI，或让已连接的 AI 直接读取。AI 提议写回的内容会先等你确认。免费、可离线使用、无需账号。">
+<title>Spool——先想明白，再问 AI</title>
+<meta name="description" content="专为耗时数周的事而做。在任何软件里看到有用的内容，都能顺手写一句你的看法存下来，交给任意 AI，每一步都留在你电脑的同一份记录里。AI 可以往里补充内容；但你写下的字，只有你能改。">
 
 <!-- Each language is its own address, so a search engine can index the Chinese
      page and a shared link opens in the language it was shared in. -->
@@ -19,17 +19,17 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://spoolapp.org/zh/">
 <meta property="og:site_name" content="Spool 思簿">
-<meta property="og:title" content="Spool 思簿 — 项目背景，只需解释一次">
-<meta property="og:description" content="在 Mac 和 Windows 上保存长期项目的背景，一键生成 Pack 交给任何 AI，也可让已连接的 AI 直接读取。免费、可离线使用、无需账号。">
+<meta property="og:title" content="Spool——先想明白，再问 AI">
+<meta property="og:description" content="专为耗时数周的事而做。在任何软件里看到有用的内容，都能顺手写一句你的看法存下来，交给任意 AI，每一步都留在你电脑的同一份记录里。AI 可以往里补充内容；但你写下的字，只有你能改。">
 <meta property="og:image" content="https://spoolapp.org/assets/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="完整的 Spool 窗口：左侧是工作区、项目和保存数量，右侧是按时间排列的项目笔记">
+<meta property="og:image:alt" content="Spool 窗口界面：左侧为工作区和项目列表，右侧为项目内保存的各条内容，附带时间、来源和用户自己的批注">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Spool 思簿 — 项目背景，只需解释一次">
-<meta name="twitter:description" content="在 Mac 和 Windows 上保存长期项目的背景，一键生成 Pack 交给任何 AI，也可让已连接的 AI 直接读取。免费、可离线使用、无需账号。">
+<meta name="twitter:title" content="Spool——先想明白，再问 AI">
+<meta name="twitter:description" content="专为耗时数周的事而做。在任何软件里看到有用的内容，都能顺手写一句你的看法存下来，交给任意 AI，每一步都留在你电脑的同一份记录里。AI 可以往里补充内容；但你写下的字，只有你能改。">
 <meta name="twitter:image" content="https://spoolapp.org/assets/og-cover.png">
 
 <link rel="icon" href="../assets/spool-icon-32.png" sizes="32x32" type="image/png">
@@ -46,7 +46,7 @@
      and where the sign-up form lives — the form is a third party, so it is never one click away
      from a page that has not said so. -->
 <div class="beta-banner">
-  <p class="wrap" data-i18n="beta-banner">Spool 正在招募第一批内测用户。<a href="./#beta">报名 →</a></p>
+  <p class="wrap" data-i18n="beta-banner">Spool 正在招募首批内测用户。<a href="./#beta">报名参与 →</a></p>
 </div>
 
 <div class="nav-shell">
@@ -57,11 +57,11 @@
     </a>
     <nav class="nav-links">
       <a href="#video" data-i18n="nav-video">视频</a>
-      <a href="#how" data-i18n="nav-how">使用方式</a>
-      <a href="guide.html" data-i18n="nav-guide">教程</a>
+      <a href="#how" data-i18n="nav-how">怎么用</a>
+      <a href="guide.html" data-i18n="nav-guide">指南</a>
       <a href="#mcp">MCP</a>
       <a href="#faq" data-i18n="nav-faq">常见问题</a>
-      <a href="story.html" data-i18n="nav-story">开发故事</a>
+      <a href="story.html" data-i18n="nav-story">故事</a>
       <a href="https://github.com/KIM-ocean-HZ/spool">GitHub</a>
       <a class="lang-toggle" href="../" hreflang="en" lang="en">EN</a>
       <a class="nav-cta" href="#get" data-i18n="nav-dl">下载</a>
@@ -72,7 +72,7 @@
 <main>
 
 <section class="wrap hero">
-  <h1><span data-i18n="hero-h1">同一个项目，<br>不必解释第二遍。</span><span class="zh">思簿</span></h1>
+  <h1><span data-i18n="hero-h1">先想明白，再问 AI。<br>每一步，都有迹可循。</span><span class="zh">思簿</span></h1>
   <!-- The promo (2026-11-05) took the place of the interactive demo: it shows what Spool is for and
        how a day with it goes, which the scripted demo could only imitate. It does not autoplay —
        the voice carries it and browsers only autoplay muted — so it waits on its poster for a click.
@@ -80,19 +80,19 @@
   <figure class="hero-video" id="video">
     <video src="../assets/spool-promo-zh.mp4?v=ff242acc" data-i18n-src="promo-src" poster="../assets/spool-promo-poster.jpg?v=506b9452"
       width="1920" height="1080" controls preload="metadata" playsinline
-      data-i18n-aria="aria-promo" aria-label="两分钟看懂 Spool：边做事边存下有用的东西，把项目交给 Claude、再交给 Codex，一周后回来接着做。中文配音。"></video>
-    <button class="hero-play" type="button" hidden data-i18n="promo-play"><span class="hero-play-label">看两分钟视频</span></button>
+      data-i18n-aria="aria-promo" aria-label="两分钟看懂 Spool：工作时随手存下发现的内容，把项目先后交给 Claude 和 Codex，以及一周后回来继续推进。中文配音。"></video>
+    <button class="hero-play" type="button" hidden data-i18n="promo-play"><span class="hero-play-label">观看 2 分钟视频</span></button>
   </figure>
-  <p class="sub" data-i18n="hero-sub">复制值得保留的内容，再连按两下 <span class="kbd">⌥</span>（Windows 上是 <span class="kbd">Ctrl</span>）。内容会存入当前项目，你还可以附上当时的想法。几周后，一次打包就能把完整背景交给任何 AI；交出去的每个字，你都可以先看清楚。</p>
+  <p class="sub" data-i18n="hero-sub">专为那些动辄耗时数周的事而做——一份申请、一篇论文，或是一个反复权衡的决定。<br><br>看到值得留下的内容，复制，连按两下 <span class="kbd">⌥</span>（Windows 下为 <span class="kbd">Ctrl</span>），顺手写一句你的看法。它会连同出处一起，收进对应的项目里。<br><br>等你理清了思路，再把这些积累整份交给你常用的 AI，其中你写的每一句都会清晰标明出自你手。如果你允许，AI 也可以往项目里补充内容，并署上它自己的名字——但你写下的字，只有你能改。</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="https://github.com/KIM-ocean-HZ/spool/releases/latest/download/Spool-macOS-arm64.dmg" data-i18n="dl-btn">下载 macOS 版</a>
     <a class="btn btn-primary" href="https://github.com/KIM-ocean-HZ/spool/releases/latest/download/Spool-windows-x64-setup.exe" data-i18n="dl-btn-win">下载 Windows 版</a>
   </div>
   <ul class="trust-chips">
     <li data-i18n="chip-free">免费</li>
-    <li data-i18n="chip-arch">Apple 芯片 Mac · Windows x64</li>
-    <li data-i18n="chip-notarised">macOS 版已由 Apple 签名并公证</li>
-    <li data-i18n="chip-offline">可离线使用</li>
+    <li data-i18n="chip-arch">Apple Silicon Mac · Windows x64</li>
+    <li data-i18n="chip-notarised">macOS 版已通过 Apple 公证</li>
+    <li data-i18n="chip-offline">离线可用</li>
   </ul>
 </section>
 
@@ -101,11 +101,11 @@
 <section class="beta" id="beta">
   <div class="wrap">
     <div class="beta-card reveal">
-      <div class="kicker" data-i18n="beta-k">招募内测</div>
-      <h2 data-i18n="beta-h">来帮我试用 Spool</h2>
-      <p data-i18n="beta-p">我在找第一批内测用户：手上正好有一件已经开始、还要两周以上才能做完的事——一份申请、一篇论文、一个要反复掂量的决定——并且愿意在 Spool 上做这件事满两周，最后填一份 10 分钟左右的反馈问卷。被选入内测的每个人，都能免费得到 Spool 的永久使用权。内测还没开始，现在报名，开始时我会联系你。</p>
-      <p class="beta-cta" data-i18n="beta-cta"><a class="btn btn-primary" href="https://v.wjx.cn/vm/r7aA0kE.aspx" rel="noopener noreferrer" target="_blank">报名内测</a></p>
-      <p class="fineprint" data-i18n="beta-note">报名表托管在问卷星，你填的内容存在他们的服务器上。有问题发邮件到 <a href="mailto:jinhz0531@gmail.com?subject=Spool%20%E5%86%85%E6%B5%8B">jinhz0531@gmail.com</a>。</p>
+      <div class="kicker" data-i18n="beta-k">招募内测用户</div>
+      <h2 data-i18n="beta-h">帮我一起测试 Spool</h2>
+      <p data-i18n="beta-p">我正在找这样的朋友：手头正有一件至少还要做两周的事——一份申请、一篇论文，或是一个反复权衡的决定——愿意用 Spool 推进两周，之后花大约十分钟填一份反馈问卷。入选的每一位都会免费获得 Spool 终身使用权。内测还没开始：现在报名，开始时我会联系你。</p>
+      <p class="beta-cta" data-i18n="beta-cta"><a class="btn btn-primary" href="https://v.wjx.cn/vm/r7aA0kE.aspx" rel="noopener noreferrer" target="_blank">报名参加内测</a></p>
+      <p class="fineprint" data-i18n="beta-note">报名表托管在问卷星上，你填写的信息会保存在他们的服务器里。有疑问？发邮件到 <a href="mailto:jinhz0531@gmail.com?subject=Spool%20%E5%86%85%E6%B5%8B">jinhz0531@gmail.com</a>。</p>
     </div>
   </div>
 </section>
@@ -120,21 +120,21 @@
 <section class="alt" id="problem">
   <div class="wrap">
     <div class="center reveal">
-      <h2 class="kicker" data-i18n="moment-k">反复重写的项目背景</h2>
-      <p class="problem" data-i18n="moment-p">周一，你打开新对话，从头说明项目是什么、为谁而做、已经定下什么、哪些方案试过又放弃。周三换一个对话，又得再说一遍；这次写得更短，偏偏漏掉了最重要的部分。<em>使用 Spool，这些背景会在工作过程中逐条保存。一次点击、一次粘贴，AI 就能从你当前的进度继续。</em></p>
+      <h2 class="kicker" data-i18n="moment-k">那些你每次都要重新写一遍的背景</h2>
+      <p class="problem" data-i18n="moment-p">周一，你新开一个对话，把前因后果从头敲一遍：这是个什么项目、给谁用的、已经定下了什么、试过又放弃了什么。周三，又开一个新对话——你再敲一遍，这回写得更短，却把真正重要的部分漏掉了。<em>用上 Spool，这些都在你推进工作的过程中顺手存好了。点一下、粘贴过去，AI 就能直接从你眼下的实际进度接手。</em></p>
     </div>
     <div class="grid-3 reveal-stagger">
       <div class="card">
-        <h3 data-i18n="w1-h">持续几个月的项目</h3>
-        <p data-i18n="w1-p">已经排除的 bug、选用某个库的理由、第二周就放弃的方案。新对话不再把你带回已经走过的弯路。</p>
+        <h3 data-i18n="w1-h">花几个月做一个项目</h3>
+        <p data-i18n="w1-p">已经排除掉的 bug、选定的库和当初选它的理由、第二周就放弃的方案。新开对话时，AI 不会再带着你绕回早就走出来的死胡同。</p>
       </div>
       <div class="card">
-        <h3 data-i18n="w2-h">一门课、一篇论文、一个研究方向</h3>
-        <p data-i18n="w2-p">课堂上没听懂的一句话、以后要引用的论文、终于讲清某个概念的解释。复习时，AI 可以基于你自己的材料提问，而不是泛泛引用网络内容。</p>
+        <h3 data-i18n="w2-h">一门课、一篇论文，或一个正在钻研的领域</h3>
+        <p data-i18n="w2-p">课上没听懂的那句话、之后必须引用的论文、终于让你豁然开朗的那个解释。到了复习的时候，AI 会拿你自己的资料来考你，而不是网上泛泛的内容。</p>
       </div>
       <div class="card">
-        <h3 data-i18n="w3-h">每天打开多个从零开始的 AI 对话</h3>
-        <p data-i18n="w3-p">不同应用、不同窗口，每个新对话都不了解你的背景。Spool 保存它们缺少的项目上下文，同一份 Pack 可以交给任何一个。</p>
+        <h3 data-i18n="w3-h">一天开三个 AI 对话，次次从零说起</h3>
+        <p data-i18n="w3-p">不同的软件、不同的窗口，每一个都各自记着你，用的是它自己的话。Spool 留下一份记录，用的是你的话——同一份内容粘贴过去，哪个都能直接用。</p>
       </div>
     </div>
   </div>
@@ -143,15 +143,15 @@
 <section class="alt" id="how">
   <div class="wrap">
     <div class="center reveal">
-      <div class="kicker" data-i18n="how-k">使用方式</div>
-      <h2 data-i18n="how-h">保存、积累、交接</h2>
+      <div class="kicker" data-i18n="how-k">怎么用</div>
+      <h2 data-i18n="how-h">存下、留好、交出去</h2>
     </div>
 
     <div class="loop-row proof-row reveal">
       <div class="loop-copy">
-        <div class="n" data-i18n="l1-n">01 · 保存</div>
-        <h3 data-i18n="l1-h">一次触发，不必分类。</h3>
-        <p data-i18n="l1-p">复制任意内容，再连按两下 <span class="kbd">⌥</span>（Windows 上是 <span class="kbd">Ctrl</span>）。内容会直接进入当前项目，来源也会一并保存，浏览器内容还会记录标签页标题。确认浮窗出现时，光标已在批注框中：可以写下保存它的原因并按 Enter，也可以点击别处跳过。你的批注比摘录更能说明当时的判断，AI 也会优先读取。</p>
+        <div class="n" data-i18n="l1-n">01 · 存下</div>
+        <h3 data-i18n="l1-h">一个键，不用多想。</h3>
+        <p data-i18n="l1-p">复制任何内容，连按两下 <span class="kbd">⌥</span>（Windows 下为 <span class="kbd">Ctrl</span>）。它会连同出处一起，直接存进你正在做的项目里——细致到具体的浏览器标签页。确认卡片弹出时，光标已经落在批注框里：写下你存下这条时的想法，或者点一下别处跳过。你自己的话比摘录更经得起时间，不管交给哪个 AI，它都会看到这些话标明是你写的。</p>
       </div>
       <div class="loop-visual">
         <!-- S1 establishes the complete capture scene. The numbered frames and
@@ -162,7 +162,7 @@
               <source type="image/webp" sizes="(max-width: 700px) calc(100vw - 3rem), (max-width: 1100px) 57vw, 41rem"
                 srcset="../assets/shots/capture-page-580.webp 580w, ../assets/shots/capture-page-1160.webp 1160w, ../assets/shots/capture-page.webp 3600w">
               <img class="shot capture-page" src="../assets/shots/capture-page.png" width="3600" height="2338" loading="lazy" decoding="async" data-i18n-alt="alt-capture-page"
-                alt="完整的浏览器截图：IBM 文章占据窗口，顶部可见标签页和地址，右上角叠着 Spool 保存确认浮窗">
+                alt="完整的浏览器捕捉画面：窗口里是一篇 IBM 文章，顶部显示着标签页和网址，右上角浮现出 Spool 的捕捉卡片">
             </picture>
             <span class="zoom-box zoom-box-one zoom-one" aria-hidden="true"><span class="zoom-number">1</span></span>
             <span class="zoom-box zoom-box-two zoom-two" aria-hidden="true"><span class="zoom-number">2</span></span>
@@ -176,7 +176,7 @@
               <picture>
                 <source type="image/webp" srcset="../assets/shots/capture-page-source-detail.webp">
                 <img class="shot proof-detail" src="../assets/shots/capture-page-source-detail.png" width="800" height="260" loading="lazy" decoding="async" data-i18n-alt="alt-capture-source-detail"
-                  alt="同一张浏览器截图的局部：清楚显示文章的标签页标题和 ibm.com 地址">
+                  alt="同一浏览器捕捉画面的特写，展示文章的标签页标题以及 ibm.com 网址">
               </picture>
               <span class="zoom-number" aria-hidden="true">1</span>
             </div>
@@ -184,7 +184,7 @@
               <picture>
                 <source type="image/webp" srcset="../assets/shots/capture-toast.webp">
                 <img class="shot proof-detail capture-toast" src="../assets/shots/capture-toast.png" width="680" height="430" loading="lazy" decoding="async" data-i18n-alt="alt-capture-toast"
-                  alt="Spool 保存提示：显示内容开头、保存到“学习”工作区中的“机器学习课”项目、浏览器标签页来源，以及写着你刚打下那句话的批注框">
+                  alt="Spool 的捕捉卡片：显示已存下的文字、目标位置「学习 / 机器学习课程」、来源标签页标题，以及写有你输入内容的批注框">
               </picture>
               <span class="zoom-number" aria-hidden="true">2</span>
             </div>
@@ -195,27 +195,27 @@
 
     <div class="loop-row flip proof-row reveal">
       <div class="loop-copy">
-        <div class="n" data-i18n="l2-n">02 · 积累</div>
-        <h3 data-i18n="l2-h">按时间排列的记录，不是聊天。</h3>
-        <p data-i18n="l2-p">保存的内容按时间顺序进入同一个项目。结构只有两层：工作区和项目。无需建立文件夹，也无需选择标签。下次回来时，最新几条笔记就能说明上次停在哪里。</p>
-        <p data-i18n="l2-p2">项目不只保存文字。拖入的文件会留在项目中；笔记里的日期会在临近时显示在项目顶部；不再成立的内容可以标记为作废，也可以在下方补充更正。旧笔记仍保留在原位，并明确显示发生了什么。<strong>任何内容都不会覆盖你写过的原文</strong>。</p>
+        <div class="n" data-i18n="l2-n">02 · 留好</div>
+        <h3 data-i18n="l2-h">是列表，不是对话框。</h3>
+        <p data-i18n="l2-p">你存下的所有内容，都按时间顺序叠放在同一个项目下。只有两层结构——先是工作区，再是项目。不用建文件夹，也不用挑标签。下周再回来，最新记下的几条就能准确告诉你上次停在哪里。</p>
+        <p data-i18n="l2-p2">项目里能放的不止一行行文字：拖进去的文件会一直跟着项目；内容里写到的日期，在过期前会标在项目顶部提醒你；某条内容不作数了，你可以把它标为不作数，或者在下面写上更正。旧内容还留在原处，只是下面多一行说明它后来的变化。你写下的任何字都原封不动留着——不管是你自己还是别的东西，都不会把它覆盖掉。</p>
       </div>
       <div class="loop-visual">
         <figure class="shot-proof keep-scene">
           <div class="proof-overview zoom-source keep-magnifier-stage" tabindex="0" role="group"
             data-i18n-aria="aria-keep-magnifier"
-            aria-label="完整项目窗口，上面有两处放大的笔记区域；窄屏时可在图片内左右滑动">
+            aria-label="完整的项目窗口，其中两处内容区域已放大展示；在窄屏上可在图片内左右滑动查看">
             <picture>
               <source type="image/webp" sizes="(max-width: 700px) 46rem, (max-width: 1152px) calc(100vw - 3rem), 68rem"
                 srcset="../assets/shots/project-window-736.webp 736w, ../assets/shots/project-window.webp 2144w">
               <img class="shot project-overview" src="../assets/shots/project-window.png" width="2144" height="1822" loading="lazy" decoding="async" data-i18n-alt="alt-project-window"
-                alt="完整的 Spool 窗口：左侧是工作区、项目和保存数量，右侧是按时间排列的项目笔记">
+                alt="完整的 Spool 窗口：左侧是工作区、项目和已存条数面板，右侧是单个项目按时间排列的内容">
             </picture>
             <div class="zoom-detail zoom-one keep-lens keep-lens-one">
               <picture>
                 <source type="image/webp" srcset="../assets/shots/project-window-source-detail.webp">
                 <img class="shot proof-detail" src="../assets/shots/project-window-source-detail.png" width="1465" height="410" loading="lazy" decoding="async" data-i18n-alt="alt-project-source-detail"
-                  alt="项目笔记局部：第 2 条来自第 7 讲讲义，保留用户批注和引用原文；第 3 条来自 AI 对话，两条都显示 Safari 来源">
+                  alt="第 2 条和第 3 条内容的特写：第 2 条保留了「第 7 讲课件 · Safari」来源标注、用户的批注和摘录段落；第 3 条保留了「AI 对话 · Safari」来源标注">
               </picture>
               <span class="zoom-number" aria-hidden="true">1</span>
             </div>
@@ -223,7 +223,7 @@
               <picture>
                 <source type="image/webp" srcset="../assets/shots/project-window-ai-detail.webp">
                 <img class="shot proof-detail" src="../assets/shots/project-window-ai-detail.png" width="1465" height="370" loading="lazy" decoding="async" data-i18n-alt="alt-project-ai-detail"
-                  alt="项目笔记局部：用户的第 4 条复习计划之后，是署名“Claude · MCP”的 AI 笔记，并带有指向第 4 条的引用">
+                  alt="第 4 条和第 5 条内容的特写：先是用户的修订计划，紧接着是一条带有「Claude · MCP」来源标注的 AI 内容，里面附有指向第 4 条的引用">
               </picture>
               <span class="zoom-number" aria-hidden="true">2</span>
             </div>
@@ -234,9 +234,9 @@
 
     <div class="loop-row solo reveal">
       <div class="loop-copy">
-        <div class="n" data-i18n="l3-n">03 · 交接</div>
-        <h3 data-i18n="l3-h">一键打包，随处粘贴。</h3>
-        <p data-i18n="l3-p">Spool 会把项目整理成纯文本 Pack：你的原话优先呈现，摘录保留来源，AI 写入的内容明确署名，便于核对。你可以把它粘贴给任何 AI，也可以自己阅读以恢复工作状态。Pack 在本机按固定规则生成并放入剪贴板，不会自动发送到任何地方，内容也可重复核对。</p>
+        <div class="n" data-i18n="l3-n">03 · 交出</div>
+        <h3 data-i18n="l3-h">点一下，就能粘贴。</h3>
+        <p data-i18n="l3-p">Spool 会把整个项目整理成纯文本：你自己的话标明是你写的，读过的资料保留各自出处，AI 写的内容单独标明方便你核对。把它粘贴进任何 AI——或者自己看一遍，迅速找回工作状态。整份文本都在你自己的电脑上生成并放进剪贴板，不会发往任何地方；同一个项目每次生成的结果都一模一样。</p>
       </div>
     </div>
 
@@ -247,27 +247,27 @@
          shipped binary from the demo library (scripts/seed-demo-library.sh → `spool --mcp`
          get_pack). Never hand-write that block: if the renderer changes, re-run it. -->
     <div class="center reveal pack-intro">
-      <h3 data-i18n="pack-h">交给 AI 的，就是这份 Pack。<br>你能查看，AI 也能读取。</h3>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="pack-p">这不是 AI 生成的摘要，而是项目里的笔记原文：按时间排列，每条都保留来源。下面是 Spool 真实生成的一份 Pack，只有明确标出的部分被省略。</p>
+      <h3 data-i18n="pack-h">这就是交出去的内容。<br>你能看懂，AI 也能看懂。</h3>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="pack-p">这不是 AI 替你总结的摘要——而是你存下的一条条内容本身，按顺序排好，每一条都还带着出处。下面是 Spool 导出的一份真实项目内容，除标明处外未作任何改动。</p>
     </div>
 
     <div class="pack-signals reveal">
       <article>
-        <div class="pack-signal-label" data-i18n="pack-s1-h">来源始终保留</div>
+        <div class="pack-signal-label" data-i18n="pack-s1-h">出处始终跟着内容</div>
         <p><span class="pk-seq">#2</span> [11:40 <span class="pk-src">· Lecture 7 slides · Safari</span>] A model that does well on training data and badly on new data has overfitted.</p>
       </article>
       <article>
-        <div class="pack-signal-label" data-i18n="pack-s2-h">用户原话单独标明</div>
+        <div class="pack-signal-label" data-i18n="pack-s2-h">你自己的话单独区分</div>
         <p><span class="pk-seq">#4</span> [16:30] Revision plan: redo problem set 3 with the fee idea in hand, then watch lecture 8.</p>
       </article>
       <article>
-        <div class="pack-signal-label" data-i18n="pack-s3-h">AI 内容署名并标明依据</div>
+        <div class="pack-signal-label" data-i18n="pack-s3-h">AI 写的内容会署名并关联对应条目</div>
         <p><span class="pk-seq">#5</span> [16:42 <span class="pk-src pk-ai">· Claude · MCP</span>] Before Friday: problem set 3 question 2 is the overfitting one.<br><span class="pk-cite">↩ cites #4</span></p>
       </article>
     </div>
 
     <details class="pack-example reveal">
-      <summary data-i18n="pack-full">查看完整的真实 Pack 示例</summary>
+      <summary data-i18n="pack-full">展开查看完整的真实打包结果示例</summary>
       <figure class="pack-real">
       <div class="pack-doc">
 <pre><span class="pk-h1"># Project Context: Machine learning course</span>
@@ -308,32 +308,32 @@ the user's feelings at the cost of correctness.</span>
     <span class="pk-cite">↩ cites: [2026-08-03 16:30] Revision plan: redo problem set 3 with t…</span>
 </pre>
       </div>
-      <figcaption id="pack-a11y" data-i18n="pack-cap">这是真实输出，只在一处缩短：开头的阅读规则和标记说明还剩 4192 个字符，已在标示位置省略。<b>Full Record</b> 下的内容与 Spool 输出完全一致。<b>#4</b> 没有来源，表示它由用户本人写下；前面的规则要求 AI 给予它最高权重。<b>#5</b> 由 AI 通过 MCP 写入，带有署名，排在用户笔记之后，并指出它回应的是哪条笔记。<br>（阅读规则原本就是英文，因为它们写给模型读取；你用什么语言保存笔记，Pack 就保留什么语言。）</figcaption>
+      <figcaption id="pack-a11y" data-i18n="pack-cap">这是真实输出，仅在一处做了省略：阅读规则后文还有 4,192 个字符，在标注位置做了截断。<b>Full Record</b> 下面的所有内容都与 Spool 实际生成的分毫不差。<b>#4</b> 没有标注来源——那是你写的，上面的规则会告诉 AI 给它最高权重。<b>#5</b> 是 AI 通过 MCP 写回的：带有署名，排在你那一条的下面而不是覆盖它，并且写明了它回应的是哪一条。<br>（阅读规则原本就是英文，因为它们写给模型读取；你用什么语言保存内容，Pack 就保留什么语言。）</figcaption>
       </figure>
     </details>
 
     <!-- covers both screenshots above and the pack text: all three come out of
          scripts/seed-demo-library.sh, never the maintainer's own library -->
-    <p class="center muted shot-note" data-i18n="mcp-note">上方截图和 Pack 示例均来自专门制作的演示资料库，不含任何个人内容。</p>
+    <p class="center muted shot-note" data-i18n="mcp-note">上面的截图和文字用的是专门为此搭建的演示资料库，里面不包含任何私人信息。</p>
   </div>
 </section>
 
 <section class="cta-inline">
   <div class="wrap center reveal">
-    <p data-i18n="mid-cta-p">完整流程就是这样：安装应用，选择一个项目，然后开始保存。</p>
+    <p data-i18n="mid-cta-p">整个流程就是这么简单。装好软件，选个项目，就可以开始存内容了。</p>
     <a class="btn btn-primary" href="https://github.com/KIM-ocean-HZ/spool/releases/latest/download/Spool-macOS-arm64.dmg" data-i18n="dl-btn">下载 macOS 版</a>
     <a class="btn btn-primary" href="https://github.com/KIM-ocean-HZ/spool/releases/latest/download/Spool-windows-x64-setup.exe" data-i18n="dl-btn-win">下载 Windows 版</a>
-    <p class="fineprint" data-i18n="mid-cta-fine">免费 · Apple 芯片 Mac（arm64），已由 Apple 签名并公证 · Windows x64，暂未签名</p>
+    <p class="fineprint" data-i18n="mid-cta-fine">免费 · Apple Silicon Mac（arm64），已由 Apple 签名 & 公证 · Windows x64，暂未签名</p>
   </div>
 </section>
 
 <section class="alt" id="compounding">
   <div class="wrap">
     <div class="center reveal">
-      <div class="kicker" data-i18n="grow-k">项目越久，价值越大</div>
-      <h2 data-i18n="grow-h">第一周减少重复输入，<br>第六周找回已经遗忘的决定。</h2>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="grow-p">第一天，三条笔记和一次粘贴就能省去重写背景。六周后，同一个项目还保存着你已经忘记的决定、很难再次找到的链接，以及当初否定某个方案的理由。交接仍然只需一次点击；使用方式没有变化，只是项目背景越来越完整。</p>
-      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="grow-p2">Spool 会自动统计保存数量。侧栏中的线轴会随笔记增加而逐渐绕满；每满一百条，就开始下一个线轴。</p>
+      <div class="kicker" data-i18n="grow-k">接着，它会越积越厚</div>
+      <h2 data-i18n="grow-h">第一周，省去你重复打字的功夫。<br>第六周，帮你找回早已忘记的细节。</h2>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="grow-p">第一天就能派上用场：存下三条内容，粘贴一次，就省得把背景重新敲一遍。六周后，同一个项目里已经攒下了你早已不记得自己做过的决定、再也找不回来的链接，还有当初排除某个方案的原因——而这一切，依然只需点那一下就能全部交出去。你的用法一点没变，只是攒下的家底越来越厚了。</p>
+      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="grow-p2">软件会替你记着数。在侧边栏的角落里，你存下的内容会一圈圈绕成线轴：满一百条绕满一轴，接着开始下一轴。</p>
     </div>
   </div>
 </section>
@@ -341,11 +341,11 @@ the user's feelings at the cost of correctness.</span>
 <section id="breaks">
   <div class="wrap">
     <div class="center reveal">
-      <div class="kicker" data-i18n="break-k">它也会照看你</div>
-      <h2 data-i18n="break-h">它明白工作效率和身心健康的平衡点。</h2>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="break-p">连续工作到点，Spool 会把自己的窗口锁上五分钟：倒计时在正中间，其余部分压暗。点一下可以提前结束，什么都不做它也会自己解开。一段工作算多久由你定——30、60 或 120 分钟——整个功能也可以关掉。</p>
-      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="break-p2">它只算你真的在的那段时间：Spool 在最前面，而且你动过它。中途去别的应用待几分钟是暂停，不是清零；合上笔记本睡一下午，也换不来一小时你并没有工作的时间。</p>
-      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="break-p3">默认的 60 分钟不是我们自己定的。2026 年《英国运动医学杂志》上的一项研究，让 19,342 名成年人分别每 30、60、120 分钟起来活动 5 分钟。30 分钟一次对缓解疲劳、改善情绪最有效，但能长期坚持下来的人太少；60 分钟一次是大家真的做得下去的那个，而且工作效率并没有因此下降。<a href="https://doi.org/10.1136/bjsports-2025-111221">Diaz 等，《英国运动医学杂志》2026</a></p>
+      <div class="kicker" data-i18n="break-k">它也照顾着你</div>
+      <h2 data-i18n="break-h">它懂得效率与健康之间的平衡。</h2>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="break-p">连续工作到一定时间，Spool 会把自己的窗口锁定五分钟：正中间显示倒计时，其余画面全部变暗。点一下就能提前结束；什么都不做，到点也会自动解除。连续工作多久提醒一次由你来定——30、60 或 120 分钟——也可以把整个功能关掉。</p>
+      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="break-p2">它只计算你真正在用的时间：Spool 处于前台，而且你有操作。切去别的软件几分钟只会暂停计时，不会清零；笔记本电脑睡了一下午，也不会把你根本没工作的一小时算在里面。</p>
+      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="break-p3">默认设为 60 分钟，这个数字不是我们拍脑袋定的。《英国运动医学杂志》2026 年的一项研究让 19,342 名成年人每隔 30、60 或 120 分钟起身活动五分钟。每 30 分钟一次对缓解疲劳和改善情绪效果最好，但能坚持下来的人太少；每 60 分钟一次是大家最能长期坚持的节奏——而且工作完全没受影响。<a href="https://doi.org/10.1136/bjsports-2025-111221">Diaz et al., BJSM 2026</a></p>
     </div>
   </div>
 </section>
@@ -353,23 +353,23 @@ the user's feelings at the cost of correctness.</span>
 <section id="mcp">
   <div class="wrap">
     <div class="center reveal">
-      <div class="kicker" data-i18n="mcp-k">MCP · 不只可以粘贴</div>
-      <h2 data-i18n="mcp-h">手动粘贴 Pack，<br>或让 AI 直接读取。</h2>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="mcp-p1">两种方式都能让 AI 获得项目背景。第一种可以立即在任意浏览器标签页使用；第二种只需配置一次，之后无需再复制粘贴。</p>
+      <div class="kicker" data-i18n="mcp-k">MCP——不止于复制粘贴</div>
+      <h2 data-i18n="mcp-h">手动粘贴过去，<br>或者让 AI 直接来读。</h2>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="mcp-p1">两条路通向同一个结果：让 AI 了解你的项目。第一种在任何浏览器标签页里都能立刻上手；第二种只需配置一次，之后就再也不用手动复制粘贴了。</p>
     </div>
 
     <div class="route-pair reveal">
       <div class="route">
-        <div class="r-tag" data-i18n="route-a-tag">方式 A · 无需安装其他应用</div>
-        <h3 data-i18n="route-a-h">打包后粘贴</h3>
-        <p data-i18n="route-a-p">一次点击、一次粘贴，任何 AI、任何对话都能使用。这已经是完整的 Spool；即使不连接任何 AI 应用，也不会少用产品本身的功能。</p>
-        <p class="r-cost" data-i18n="route-a-cost">需要你手动完成复制和粘贴。</p>
+        <div class="r-tag" data-i18n="route-a-tag">方式 A · 无需安装任何东西</div>
+        <h3 data-i18n="route-a-h">打包再粘贴</h3>
+        <p data-i18n="route-a-p">点一下，粘贴一次，任何 AI、任何网页标签页都能用。这就是产品的完整核心——只用这一步的人也不会少任何功能，哪怕电脑上根本没装任何 AI 客户端也能照常使用。</p>
+        <p class="r-cost" data-i18n="route-a-cost">只是每次需要你自己手动搬运。</p>
       </div>
       <div class="route lit">
-        <div class="r-tag" data-i18n="route-b-tag">方式 B · 只需连接一次</div>
-        <h3 data-i18n="route-b-h">让 AI 直接读取项目</h3>
-        <p data-i18n="route-b-p">获得你的许可后，已经在使用的 AI 应用可以读取 Spool：查看数周的项目记录、跨项目搜索，并把有明确署名的新内容写回项目。你无需再复制，只要直接提问。</p>
-        <p class="r-cost" data-i18n="route-b-cost">在 Spool 设置中开启服务，并重启对应的 AI 应用以加载配置。</p>
+        <div class="r-tag" data-i18n="route-b-tag">方式 B · 连接一次即可</div>
+        <h3 data-i18n="route-b-h">让 AI 直接读取你的项目</h3>
+        <p data-i18n="route-b-p">只要你授权，你平时在用的 AI 客户端就能自己打开 Spool：读取数周积累的上下文，搜索所有项目，并把整理出的内容写回对应的位置。你再也不用复制粘贴，直接开口问就行。</p>
+        <p class="r-cost" data-i18n="route-b-cost">只需在 Spool 的设置里打开一个开关，再重启一下那个客户端。</p>
       </div>
     </div>
 
@@ -377,63 +377,63 @@ the user's feelings at the cost of correctness.</span>
       <div class="card">
         <h3>
           <svg class="cg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
-          <span data-i18n="cg1-h">对话类应用</span>
+          <span data-i18n="cg1-h">聊天类软件</span>
         </h3>
         <div class="chips">
           <span class="client-chip">Claude Desktop</span><span class="client-chip">Codex</span>
         </div>
-        <p data-i18n="cg1-p">仍然在熟悉的聊天框中提问。若使用 ChatGPT 桌面端，需要进入 Codex 对话；普通 ChatGPT 对话运行在远端，无法访问这台电脑上的本地 MCP 服务。</p>
+        <p data-i18n="cg1-p">像平时一样直接在对话框里提问就行。在 ChatGPT 客户端里，这指的是 Codex 对话——普通的 ChatGPT 对话运行在 OpenAI 的服务器上，访问不到你的电脑。</p>
       </div>
       <div class="card">
         <h3>
           <svg class="cg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l4 4-4 4"/><path d="M12 16h7"/></svg>
-          <span data-i18n="cg2-h">编程工具</span>
+          <span data-i18n="cg2-h">编程类工具</span>
         </h3>
         <div class="chips">
           <span class="client-chip">Claude Code</span><span class="client-chip">Cursor</span><span class="client-chip">Visual Studio Code</span><span class="client-chip">Windsurf</span>
         </div>
-        <p data-i18n="cg2-p">在编辑器的 AI 面板或终端中提问。</p>
+        <p data-i18n="cg2-p">在编辑器的 AI 面板里，或者直接在终端里提问。</p>
       </div>
     </div>
     <!-- "it can read your projects from then on" was a promise about the other app's
          behaviour, and that has only ever been measured on the Claude apps and Codex.
          What Spool really does is write the setting; say that much, and stop there. -->
-    <p class="center muted lineup-note" data-i18n="cg-note">无论使用哪类客户端，你都留在原来的应用里，由 Spool 提供项目笔记。对于上面六个客户端，Spool 可以通过一个按钮写入 MCP 配置；重启客户端后，它才能加载新配置。Spool 会另行显示客户端是否实际连接。名单之外的客户端，可以复制 Spool 提供的配置并手动粘贴。连接后的使用说明只保留在设置按钮旁：一小段既可自己阅读，也可直接发给 AI 的文字。</p>
+    <p class="center muted lineup-note" data-i18n="cg-note">不管用哪一种，你都不用离开手头的界面——Spool 只负责把内容递过去。点一下按钮，Spool 就能替那六款客户端写好 MCP 配置。重启客户端加载配置后，Spool 会显示有没有真正连上。用的软件不在列表里？从 Spool 里复制一小段配置粘贴过去就行。具体怎么用就写在那个按钮旁边：一小段话，你可以直接发给 AI，也可以自己看一遍。</p>
 
     <!-- What an AI may do once it is connected. This used to be a screen of its own
          ("when an AI writes back") and a second one for the watching. Both are real
          and neither is what a first-time reader is deciding about, so the headline of
          each stays visible and the mechanics fold away. -->
     <div class="center reveal gate-brief">
-      <div class="kicker" data-i18n="gate-k">AI 写回内容时</div>
-      <h3 data-i18n="gate-h">内容必须署名；高风险操作先等你确认。</h3>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="gate-p">已连接的 AI 可以向项目新增内容。每条内容都会标明由哪个 AI 写入，并追加在你的笔记之后，不会覆盖原文。AI 无法编辑或删除你写下的内容。</p>
+      <div class="kicker" data-i18n="gate-k">当 AI 写回内容时</div>
+      <h3 data-i18n="gate-h">它会署上自己的名字，有风险的操作都要等你点头。</h3>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="gate-p">连上的 AI 可以往项目里补充内容——这也是连接它的主要意义。它写下的内容会标明出自哪个客户端，排在你自己写的内容下面，绝不会覆盖原文。它改不了你写的任何一条，也删不掉任何一条。</p>
     </div>
 
     <details class="fold reveal">
-      <summary data-i18n="gate-more">哪些操作必须先由你确认</summary>
+      <summary data-i18n="gate-more">哪些操作会停下来等你确认</summary>
       <ol class="gate-steps">
         <li>
-          <h4 data-i18n="gate-2h">涉及现有内容的操作会进入待审队列</h4>
-          <p data-i18n="gate-2p">提议更正旧笔记中的一句话、把一段内容拆分到多个项目，或申请读取你添加的某个文件，都不会立即执行。它们会进入待审队列，由你批准或丢弃。</p>
+          <h4 data-i18n="gate-2h">凡是会动到旧内容的操作，都要等你确认</h4>
+          <p data-i18n="gate-2p">指出某条旧内容已经过时、把一段长文字拆分到好几个项目里，以及请求读取你拖进去的文件——这三类操作都会先停在待确认队列里。由你逐条查看，决定留下还是丢弃。</p>
         </li>
         <li>
-          <h4 data-i18n="gate-3h">只能补充更正，不能抹去历史</h4>
-          <p data-i18n="gate-3p">如果旧笔记中的某句话已不再成立，AI 可以指出它被哪条新内容更正。旧笔记仍完整保留，其他未被更正的内容继续有效。</p>
+          <h4 data-i18n="gate-3h">只做更正，绝不抹掉</h4>
+          <p data-i18n="gate-3p">当你存下的某条内容已经过时，AI 可以标出它要更正的那一句话。旧内容还留在原处，只是下面多一行说明更正了什么。</p>
         </li>
       </ol>
       <ul class="plain-list">
-        <li data-i18n="gate-x1"><b>文件有独立权限。</b>你亲手加进项目的文档，AI 默认就能读取；每份文件都可以单独关掉，关掉之后 AI 只能先向你申请。</li>
-        <li data-i18n="gate-x2"><b>只有你可以把笔记标记为作废。</b>作废后，它不再进入 Pack，但仍保留在资料库中并可被搜索；Pack 也会明确说明有内容被排除。</li>
-        <li data-i18n="gate-x3"><b>读取和写入都可随时关闭。</b>MCP 读取默认关闭，需要你主动开启。其下方的“允许 AI 写入”会随读取一起启用，也可单独关闭；关闭后，AI 只能读取，不能新增任何内容。</li>
+        <li data-i18n="gate-x1"><b>文件有独立的开关。</b>你添加到项目里的文档，默认从一开始就允许 AI 读取。你可以逐个文件关掉开关，关掉后 AI 就必须先征得你同意才能读。</li>
+        <li data-i18n="gate-x2"><b>标为不作数的权限只归你一人。</b>你可以把某条内容标为不作数；它会从打包结果里移出，但仍留在资料库中并可正常搜索，而且打包结果里也会明确写明略去了部分内容。</li>
+        <li data-i18n="gate-x3"><b>开关就在手边，一秒切换。</b>读取权限默认关闭，需要你手动打开。它下面还有第二个写入开关，打开读取后默认开启——关掉它，AI 就只能读取你的项目，不能做任何改动。</li>
       </ul>
     </details>
 
     <div class="center reveal gate-brief">
-      <div class="kicker" data-i18n="watch-k">需要持续关注的事</div>
-      <h3 data-i18n="watch-h">告诉它要跟进什么；没有变化就不打扰你。</h3>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="watch-p">用几句明确的话写下项目正在等待什么，例如尚未公布的决定、可能更新的页面，或需要定期复查的数字。Spool 会把这些跟进目标原样交给你已安装的命令行 AI；查询结果仍会进入待审队列。没有新进展时，“跟进”不会产生内容。另一个独立功能“周回顾”可以检查所有项目，但不会获得网页搜索工具，结果保存在专门的回顾页面。</p>
-      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="watch-3"><b>“跟进”是唯一会获得网页搜索工具的 Spool 动作</b>，并且只会按照你写下的目标搜索。“周回顾”和起草跟进目标没有网页搜索工具，但仍会把所需的项目背景交给 CLI 服务商。捕捉、整理、搜索和打包全部留在本机，可离线使用。引擎默认关闭，也可在原处随时关闭。</p>
+      <div class="kicker" data-i18n="watch-k">在你没盯着的时候</div>
+      <h3 data-i18n="watch-h">告诉它要盯着什么。没有变化时，它绝不打扰。</h3>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="watch-p">用大白话写几行这个项目真正关心的事——比如等拍板的决定、可能会变的网页，或是值得再核对一遍的数字。Spool 会把这几行原封不动交给你已经装好的命令行 AI 去查，查到的结果会和其他内容一样，排在同一个队列里等你确认。要是没新消息，它就一声不吭。另外，周回顾可以一次扫遍所有项目；它没有联网搜索工具，也有自己单独的回顾界面。</p>
+      <p class="measure" style="margin-left:auto;margin-right:auto" data-i18n="watch-3"><b>这是 Spool 里唯一会用到联网搜索工具的操作</b>——而且只针对你写下的那几行。周回顾，以及建议项目该盯着什么，都拿不到联网工具，不过所需的上下文仍会经由你的命令行 AI 发给它的服务商。捕捉、整理、搜索和打包全都在本地完成，离线也能用。装好 Spool 时，这个引擎默认关闭；你在哪打开的，也能在哪关掉。</p>
     </div>
   </div>
 </section>
@@ -441,43 +441,43 @@ the user's feelings at the cost of correctness.</span>
 <section class="alt" id="trust">
   <div class="wrap">
     <div class="center reveal">
-      <div class="kicker" data-i18n="trust-k">下载之前</div>
-      <h2 data-i18n="trust-h">你将安装什么</h2>
+      <div class="kicker" data-i18n="trust-k">下载前先了解</div>
+      <h2 data-i18n="trust-h">你装到电脑上的到底是什么</h2>
     </div>
 
     <div class="reveal perm-note">
-      <h3 data-i18n="perm-h">macOS 会请求哪些权限，分别用于什么</h3>
-      <p data-i18n="perm-p1">Spool 使用<strong>输入监控</strong>来识别系统范围内的“连按两下 <span class="kbd">⌥</span>”。<strong>辅助功能</strong>是可选权限，管两件事：在 Spool 完成捕捉后移除第二次按键事件，避免其他使用相同手势的应用同时打开；以及让确认浮窗拿到键盘，你不用先点一下就能直接写批注。</p>
-      <p data-i18n="perm-p2">首次从浏览器捕捉时，macOS 还会请求浏览器自动化权限。获准后，Spool 可以把当前标签页标题记录为来源；否则只记录浏览器名称。</p>
-      <p data-i18n="perm-p3">拒绝输入监控后，连按两下 <span class="kbd">⌥</span> 不可用，但自定义捕捉快捷键仍可使用。拒绝辅助功能后，捕捉照常工作，只是相同手势可能同时触发其他应用，而且要先点一下批注框才能打字。拒绝浏览器自动化后，捕捉仍然有效，来源会退回浏览器名称。无论如何选择，Spool 都不会自行向外发送内容。</p>
-      <p data-i18n="perm-win"><strong>Windows 上没有需要授权的项目。</strong>连按两下 <span class="kbd">Ctrl</span> 是通过 Raw Input 读取的，不需要任何权限，也不是键盘钩子——杀毒软件警惕的正是钩子那一类。Windows 上的来源记录到「你从哪个应用复制的」为止，浏览器标签页标题是 macOS 独有的。</p>
+      <h3 data-i18n="perm-h">macOS 会向你要哪些权限，分别用来干什么</h3>
+      <p data-i18n="perm-p1">这一步常让人意外，所以先把话说在前面。Spool 需要<strong>输入监控</strong>权限，才能在任何软件里监听连按两下 <span class="kbd">⌥</span> 的操作。<strong>辅助功能</strong>则是可选的，作用有两点：一是 Spool 触发捕捉后吞掉第二次按键，避免同时误触其他也用这个手势的软件；二是让捕捉卡片自动接管键盘焦点，不用先点进输入框就能直接写批注。</p>
+      <p data-i18n="perm-p2">第一次从浏览器里捕捉内容时，macOS 还会再问一次，请求允许 Spool 与该浏览器通信。有了这个权限，存下的内容就能一并记下你当时在看的标签页，而不只是浏览器名字。</p>
+      <p data-i18n="perm-p3">拒绝输入监控，连按两下 <span class="kbd">⌥</span> 就用不了，但自定义的捕捉快捷键依然有效。拒绝辅助功能，捕捉也能照常工作，只是可能同时打开占用同一手势的其他软件，而且得先点一下批注框才能打字。拒绝浏览器的自动化权限，捕捉同样不受影响，只是来源会退回到只显示浏览器名称。无论选哪一项，都不会让 Spool 擅自往外发送任何数据。</p>
+      <p data-i18n="perm-win"><strong>在 Windows 上不需要授予任何权限。</strong>连按两下 <span class="kbd">Ctrl</span> 是通过 Raw Input 读取的，既不需要申请权限，也不是杀毒软件有理由警惕的那种键盘钩子。Windows 下捕捉到的来源是你复制内容时所在的软件名称；浏览器标签页标题只有 macOS 版才会记下。</p>
     </div>
 
     <!-- Order matters here: a stranger's first worry is "will it take my things",
          not "is it signed". So the hand-off boundary comes first and the signature third. -->
     <div class="grid-3 reveal-stagger">
       <div class="card">
-        <h3 data-i18n="t3-h">不追踪使用情况；你不打开的通路，什么都不会出去</h3>
-        <p data-i18n="t3-p">Spool 没有分析统计、遥测或崩溃上报，主程序本身也发不出网络请求——它里面根本没装 HTTP 客户端。内容只会顺着你自己打开的那条路离开这台电脑：把 Pack 粘贴到某个服务、允许 MCP 客户端读取、运行命令行 AI 的起草跟进目标、“跟进”和“周回顾”，或者打开 API 引擎让 Spool 替你压缩项目。前三条由接收内容的程序决定后续；API 引擎这一条，请求由一个单独的随包小程序发出，用你自己的 key 和额度。剪贴板只在触发捕捉时读取一次，不会在后台持续监控。</p>
+        <h3 data-i18n="t3-h">没有任何追踪，你不打开开关，数据就不会离开电脑</h3>
+        <p data-i18n="t3-p">没有数据分析，没有遥测，没有崩溃上报，Spool 自己的进程甚至无法发起网络请求——它根本没内置 HTTP 客户端。内容只会通过你亲手打开的路径离开电脑：把打包结果粘贴进某个 AI 服务、启用 MCP 客户端、让你装好的命令行 AI 建议项目该盯着什么、执行跟进或撰写周回顾，或者打开 API 引擎让 Spool 帮你压缩项目。前三种方式由接收数据的程序决定后续处理；而 API 引擎的请求是由随软件附带的独立子进程发出的，用的是你提供的 key，走你自己的额度。只有在你按下捕捉快捷键的那一刻，Spool 才会读取剪贴板，其余时间一概不碰。</p>
       </div>
       <div class="card">
-        <h3 data-i18n="t2-h">数据保存在你自己电脑上的一个文件中</h3>
-        <p data-i18n="t2-p">所有工作区、项目、笔记和批注都保存在本机的 <code>spool.db</code> 文件中。你可以复制、备份或删除它。无需注册账号，也无需把数据托管在开发者的服务器上。</p>
+        <h3 data-i18n="t2-h">一个文件，存在你自己的电脑上</h3>
+        <p data-i18n="t2-p">所有的工作区、项目、存下的内容和批注，全都保存在一个 <code>spool.db</code> 文件里。复制、备份、删除都随你便。不用注册账号，不用把数据托付给服务器，也没有任何订阅需要取消。</p>
       </div>
       <div class="card">
-        <h3 data-i18n="t1-h">macOS 版已公证，Windows 版尚未签名</h3>
-        <p data-i18n="t1-p">macOS 安装包使用 Apple Developer ID 签名并通过 Apple 公证，因此 macOS 可以验证开发者。当前只提供 Apple 芯片版本；Intel Mac 虽可下载安装包，但无法运行。Windows 安装包<strong>暂未签名</strong>，首次运行时 SmartScreen 会拦一次：点「更多信息」，再点「仍要运行」。这件事值得在下载之前就说清楚，而不是下载之后才发现。两个平台都需要手动下载新版，这也意味着 Spool 不会联网检查更新。</p>
+        <h3 data-i18n="t1-h">macOS 版已公证，Windows 版暂未签名</h3>
+        <p data-i18n="t1-p">Mac 安装包已使用 Apple Developer ID 签名并通过 Apple 公证，因此 macOS 可以直接打开，不会弹出「来自身份不明的开发者」的警告。仅支持 Apple Silicon 芯片——Intel 芯片的 Mac 虽然能下载，但无法打开。Windows 安装包<strong>暂未签名</strong>，首次运行会被 SmartScreen 拦截：点击「更多信息」，再点「仍要运行」即可。这一点下载前知道，总比下载后再遇到强。两个平台目前都需要手动下载新版本，这也意味着软件永远不会自己联网检查更新。</p>
       </div>
       <div class="card">
-        <h3 data-i18n="t4-h">由一个人独立开发，也包括那次误删自己数据库的事故</h3>
-        <p data-i18n="t4-p">Spool 没有公司或融资支持。开发过程中的关键决定、数据丢失事故，以及为防止再次发生而增加的保护措施，都记录在公开的开发故事中。公开的是开发记录；源代码目前并未开放。</p>
+        <h3 data-i18n="t4-h">一个人独立开发——包括亲手清空自己数据库的那天</h3>
+        <p data-i18n="t4-p">没有公司，没有融资，也没有产品路线图会议。开发过程是边做边记录的，里面也如实写了那天发生了什么，以及我做了哪些改动来杜绝再犯。开发日志是公开的；源码目前尚未开源。</p>
       </div>
     </div>
 
     <p class="center trust-links">
       <a class="trust-text-link" href="privacy.html" data-i18n="priv-link">阅读完整隐私政策 →</a>
       &nbsp;&nbsp;
-      <a class="trust-text-link" href="story.html" data-i18n="maker-link">阅读开发故事与故障复盘 →</a>
+      <a class="trust-text-link" href="story.html" data-i18n="maker-link">它是怎么做出来的——以及出过哪些岔子 →</a>
     </p>
   </div>
 </section>
@@ -486,52 +486,52 @@ the user's feelings at the cost of correctness.</span>
   <div class="wrap">
     <div class="center reveal">
       <div class="kicker" data-i18n="faq-k">常见问题</div>
-      <h2 data-i18n="faq-h">使用前最常见的问题</h2>
+      <h2 data-i18n="faq-h">大家最先问到的几件事</h2>
     </div>
     <div class="faq-list reveal">
       <details>
-        <summary data-i18n="q1">可以在 Intel Mac 上运行吗？</summary>
-        <p data-i18n="a1">目前不可以。现有安装包只支持 Apple 芯片（arm64）。Intel Mac 可以下载安装包，但无法运行，也没有单独的 Intel 版本。</p>
+        <summary data-i18n="q1">能在 Intel 芯片的 Mac 上运行吗？</summary>
+        <p data-i18n="a1">目前不行。安装包仅支持 Apple Silicon（arm64）——在 Intel 芯片的 Mac 上能下载成功，但打不开，目前也没有提供 Intel 版本。</p>
       </details>
       <details>
-        <summary data-i18n="q11">必须连接 AI 才能使用吗？</summary>
-        <p data-i18n="a11">不必。即使从不连接 AI，Spool 的功能也不会被限制。你仍可把项目打包成纯文本，再粘贴给浏览器中的任意 AI——一台什么都没另外装的电脑也够用。</p>
+        <summary data-i18n="q11">一定要连接 AI 才能用吗？</summary>
+        <p data-i18n="a11">不用，就算一直不连，功能也一点不打折。把项目打包后复制粘贴，在任何浏览器标签页里都能交给任意 AI 使用，电脑上不用额外装任何东西。</p>
       </details>
       <details>
-        <summary data-i18n="q2">支持 Windows 或 iPhone 吗？</summary>
-        <p data-i18n="a2">Windows 支持了，0.5.0 就是第一个 Windows 版本：x64，捕捉手势是连按两下 <span class="kbd">Ctrl</span>（不是 <span class="kbd">⌥</span>），安装包暂未签名，首次运行时 SmartScreen 会提示一次。iPhone 没有版本，也不打算先挂一个等待名单。</p>
+        <summary data-i18n="q2">有 Windows 版或 iPhone 版吗？</summary>
+        <p data-i18n="a2">Windows 版有——0.5.0 是第一个支持它的版本。它是 x64 架构，捕捉快捷键是连按两下 <span class="kbd">Ctrl</span> 而不是 <span class="kbd">⌥</span>，安装包也还没签名，所以 SmartScreen 会提醒你一次。iPhone 版没有——目前根本没有这个版本，我宁可直接把话说清楚，也不想为一个不存在的东西挂个候补名单。</p>
       </details>
       <details>
-        <summary data-i18n="q9">AI 可以修改或删除我的笔记吗？</summary>
-        <p data-i18n="a9">不可以。AI 可以向项目新增带有明确署名的笔记。如果它提议更正旧笔记中的某句话，该提议必须先进入待审队列。只有你能把笔记标记为作废或删除笔记；AI 写入的内容也不会显示成用户原文。</p>
+        <summary data-i18n="q9">AI 能修改或删除我写的内容吗？</summary>
+        <p data-i18n="a9">不能。AI 只能往项目里新增明确署上它自己名字的内容。如果它提出旧内容里的某句话已经过时，这个提议会停在待确认队列里，等你点头才生效。把某条内容标为不作数，以及删除操作，只有你本人能做。AI 写的任何内容，都不可能冒充成你写的。</p>
       </details>
       <details>
-        <summary data-i18n="q10">需要 API key 或付费 AI 套餐吗？</summary>
-        <p data-i18n="a10">日常用不需要。AI 客户端读取项目时，使用的是你在该客户端已有的账号与额度；命令行 AI 执行“跟进”等动作时，也使用对应 CLI 已登录账号的额度。有一个可选功能确实要 key：<b>API 引擎</b>，它负责压缩项目和过期检测。它默认是关的，要你自己打开、自己填 key，每跑一次花的是你自己的额度。</p>
+        <summary data-i18n="q10">需要 API key 或付费的 AI 套餐吗？</summary>
+        <p data-i18n="a10">日常使用不需要。通过 AI 客户端读取项目，用的就是你在那个软件里原有的套餐；跟进功能调用的是你电脑上已经装好并登录的命令行 AI，走的也是那个订阅本身的额度。只有一个可选功能需要 key：<b>API 引擎</b>，它可以让 Spool 帮你压缩项目，或者检查哪些旧内容已经被后面的新内容取代。这个功能默认关闭，只有你手动打开并粘贴 key 才会启用，每次运行消耗你自己的额度。</p>
       </details>
       <details>
-        <summary data-i18n="q3">为什么免费？</summary>
-        <p data-i18n="a3">Spool 背后没有服务器、账号体系或公司，几乎没有需要收费覆盖的成本。它由一名开发者维护，所有主要功能都运行在你的电脑上。</p>
+        <summary data-i18n="q3">为什么是免费的？</summary>
+        <p data-i18n="a3">背后没有服务器，没有账号系统，也没有公司运营，几乎没什么需要收费的成本。它由一个人独立开发，而且完全运行在你自己的电脑上。</p>
       </details>
       <details>
-        <summary data-i18n="q4">如果停止维护，我的笔记怎么办？</summary>
-        <p data-i18n="a4">笔记仍保存在你自己电脑上的 <code>spool.db</code> 文件中。这是标准 SQLite 文件，可由多种工具打开；即使 Spool 不再更新，数据也不会随之消失。</p>
+        <summary data-i18n="q4">如果你以后不维护了，我存的东西怎么办？</summary>
+        <p data-i18n="a4">它们依然原封不动地留在原地：你电脑上的那一个 <code>spool.db</code> 文件，采用标准的 SQLite 格式——市面上很多软件都能直接打开。就算 Spool 不在了，你存下的东西也不会跟着消失。</p>
       </details>
       <details>
-        <summary data-i18n="q5">不常使用 AI，还有必要安装吗？</summary>
-        <p data-i18n="a5">有。把整个项目打包成可阅读的纯文本，本身就能帮助你在中断一段时间后恢复上下文；AI 只是另一种读取和使用这些背景的方式。</p>
+        <summary data-i18n="q5">如果我平时不太用 AI，这软件还有用吗？</summary>
+        <p data-i18n="a5">有用，不过相当于只用了一半功能。单是把整个项目打包成清晰易读的纯文本，本身就很值了——隔了一周重新捡起手头的事，大多数人就是靠从头读一遍这份打包结果找回状态的。</p>
       </details>
       <details>
-        <summary data-i18n="q6">如何更新？</summary>
-        <p data-i18n="a6">目前需要手动下载新的 dmg 或新的 Windows 安装包并替换已装的版本，尚无自动更新渠道。Spool 也不会在后台联网检查新版。</p>
+        <summary data-i18n="q6">怎么更新版本？</summary>
+        <p data-i18n="a6">目前需要手动更新：下载新的 dmg 安装包或 Windows 安装程序，直接覆盖替换旧版本就行。现在还没有自动更新通道，这也意味着软件永远不会自己联网检查更新。</p>
       </details>
       <details>
-        <summary data-i18n="q7">它会一直监控剪贴板吗？</summary>
-        <p data-i18n="a7">不会。Spool 只在你连按捕捉键（macOS 上是 <span class="kbd">⌥</span>，Windows 上是 <span class="kbd">Ctrl</span>）的那一刻读取一次剪贴板，不会轮询，也不会保存你复制过哪些内容的历史。</p>
+        <summary data-i18n="q7">它会一直盯着我的剪贴板吗？</summary>
+        <p data-i18n="a7">不会。只有在你连按两下捕捉键的那一瞬间——macOS 上是 <span class="kbd">⌥</span>，Windows 上是 <span class="kbd">Ctrl</span>——Spool 才会读取剪贴板，其他任何时候都不会读。它不会后台轮询，也不会保存你的剪贴板历史。</p>
       </details>
       <details>
-        <summary data-i18n="q8">使用前需要先整理资料吗？</summary>
-        <p data-i18n="a8">不需要。结构只有工作区和项目两层，也没有文件夹或标签。捕捉的内容会进入你标记为当前工作的项目。</p>
+        <summary data-i18n="q8">需要自己花精力整理归类吗？</summary>
+        <p data-i18n="a8">一共只有两层——先是工作区，下面是项目——打开软件时这两层就已经建好了。没有文件夹，也没有标签。你捕捉的所有内容，都会直接存进你标为当前在做的那个项目里。</p>
       </details>
     </div>
   </div>
@@ -539,44 +539,44 @@ the user's feelings at the cost of correctness.</span>
 
 <section class="brand-moment reveal">
   <div class="wrap">
-    <video src="../assets/spool-logo-assembly.mp4?v=ec3b02fb" poster="../assets/spool-logo-assembly-poster.png" width="1080" height="1080" autoplay muted loop playsinline data-i18n-aria="aria-brand-video" aria-label="Spool 图标的组装过程：先是琥珀底座、玻璃盘和绕线环，再是外侧的线和 Spool 字标"></video>
-    <p class="shot-caption" data-i18n="brand-cap">Spool 标志：从上方看到的线轴，一根线从中向外延伸。</p>
+    <video src="../assets/spool-logo-assembly.mp4?v=ec3b02fb" poster="../assets/spool-logo-assembly-poster.png" width="1080" height="1080" autoplay muted loop playsinline data-i18n-aria="aria-brand-video" aria-label="Spool 图标拼合动画：依次出现琥珀色底块、玻璃圆盘与线圈，随后浮现外侧线头和 Spool 字标"></video>
+    <p class="shot-caption" data-i18n="brand-cap">图标含义：俯视视角下的一只线轴，线头正缓缓抽出。</p>
   </div>
 </section>
 
 <section class="cta-band" id="get">
   <div class="wrap reveal">
-    <h2 data-i18n="cta-h">项目背景，不必再解释第二次。</h2>
-    <p class="muted" style="margin-bottom:1.6rem" data-i18n="cta-p">免费、可离线使用、无需账号。</p>
+    <h2 data-i18n="cta-h">别再一遍遍从头解释同一个项目了。</h2>
+    <p class="muted" style="margin-bottom:1.6rem" data-i18n="cta-p">免费，离线可用，无需注册账号。</p>
     <a class="btn btn-primary" href="https://github.com/KIM-ocean-HZ/spool/releases/latest/download/Spool-macOS-arm64.dmg" data-i18n="dl-btn">下载 macOS 版</a>
     <a class="btn btn-primary" href="https://github.com/KIM-ocean-HZ/spool/releases/latest/download/Spool-windows-x64-setup.exe" data-i18n="dl-btn-win">下载 Windows 版</a>
-    <p class="fineprint" data-i18n="cta-fine">Apple 芯片 Mac（arm64），已签名并公证 · Windows x64，未签名 · 无需账号 · 不追踪使用情况 · <a href="https://github.com/KIM-ocean-HZ/spool/releases">在 GitHub 查看全部版本</a></p>
+    <p class="fineprint" data-i18n="cta-fine">Apple Silicon Mac（arm64），已签名并公证 · Windows x64，暂未签名 · 无需账号 · 无任何追踪 · <a href="https://github.com/KIM-ocean-HZ/spool/releases">GitHub 上的全部版本</a></p>
   </div>
 </section>
 
 <section class="alt" id="feedback">
   <div class="wrap">
     <div class="center reveal">
-      <div class="kicker" data-i18n="fb-k">用过一阵之后</div>
-      <h2 data-i18n="fb-h">告诉我用得怎么样。</h2>
-      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="fb-p">Spool 不需要账号，也没有任何遥测——你怎么用它，没有一个字会传到我这里，这也意味着它没法替你告诉我任何事。好用也好，坏了也好，你不说我就不知道。</p>
+      <div class="kicker" data-i18n="fb-k">用过之后</div>
+      <h2 data-i18n="fb-h">跟我说说用得怎么样。</h2>
+      <p class="measure muted" style="margin-left:auto;margin-right:auto" data-i18n="fb-p">Spool 没有账号，也没有任何遥测——你的使用情况一点都不会传到我这里，这也意味着软件本身没法向我汇报任何问题。无论是用着顺手还是出了故障，只有你开口告诉我，我才会知道。</p>
     </div>
 
     <form class="fb-form reveal" id="feedback-form">
-      <label for="fb-what" data-i18n="fb-l-what">发生了什么，或者你希望它能做什么</label>
+      <label for="fb-what" data-i18n="fb-l-what">遇到了什么情况，或者希望它增加什么功能</label>
       <textarea id="fb-what" name="what" rows="5" required></textarea>
 
-      <label for="fb-where" data-i18n="fb-l-where">版本和系统——可不填</label>
+      <label for="fb-where" data-i18n="fb-l-where">版本号和操作系统（选填）</label>
       <input id="fb-where" name="where" type="text" autocomplete="off">
 
-      <label for="fb-reply" data-i18n="fb-l-reply">你的邮箱，想要回复的话——可不填</label>
+      <label for="fb-reply" data-i18n="fb-l-reply">你的邮箱，方便我回复你（选填）</label>
       <input id="fb-reply" name="reply" type="email" autocomplete="email">
 
-      <button class="btn btn-primary" type="submit" data-i18n="fb-send">写这封邮件</button>
-      <p class="fineprint fb-note" data-i18n="fb-note">按钮只是打开你自己的邮件应用，信已经写好了，发不发由你决定——不会有任何东西自己从这个页面发出去。</p>
+      <button class="btn btn-primary" type="submit" data-i18n="fb-send">生成邮件</button>
+      <p class="fineprint fb-note" data-i18n="fb-note">点这个按钮会打开你电脑上的邮件软件，并自动填好内容，发不发完全由你决定——这个网页不会擅自发出任何信息。</p>
     </form>
 
-    <p class="center fineprint fb-alt" data-i18n="fb-alt">也可以：<a href="mailto:jinhz0531@gmail.com?subject=Spool">直接给我发邮件</a> · <a href="https://github.com/KIM-ocean-HZ/spool/issues/new/choose">在 GitHub 提一个 issue</a> · 想知道有没有新版本，<a href="https://github.com/KIM-ocean-HZ/spool/releases">盯着发布页</a>就行。</p>
+    <p class="center fineprint fb-alt" data-i18n="fb-alt">或者你也可以：<a href="mailto:jinhz0531@gmail.com?subject=Spool">直接给我发邮件</a> · <a href="https://github.com/KIM-ocean-HZ/spool/issues/new/choose">在 GitHub 上提 Issue</a> · <a href="https://github.com/KIM-ocean-HZ/spool/releases">关注 Releases 页面</a>获取新版本动态。</p>
   </div>
 </section>
 
@@ -587,9 +587,9 @@ the user's feelings at the cost of correctness.</span>
     <div data-i18n="foot-copy">Spool 思簿 · © 2026 · 保留所有权利</div>
     <div>
       <a href="https://github.com/KIM-ocean-HZ/spool">GitHub</a> ·
-      <a href="guide.html" data-i18n="nav-guide">教程</a> ·
+      <a href="guide.html" data-i18n="nav-guide">指南</a> ·
       <a href="story.html" data-i18n="foot-story">开发故事</a> ·
-      <a href="#feedback" data-i18n="foot-feedback">反馈</a> ·
+      <a href="#feedback" data-i18n="foot-feedback">意见反馈</a> ·
       <a href="privacy.html" data-i18n="foot-privacy">隐私政策</a>
     </div>
   </div>
