@@ -48,13 +48,13 @@ export const exportErrorMessage = (e: unknown, otherwise?: string): string => {
   if (code.startsWith('missing:')) {
     try {
       const paths = JSON.parse(code.slice('missing:'.length)) as string[];
-      return t('这些文件刚才还在，现在找不到了，所以什么都没导出：{names}', {
+      return t('这些文件刚才还在，现在找不到了，因此未导出任何内容：{names}', {
         names: paths.map(baseName).join('、'),
       });
     } catch {
       // fall through to the general sentence
     }
   }
-  if (code === 'no_image') return t('有图片已经不在库里了，所以什么都没导出。关掉再打开一次试试。');
-  return otherwise ?? t('没导出成，换个位置再试一次');
+  if (code === 'no_image') return t('有张图片已不在资料库中，因此未导出任何内容。请关闭此窗口后重新打开。');
+  return otherwise ?? t('无法导出——换个位置保存试试');
 };

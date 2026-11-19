@@ -19,6 +19,6 @@ export const addFilesFromPicker = async (
     }
   } catch (e) {
     console.error('[files] picker failed', e);
-    toast.error(t('添加文件失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+    toast.error(t('无法添加文件：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
   }
 };

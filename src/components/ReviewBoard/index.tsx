@@ -77,7 +77,7 @@ import { CENTRE_HEADER_HEIGHT } from '@/lib/layout';
  *  review is ready; locked says nothing more here — the locked bar above already says it — and
  *  hidden (「显示 AI 功能」 off) says nothing at all. */
 export const emptyReviewsHint = (entry: AiEntryState): string | null =>
-  entry === 'ready' ? '还没有回顾。点上面那一下，AI 会读一遍所有项目，说说这一周做了什么、还剩什么。' : null;
+  entry === 'ready' ? '还没有周回顾。点击上方按钮，AI 会读取所有项目，汇总本周有哪些进展、还有哪些事未完结。' : null;
 
 /** Which type the review bar runs on (P9C 验收第一轮，第 104 – 105 条). API off ⇒ only the local CLI;
  *  not a Mac ⇒ there is no local-CLI type (第 97 条), so API; both there ⇒ the one the user picked,
@@ -161,9 +161,9 @@ export default function ReviewBoard() {
       });
       // ⚠️「有回话」，⛔ 不是「写好了」—— 2026-08-11 那条纪律：Spool 判断不了一段散文
       // 是回顾还是道歉，所以不许替它宣称。
-      toast.notice(ok ? t('周回顾跑完了，就在下面') : t('周回顾没跑成'));
+      toast.notice(ok ? t('周回顾已完成——就在下方') : t('周回顾未运行'));
     } catch (e) {
-      toast.error(t('周回顾没跑成'), e instanceof Error ? e.message : String(e));
+      toast.error(t('周回顾未运行'), e instanceof Error ? e.message : String(e));
     } finally {
       setApiRunning(false);
       load();
@@ -181,7 +181,7 @@ export default function ReviewBoard() {
         await deleteRun(id);
         await useEngineStore.getState().loadRuns(useThreadsStore.getState().activeId);
       } catch (e) {
-        toast.error(t('删不掉'), e instanceof Error ? e.message : String(e));
+        toast.error(t('无法删除'), e instanceof Error ? e.message : String(e));
       } finally {
         load();
       }
@@ -240,7 +240,7 @@ export default function ReviewBoard() {
         style={{ minHeight: CENTRE_HEADER_HEIGHT }}
       >
         <h2 className="font-serif text-2xl text-ink">{t(ACTION_LABEL.weekly_review)}</h2>
-        <span className="text-[11px] text-muted">{t('跨所有项目，不属于任何一个')}</span>
+        <span className="text-[11px] text-muted">{t('跨所有项目——不属于任何单个项目')}</span>
       </header>
 
       {/* ⭐ 2026-08-25：**两条路并存**，所以「准备好」是「随便哪条准备好了」，
@@ -255,8 +255,8 @@ export default function ReviewBoard() {
               label={t('回顾这一周')}
               reason={
                 IS_MAC
-                  ? t('写回顾要用一个 AI：本机的 Claude Code / Codex，或者你自己的 API key。')
-                  : t('写回顾要用一个 AI：你自己的 API key。')
+                  ? t('生成周回顾需要连接 AI：可使用这台 Mac 上的 Claude Code 或 Codex，或填入你自己的 API key。')
+                  : t('生成周回顾需要连接 AI：请填入你自己的 API key。')
               }
               route="any"
             />
@@ -277,7 +277,7 @@ export default function ReviewBoard() {
                       className="flex items-center gap-1.5 rounded px-1.5 py-1 text-xs text-ink-2 transition-colors hover:bg-paper-2 hover:text-accent"
                     >
                       <Lock size={12} className="flex-none" />
-                      {t('用 {engine} 回顾（不花钱）—— 先打开写入', { engine: cliName ?? 'Claude Code' })}
+                      {t('用 {engine} 回顾（无额外费用）——请先开启 AI 写入', { engine: cliName ?? 'Claude Code' })}
                     </AiSetupButton>
                   ) : engineStatus === null ? null : (
                     <span className="flex items-center gap-1.5 px-1.5 py-1 text-xs text-muted opacity-70">
@@ -294,8 +294,8 @@ export default function ReviewBoard() {
                     }
                     title={
                       kind === 'api'
-                        ? t('用你自己填的端点和模型跑一次（按字数计费）')
-                        : t('回顾最近一周——读一遍所有项目')
+                        ? t('使用你配置的接口和模型运行（按 token 计费）')
+                        : t('回顾过去一周——会读取所有项目')
                     }
                     className="flex items-center gap-1.5 rounded px-1.5 py-1 text-xs text-ink-2 transition-colors enabled:hover:bg-paper-2 enabled:hover:text-accent disabled:text-muted disabled:opacity-50"
                   >
@@ -310,7 +310,7 @@ export default function ReviewBoard() {
 
                 {/* 用哪一类。两类都在才是一个能选的开关；只有一类就只写出它是哪一类。 */}
                 <span className="flex items-center gap-1.5">
-                  <span className="text-xs text-muted">{t('用')}</span>
+                  <span className="text-xs text-muted">{t('使用')}</span>
                   {apiOn && IS_MAC ? (
                     <span className="inline-flex overflow-hidden rounded border border-line">
                       {(['cli', 'api'] as const).map((k) => (
@@ -323,24 +323,24 @@ export default function ReviewBoard() {
                             kind === k ? 'bg-accent/10 text-accent' : 'bg-paper text-muted hover:text-ink'
                           }`}
                         >
-                          {k === 'cli' ? t('本机 CLI') : 'API'}
+                          {k === 'cli' ? t('本地 CLI') : 'API'}
                         </button>
                       ))}
                     </span>
                   ) : (
-                    <span className="text-xs text-ink-2">{kind === 'cli' ? t('本机 CLI') : 'API'}</span>
+                    <span className="text-xs text-ink-2">{kind === 'cli' ? t('本地 CLI') : 'API'}</span>
                   )}
                 </span>
 
                 {/* 本机 CLI 还没装（DeepSeek 开着才会走到这里）：这一类锁着，当场能装 / 能检测。 */}
                 {kind === 'cli' && !engineReady && !cliNeedsSwitches && engineStatus !== null && (
                   <span className="flex items-center gap-2">
-                    <span className="text-[11px] text-muted">{t('要先装 Claude Code 或 Codex（不花钱）')}</span>
+                    <span className="text-[11px] text-muted">{t('需要先安装 Claude Code 或 Codex（无额外费用）')}</span>
                     <AiSetupButton
                       route="cli"
                       className="text-[11px] text-accent underline-offset-2 hover:underline"
                     >
-                      {t('怎么打开')}
+                      {t('如何开启')}
                     </AiSetupButton>
                   </span>
                 )}
@@ -370,7 +370,7 @@ export default function ReviewBoard() {
                     「默认」= 一个 `--model` 都不发，也就是用他自己 CLI 账号里配好的那个。 */}
                 {kind === 'cli' && engineReady && models.length > 0 && (
                   <label className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted">{t('用哪个模型')}</span>
+                    <span className="text-xs text-muted">{t('模型')}</span>
                     <select
                       value={model ?? ''}
                       disabled={current !== null}
@@ -407,10 +407,10 @@ export default function ReviewBoard() {
                   <button
                     type="button"
                     onClick={() => void cancel()}
-                    title={t('点一下停下来（停了不能续跑，再点就是从头再来）')}
+                    title={t('点击停止。回顾中断后无法接着跑——下次点击会从头开始。')}
                     className="rounded border border-line px-1.5 py-0.5 text-xs text-ink-2 transition-colors hover:border-accent hover:text-accent"
                   >
-                    {t('停下')}
+                    {t('停止')}
                   </button>
                 )}
 
@@ -445,14 +445,14 @@ export default function ReviewBoard() {
                           退让可以,悄悄退让不行。 */}
                       {/* ⚠️ `autoRun` 在这一行里不可能是 null —— 这一行的闸 `reviewEntry === 'ready'`
                           本身就是「至少有一条路」，和 `effectiveAutoRoute` 读的是同一对布尔。 */}
-                      {t('自动那次走 {engine}。', {
+                      {t('自动运行将使用 {engine}。', {
                         engine: autoRun === 'api' ? apiModel : (cliName ?? t('CLI')),
                       })}{' '}
                       {nextAt === null
-                        ? t('还没成功回顾过，下一次检查时就会跑。')
+                        ? t('还没有成功运行过周回顾——下次检查时会自动运行一次。')
                         : daysLeft <= 0
-                          ? t('该跑了——下一次检查时就跑（每十分钟看一次）。')
-                          : t('下次自动回顾：还有 {n} 天。', { n: daysLeft })}
+                          ? t('已到运行时间——下次检查时就会运行（Spool 每 10 分钟检查一次）。')
+                          : t('距离下次自动回顾还有 {n} 天。', { n: daysLeft })}
                     </p>
                   )}
                   {/* ⭐ 2026-08-26 (Ocean 拍的乙)：codex 有引擎、没模型单子，于是上面什么都不画 ——
@@ -531,7 +531,7 @@ function WeekSection({
         <span className="font-mono text-ink-2">
           {fmt(start)} – {fmt(endOfWeek(start))}
         </span>
-        {current && <span className="text-accent">{t('这一周')}</span>}
+        {current && <span className="text-accent">{t('本周')}</span>}
       </h3>
 
       {ok.length > 0 ? (
@@ -541,13 +541,13 @@ function WeekSection({
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-xs italic text-muted">{t('这一周没有跑成的回顾。')}</p>
+        <p className="mt-3 text-xs italic text-muted">{t('本周没有成功运行过周回顾。')}</p>
       )}
 
       {bad.length > 0 && (
         <details className="mt-3">
           <summary className="cursor-pointer text-xs text-muted transition-colors hover:text-ink-2">
-            {t('另有 {n} 次没跑成', { n: bad.length })}
+            {t('还有 {n} 个未运行', { n: bad.length })}
           </summary>
           <ul className="mt-2 space-y-4">
             {bad.map((r) => (
@@ -593,11 +593,11 @@ function Review({ run, onDelete }: { run: EngineRun; onDelete?: (id: string) => 
           <button
             type="button"
             onClick={() => void onDelete(run.id)}
-            title={t('把这条没跑成的记录删掉')}
+            title={t('删除这条失败记录')}
             className="ml-auto flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-paper-2 hover:text-ink-2"
           >
             <Trash2 size={10} className="flex-none" />
-            {t('删掉')}
+            {t('删除')}
           </button>
         )}
       </div>
@@ -616,7 +616,7 @@ function Review({ run, onDelete }: { run: EngineRun; onDelete?: (id: string) => 
         </div>
       ) : (
         <div className="mt-1.5 text-xs italic text-muted">
-          {run.outcome === 'cancelled' ? t('被你停下了') : t('这次什么也没回来')}
+          {run.outcome === 'cancelled' ? t('你手动停止了') : t('这次没有返回任何内容')}
         </div>
       )}
       {/* §2.3 — the CLI's own words when it failed, never a Spool paraphrase. */}

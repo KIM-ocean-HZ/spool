@@ -49,7 +49,7 @@ export default function ThreadPicker({ excludeThreadId, onPick, onCancel }: Prop
     }[] = [];
     const flatList: PickedThread[] = [];
     for (const ws of workspaces) {
-      const wsTitle = ws.title.trim() || t('未命名');
+      const wsTitle = ws.title.trim() || t('无标题');
       const matched = (threadsByWs[ws.id] ?? [])
         .filter((t) => t.id !== excludeThreadId && t.status !== 'done')
         .map((th) => {

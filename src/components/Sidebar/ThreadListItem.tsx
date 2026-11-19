@@ -276,12 +276,12 @@ export default function ThreadListItem({
             <span
               title={
                 runningKind === 'compress'
-                  ? t('这个项目正在压缩')
-                  : t('正在查这个项目里有没有过期的块')
+                  ? t('正在压缩这个项目')
+                  : t('正在检查这个项目中是否有已过期的块')
               }
               className="flex-none text-[12px] text-accent"
             >
-              {runningKind === 'compress' ? t('压缩中') : t('过期检测中')}
+              {runningKind === 'compress' ? t('压缩中') : t('检测过期中')}
             </span>
           )}
           {/* Capture-target marker (§9.2 / §10.2, #7 2026-07-13): the target row says
@@ -338,7 +338,7 @@ export default function ThreadListItem({
                 makes a batch delete safe to put one click away. */}
             {acting.length > 1 && (
               <div className="border-b border-line px-3 py-1 text-[13px] text-ink">
-                {t('选中的 {n} 个项目', { n: acting.length })}
+                {t('已选 {n} 个项目', { n: acting.length })}
               </div>
             )}
             {/* P9E-4: while 「设为私密 / 取消私密」 asks, its explanation is the whole menu — moving
@@ -355,7 +355,7 @@ export default function ThreadListItem({
               />
             ) : (
               <>
-                <div className="px-3 py-1 text-[13px] text-muted">{t('移动到工作区')}</div>
+                <div className="px-3 py-1 text-[13px] text-muted">{t('移至工作区')}</div>
                 {otherWorkspaces.length === 0 ? (
                   <div className="px-3 py-1 text-xs text-muted">{t('没有其他工作区')}</div>
                 ) : (
@@ -371,7 +371,7 @@ export default function ThreadListItem({
                       }}
                       className="block w-full px-3 py-1 text-left text-xs text-ink hover:bg-paper-2"
                     >
-                      {ws.title || t('未命名')}
+                      {ws.title || t('无标题')}
                     </button>
                   ))
                 )}

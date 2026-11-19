@@ -30,7 +30,7 @@ export function CompactBlockRow({
   const t = useT();
   const head =
     block.refKind === 'corrects' && target
-      ? t('#{n} 更正了 #{m} 里的一句', { n: block.seq ?? 0, m: target.seq ?? 0 })
+      ? t('#{n} 更正了 #{m} 中的一句话', { n: block.seq ?? 0, m: target.seq ?? 0 })
       : `#${block.seq ?? 0}`;
   return (
     <article data-block-id={block.id} className={highlight ? 'flash rounded-md' : undefined}>
@@ -60,7 +60,7 @@ export function BatchRow({
   const first = blocks[0]!;
   const last = blocks[blocks.length - 1]!;
   const label =
-    batch === 'correction' ? t('{n} 处更正', { n: blocks.length }) : t('跟进带回 {n} 块', { n: blocks.length });
+    batch === 'correction' ? t('{n} 处更正', { n: blocks.length }) : t('跟进带回了 {n} 个块', { n: blocks.length });
   const time = new Date(first.createdAt).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
   return (
     <article data-block-id={open ? undefined : first.id}>

@@ -138,8 +138,8 @@ describe('the export list (P8-3)', () => {
     const msg = exportErrorMessage('missing:["/Users/o/Docs/a.pdf","/Users/o/b c.docx"]');
     expect(msg).toContain('a.pdf、b c.docx');
     expect(msg).not.toContain('/Users/');
-    expect(exportErrorMessage('no_image')).toBe(t('有图片已经不在库里了，所以什么都没导出。关掉再打开一次试试。'));
-    expect(exportErrorMessage('disk full')).toBe(t('没导出成，换个位置再试一次'));
+    expect(exportErrorMessage('no_image')).toBe(t('有张图片已不在资料库中，因此未导出任何内容。请关闭此窗口后重新打开。'));
+    expect(exportErrorMessage('disk full')).toBe(t('无法导出——换个位置保存试试'));
     // The workspace export keeps showing Rust's own words for everything else, as it always did.
     expect(exportErrorMessage('目录不存在：/x', '目录不存在：/x')).toBe('目录不存在：/x');
   });

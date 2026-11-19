@@ -235,10 +235,10 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
     try {
       const written = await db.approveBatch(batchId, keepIds);
       await reloadLibrary();
-      toast.notice(t('存进去了 {n} 块', { n: written }));
+      toast.notice(t('已存入 {n} 个块', { n: written }));
     } catch (e) {
       console.error('[proposals] approve failed', e);
-      toast.error(t('存不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('未能存入：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       set({ busy: false });
       await settle(get, set);
@@ -269,10 +269,10 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
       // from the database or the switch the user just flipped stays off on screen.
       const active = useThreadsStore.getState().activeId;
       if (active) await useBlocksStore.getState().load(active);
-      toast.notice(t('{n} 个文件现在 AI 可以读了。随时可以在项目文件那一栏点掉。', { n: granted }));
+      toast.notice(t('已允许 AI 读取这 {n} 个文件。你可以随时在「项目文件」下取消勾选。', { n: granted }));
     } catch (e) {
       console.error('[files] grant failed', e);
-      toast.error(t('没能打开权限：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('未能授权：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       set({ busy: false });
       await settle(get, set);
@@ -305,10 +305,10 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
       // DISCOVERED-20261112-13: the right rail's 「跟进内容」 reads useFollowUpStore, which nothing
       // re-read — the approved line only showed up after switching projects and back.
       await useFollowUpStore.getState().refresh();
-      toast.notice(t('加进跟进清单了'));
+      toast.notice(t('已添加到跟进列表'));
     } catch (e) {
       console.error('[follow-up] approve failed', e);
-      toast.error(t('存不下来：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('未能保存：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       set({ busy: false });
       await settle(get, set);
@@ -339,26 +339,26 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
       if (outcome.kind === 'attached') {
         toast.notice(
           outcome.blockGone
-            ? t('挂上了「{name}」。原来那一块已经删了，所以挂在项目上。', { name: outcome.label })
+            ? t('已添加「{name}」。原定要添加到的块已删除，已改为添加到当前项目。', { name: outcome.label })
             : outcome.movedTo !== null
-              ? t('挂上了「{name}」，在〈{title}〉里 —— 那一块挪到那儿了。', {
+              ? t('已在〈{title}〉中添加「{name}」——原定关联的块已移至该项目。', {
                   name: outcome.label,
                   title: outcome.movedTo || t('（无标题）'),
                 })
-              : t('挂上了「{name}」。', { name: outcome.label }),
+              : t('已添加「{name}」。', { name: outcome.label }),
         );
       } else if (outcome.kind === 'replaced') {
-        toast.notice(t('「{name}」换上了，旧版「{old}」收在它下面。', { name: outcome.label, old: outcome.oldLabel }));
+        toast.notice(t('「{name}」已替换到位；旧版本「{old}」已折叠收在其下方。', { name: outcome.label, old: outcome.oldLabel }));
       } else if (outcome.kind === 'already') {
-        toast.notice(t('「{name}」已经在这个项目里了，没有重复挂。', { name: outcome.label }));
+        toast.notice(t('「{name}」已在这个项目中，未重复添加。', { name: outcome.label }));
       } else if (outcome.kind === 'missing') {
-        toast.error(t('找不到「{name}」了（挪走了，或者外接盘没插上），没有挂上。', { name: outcome.label }));
+        toast.error(t('找不到「{name}」了（可能已移动，或所在硬盘未连接），未添加任何文件。', { name: outcome.label }));
       } else {
-        toast.notice(t('这条提议说的东西已经不在了，清掉了。'));
+        toast.notice(t('这条提议涉及的内容已不存在，已自动清除。'));
       }
     } catch (e) {
       console.error('[file-proposals] approve failed', e);
-      toast.error(t('没能挂上：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('添加失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       set({ busy: false });
       await settle(get, set);
@@ -389,9 +389,9 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
       if (outcome.kind === 'occupied') {
         // The button is greyed out for this case; reaching here means the block changed
         // after the card was drawn.
-        toast.error(t('新的那一块已经指着另一块了，一块只能更正一块。'));
+        toast.error(t('较新的那个块已经指向了另一个块，而每个块只能更正一个块。'));
       } else if (outcome.kind === 'gone') {
-        toast.notice(t('这条建议说的两块里有一块已经不在了，清掉了。'));
+        toast.notice(t('这条建议涉及的两个块里有一个已经没了，所以已清除。'));
       } else {
         const blocks = useBlocksStore.getState();
         for (const threadId of outcome.threadIds) {
@@ -401,7 +401,7 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
       }
     } catch (e) {
       console.error('[supersede] decide failed', e);
-      toast.error(t('写不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('写入失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       set({ busy: false });
       await settle(get, set);
@@ -419,17 +419,17 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
         payload = p;
       });
       if (outcome.kind === 'split') {
-        toast.notice(t('拆成了 {n} 个子项目。按 ⌘Z 能一次撤回。', { n: outcome.payload.children.length }));
+        toast.notice(t('已拆分为 {n} 个子项目。按 ⌘Z 可一次性撤销全部操作。', { n: outcome.payload.children.length }));
       } else if (outcome.kind === 'gone') {
-        toast.notice(t('这条提议说的项目已经不在了，清掉了。'));
+        toast.notice(t('这条提议涉及的项目已不存在，已自动清除。'));
       } else if (outcome.kind === 'done') {
-        toast.notice(t('〈{title}〉已经完成了，没有拆。要拆先重新打开它。', { title: outcome.title }));
+        toast.notice(t('〈{title}〉已完成，未执行拆分。请先重新打开该项目再拆分。', { title: outcome.title }));
       } else {
-        toast.notice(t('每一组都没有块，没有拆。'));
+        toast.notice(t('所有分组里都没有块，未执行拆分。'));
       }
     } catch (e) {
       console.error('[split] failed', e);
-      toast.error(t('没能拆完：{msg}。已经挪过去的，按 ⌘Z 能撤回。', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('拆分未完成：{msg}。按 ⌘Z 可撤销已移动的内容。', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       const done = payload as SplitPayload | null;
       if (done && done.children.length > 0) useUndoStore.getState().pushUndo(buildSplitUndo(done));
@@ -479,15 +479,15 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
     try {
       const p = await folderProposals.getPendingFolderProposal(id, Date.now());
       if (!p) {
-        toast.notice(t('这条提议说的东西已经不在了，清掉了。'));
+        toast.notice(t('这条提议涉及的内容已不存在，已自动清除。'));
       } else if (p.linkedPath !== p.path) {
-        toast.error(t('「{ws}」现在没连着这个文件夹了，没有换。', { ws: p.workspaceTitle }));
+        toast.error(t('「{ws}」已不再关联这个文件夹，未做任何改动。', { ws: p.workspaceTitle }));
       } else {
         await setFolderStateFiles(p.workspaceId, p.stateFiles);
         if (p.primaryThreadId) await setFolderPrimary(p.workspaceId, p.primaryThreadId);
         await folderProposals.deleteFolderProposal(id);
         await useFolderStore.getState().reloadAll();
-        toast.notice(t('「{ws}」的现状文件换好了。', { ws: p.workspaceTitle }));
+        toast.notice(t('「{ws}」的现状文件已更改。', { ws: p.workspaceTitle }));
       }
     } catch (e) {
       console.error('[folder-proposals] swap failed', e);

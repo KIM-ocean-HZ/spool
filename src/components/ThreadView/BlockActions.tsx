@@ -109,10 +109,10 @@ export default function BlockActions({
 }: Props) {
   const t = useT();
   const highlightTitle = !canHighlight
-    ? t('先选中要标重点的文字')
+    ? t('请先选中要高亮的文字')
     : selectionAlreadyHighlighted
-      ? t('取消重点（移除 ==…==）')
-      : t('标为重点（包裹 ==选区==）');
+      ? t('取消高亮（去掉 ==…==）')
+      : t('高亮（加上 ==选中内容==）');
   return (
     <div
       className={`ml-auto flex items-center gap-0.5 transition-opacity ${
@@ -122,7 +122,7 @@ export default function BlockActions({
       <ActionBtn title={pinned ? t('取消置顶') : t('置顶')} onClick={onTogglePin} emphasis="accent">
         {pinned ? <PinOff size={11} /> : <Pin size={11} />}
       </ActionBtn>
-      <ActionBtn title={t('编辑文本')} onClick={onEdit}>
+      <ActionBtn title={t('编辑正文')} onClick={onEdit}>
         <Pencil size={11} />
       </ActionBtn>
       <ActionBtn
@@ -145,7 +145,7 @@ export default function BlockActions({
           the newer block and picks a target; this one is declared ON the block being
           corrected, about the sentence the user just selected. Same gesture, same place. */}
       <ActionBtn
-        title={canCorrect ? t('更正选中的这一句') : t('先选中写错了的那一句')}
+        title={canCorrect ? t('更正选中的句子') : t('先选中写错的句子')}
         onClick={onCorrect}
         emphasis="accent"
         disabled={!canCorrect}
@@ -155,7 +155,7 @@ export default function BlockActions({
       <ActionBtn title={t('添加批注')} onClick={onAnnotate}>
         <MessageSquarePlus size={11} />
       </ActionBtn>
-      <ActionBtn title={t('给这一块加文件')} onClick={onAddFile}>
+      <ActionBtn title={t('为这一块添加文件')} onClick={onAddFile}>
         <Paperclip size={11} />
       </ActionBtn>
       {/* DESIGN_CONTEXT_HYGIENE §3.1. 「它更正了哪一条？」 used to sit beside this one —
@@ -167,8 +167,8 @@ export default function BlockActions({
       <ActionBtn
         title={
           stale
-            ? t('还是作数的（重新放回上下文）')
-            : t('这条不作数了（不再进上下文，但留在库里）')
+            ? t('仍然作数（放回上下文中）')
+            : t('不作数了（移出上下文，仍保留在资料库中）')
         }
         onClick={onToggleStale}
         emphasis="accent"
@@ -178,14 +178,14 @@ export default function BlockActions({
       {/* §9.6.6：两个入口，同一张核对桌 —— 项目压缩在右侧栏，单块压缩在这儿。 */}
       {onToggleOriginal && (
         <ActionBtn
-          title={showingOriginal ? t('收起压缩前的原文') : t('看看压缩前的原文')}
+          title={showingOriginal ? t('隐藏压缩前的文字') : t('显示压缩前的文字')}
           onClick={onToggleOriginal}
         >
           <RotateCcw size={13} className={showingOriginal ? 'text-accent' : ''} />
         </ActionBtn>
       )}
       {onCompress && (
-        <ActionBtn title={t('把这一块压短（压完给你核对，不改库）')} onClick={onCompress}>
+        <ActionBtn title={t('压短这一块（结果由你先确认，不会直接写入）')} onClick={onCompress}>
           <Shrink size={11} />
         </ActionBtn>
       )}

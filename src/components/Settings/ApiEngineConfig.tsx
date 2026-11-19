@@ -33,14 +33,14 @@ export default function ApiEngineConfig() {
     <RoadCard
       title={t('API key')}
       note={t(
-        'Spool 主程序不发任何网络请求。连上 key 之后，请求由 Spool 启动的一个本地小程序发出，用你自己的 key 和额度，内容会到达你选的那家模型厂商。',
+        'Spool 本身不会发起任何网络请求。连上 key 后，请求由 Spool 在本机启动的一个小程序发出，消耗你自己的 key 和额度，你发送的内容会直接传给你选的模型服务商。',
       )}
-      followUp={enabled && vendor.search === null ? t('{vendor} 的 key 不能联网搜', { vendor: vendorName(vendor, t) }) : null}
+      followUp={enabled && vendor.search === null ? t('{vendor} 的 key 无法联网搜索', { vendor: vendorName(vendor, t) }) : null}
     >
       <ApiKey />
       {enabled && (
         <label className="mt-2.5 flex items-center justify-between gap-3">
-          <span className="text-[11px] text-muted">{t('单次最长等待（秒）')}</span>
+          <span className="text-[11px] text-muted">{t('单次最长等待时间（秒）')}</span>
           <input
             type="number"
             min={10}
@@ -68,9 +68,9 @@ export function CompressSettings() {
       {/* ⭐ R1 §1c（Ocean：「未压缩的原库需要备份保存，默认备份，用户可关」）。 */}
       <div className="mt-1.5 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[11px] text-ink">{t('备份压缩前的原文')}</div>
+          <div className="text-[11px] text-ink">{t('保留压缩前的原文')}</div>
           <p className="mt-1 text-[11px] leading-relaxed text-muted/80">
-            {t('压缩把块的正文换成更短的版本。留着原文，块的工具条上就有一个入口能打开看，也能随时换回去；关掉的话省一点磁盘，但压过就找不回原来的字了。')}
+            {t('压缩会用更简短的版本替换块的文字。保留原文后，你可以随时通过块的工具栏打开查看或切回原文；关闭此项能省一点硬盘空间，但原来的文字就会彻底消失。')}
           </p>
         </div>
         <Toggle checked={keepOriginal} onChange={(v) => void update({ compressKeepOriginal: v })} />

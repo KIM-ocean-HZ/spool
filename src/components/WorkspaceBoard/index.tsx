@@ -58,7 +58,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
   const [openDetails, setOpenDetails] = useState<Record<string, 'lines' | 'files' | undefined>>({});
 
   const ws = workspaces.find((w) => w.id === workspaceId);
-  const title = ws?.title.trim() || t('未命名');
+  const title = ws?.title.trim() || t('无标题');
 
   // P12 验收第一轮（Ocean 10-28）:「工作区重命名也需要和项目重命名一样，除了双击左侧边栏，也可以直接双击标题」.
   // Same act as the sidebar's double click (WorkspaceGroup): Enter, Esc or clicking away saves once, and a
@@ -90,7 +90,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
     const walk = (id: string, depth: number): void => {
       const w = workspaces.find((x) => x.id === id);
       if (!w || out.some((o) => o.id === id) || depth > 32) return;
-      out.push({ id, title: w.title.trim() || t('未命名'), depth });
+      out.push({ id, title: w.title.trim() || t('无标题'), depth });
       workspaces
         .filter((x) => x.parentId === id)
         .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt)
@@ -133,7 +133,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
   }, [threads]);
 
   if (!workspaceId || !ws) {
-    return <p className="pt-12 text-center text-sm text-muted">{t('这个工作区已经不在了。')}</p>;
+    return <p className="pt-12 text-center text-sm text-muted">{t('这个工作区已经不存在了。')}</p>;
   }
 
   const now = Date.now();
@@ -177,7 +177,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
           </button>
           {th.isPrivate && <PrivateMark />}
           {isPrimary && (
-            <span className="flex-none text-[11px] text-accent" title={t('在这个文件夹里工作的 AI 默认写回这个项目')}>
+            <span className="flex-none text-[11px] text-accent" title={t('在此文件夹中工作的 AI 默认会写回到这个项目')}>
               {t('主项目')}
             </span>
           )}
@@ -194,13 +194,13 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
               {t('设为主项目')}
             </button>
           )}
-          <span className="ml-auto flex-none font-mono text-[10px] text-muted">{t('{n} 块', { n: s.blocks })}</span>
+          <span className="ml-auto flex-none font-mono text-[10px] text-muted">{t('{n} 个块', { n: s.blocks })}</span>
           {days !== null && th.status !== 'done' && (
             <span
               className="flex-none font-mono text-[10px]"
               style={{ color: days < 0 ? 'var(--urgent)' : days <= DUE_SOON_DAYS ? 'var(--status-parked)' : 'var(--muted)' }}
             >
-              {days < 0 ? t('迟 {n} 天', { n: -days }) : days === 0 ? t('今天到期') : t('还有 {n} 天', { n: days })}
+              {days < 0 ? t('逾期 {n} 天', { n: -days }) : days === 0 ? t('今天截止') : t('剩 {n} 天', { n: days })}
             </span>
           )}
         </div>
@@ -312,7 +312,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
                 e.currentTarget.blur();
               }
             }}
-            placeholder={t('未命名')}
+            placeholder={t('无标题')}
             className="min-w-0 flex-1 bg-transparent font-serif text-2xl text-ink outline-none placeholder:text-muted/50"
           />
         ) : (
@@ -325,14 +325,14 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
           </h2>
         )}
         <span className="flex-none text-xs text-muted">
-          {parent ? t('在「{ws}」里 · ', { ws: parent.title.trim() || t('未命名') }) : ''}
+          {parent ? t('位于「{ws}」· ', { ws: parent.title.trim() || t('无标题') }) : ''}
           {t('{n} 个项目', { n: threads.length })}
         </span>
       </header>
 
       <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
         <section className="min-w-0">
-          <h3 className="mb-2 text-[12px] tracking-wide text-muted">{t('连接的文件夹')}</h3>
+          <h3 className="mb-2 text-[12px] tracking-wide text-muted">{t('关联文件夹')}</h3>
           {view === undefined ? null : <FolderPanel workspaceId={workspaceId} title={title} view={view} />}
         </section>
 
@@ -349,7 +349,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
                     {g.depth === 0 ? t('项目') : g.title}
                   </h3>
                   {list.length === 0 ? (
-                    <p className="text-[12px] text-muted">{t('没有进行中的项目。')}</p>
+                    <p className="text-[12px] text-muted">{t('没有正在进行的项目。')}</p>
                   ) : (
                     <ul>{list.map(project)}</ul>
                   )}
@@ -365,7 +365,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
                 className="flex items-center gap-1 text-[12px] tracking-wide text-muted hover:text-ink"
               >
                 {doneOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                {t('已完成 {n} 个', { n: done.length })}
+                {t('{n} 个已完成', { n: done.length })}
               </button>
               {doneOpen && (
                 <ul className="mt-1">
@@ -377,7 +377,7 @@ export default function WorkspaceBoard({ projectRightInset = 0 }: { projectRight
                       </button>
                       {th.completedAt && (
                         <span className="ml-auto flex-none font-mono text-[10px] text-muted">
-                          {t('{when} 完成', { when: day(th.completedAt) })}
+                          {t('完成于 {when}', { when: day(th.completedAt) })}
                         </span>
                       )}
                     </li>

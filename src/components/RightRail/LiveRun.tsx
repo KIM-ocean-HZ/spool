@@ -45,10 +45,10 @@ export default function LiveRun() {
         <button
           type="button"
           onClick={() => void cancel()}
-          title={t('点一下停下来（已经写进去的块会留着）')}
+          title={t('点击停止。已经写进去的块会保留——Spool 只会追加内容。')}
           className="flex-none rounded border border-accent/50 px-1.5 py-0.5 text-[12px] text-accent transition-colors hover:bg-accent/15"
         >
-          {t('停下')}
+          {t('停止')}
         </button>
       </div>
 
@@ -56,9 +56,9 @@ export default function LiveRun() {
           going", so that is what it says — the pulse carries the rest. */}
       <div className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
         <span className="h-1.5 w-1.5 flex-none animate-pulse rounded-full bg-accent" aria-hidden />
-        <span className="truncate">{progress?.caption ? t(progress.caption) : t('正在想…')}</span>
+        <span className="truncate">{progress?.caption ? t(progress.caption) : t('思考中…')}</span>
         {queue.length > 0 && (
-          <span className="flex-none">· {t('还排着 {n} 个', { n: queue.length })}</span>
+          <span className="flex-none">· {t('还有 {n} 项在排队', { n: queue.length })}</span>
         )}
       </div>
 

@@ -21,8 +21,8 @@ export const lastSearchLine = (t: ReturnType<typeof useT>, run: FollowUpState | 
   if (!run || run.lastRunAt <= 0) return null;
   const day = new Date(run.lastRunAt).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
   return (run.lastFound ?? 0) > 0
-    ? t('上次查：{day} · 带回 {n} 条，在待审里', { day, n: run.lastFound ?? 0 })
-    : t('上次查：{day} · 没有新消息', { day });
+    ? t('上次搜索于 {day} · 带回 {n} 条，等你确认', { day, n: run.lastFound ?? 0 })
+    : t('上次搜索于 {day} · 没有新内容', { day });
 };
 
 /** P9S-6 (Ocean 2026-10-23: 「用户主动点击联网搜索退化到二级界面，跟进只能安静显示内容」) — everything about
@@ -77,24 +77,24 @@ export default function FollowUpSearch({ thread, hasLines }: { thread: Thread; h
 
   const body = ((): JSX.Element | null => {
     if (entry === null) return null;
-    if (entry === 'private') return <PrivateAiEntry label={t('联网搜索')} />;
+    if (entry === 'private') return <PrivateAiEntry label={t('搜索网页')} />;
     if (!hasLines) return null;
     if (entry === 'locked') {
       // Say what is actually in the way: a key whose vendor cannot search (第 186 条: 「这家的 key 不能联网
       // 搜」), Gemini CLI (its free tier ran out in one follow-up), a CLI found but not connected, or nothing.
       const reason =
         allRoads.api && vendor.search === null
-          ? t('{vendor} 的 key 不能联网搜。换一家能联网的 key（OpenAI、Claude、Gemini、Kimi、通义），或者用本机的 Claude Code / Codex。', {
+          ? t('{vendor} 的 key 无法联网搜索。请改用支持联网的服务商 key（OpenAI、Claude、Gemini、Kimi、Qwen），或使用这台 Mac 上的 Claude Code / Codex。', {
               vendor: vendorName(vendor, t),
             })
           : allRoads.cli && !engineSupportsWeb(status?.selected ?? null)
-            ? t('联网搜索这一项 Gemini CLI 跑不了——它的免费额度一次跟进就用完了。换成 Claude Code 或 Codex 才有。')
+            ? t('Gemini CLI 撑不住联网跟进——跑一次就会把全部免费额度耗光。这项操作请切换到 Claude Code 或 Codex。')
             : cliAvailable && status?.selected
-              ? t('找到了 {engine}，还没连接。', { engine: ENGINE_LABEL[status.selected] })
+              ? t('已找到 {engine}，尚未连接。', { engine: ENGINE_LABEL[status.selected] })
               : IS_MAC
-                ? t('联网搜索要用本机的 Claude Code / Codex，或者一家能联网的 API key。')
-                : t('联网搜索要用一家能联网的 API key（OpenAI、Claude、Gemini、Kimi、通义）。');
-      return <LockedAiEntry label={t('联网搜索')} reason={reason} route="any" />;
+                ? t('联网搜索需要这台 Mac 上的 Claude Code 或 Codex，或者支持联网搜索的服务商 API key。')
+                : t('联网搜索需要支持联网的服务商 API key（OpenAI、Claude、Gemini、Kimi、Qwen）。');
+      return <LockedAiEntry label={t('搜索网页')} reason={reason} route="any" />;
     }
     return null;
   })();
@@ -118,24 +118,24 @@ export default function FollowUpSearch({ thread, hasLines }: { thread: Thread; h
               road ?? 'cli',
             )
           }
-          title={t('照你定的那几行联网搜索')}
+          title={t('照着你写的跟进事项搜索网页')}
           className="flex items-center gap-1.5 rounded border border-line bg-paper px-2.5 py-1 text-[11px] text-ink-2 transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:text-muted disabled:opacity-60"
         >
           <Globe size={11} className="flex-none" />
-          {t('联网搜索')}
+          {t('搜索网页')}
         </button>
         <RoadPicker setting="followUpRoute" roads={roads} disabled={disabled} />
         {last && <span className="text-[10px] text-muted">{last}</span>}
       </div>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[12px] text-ink-2">{t('每周自动查一次')}</div>
+          <div className="text-[12px] text-ink-2">{t('每周自动搜索一次')}</div>
           <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
             {road === 'api'
-              ? t('用 {vendor} 的联网搜索（按字数花钱）。查到新东西才放进待审，并标着「跟进」；没有就什么都不说。', {
+              ? t('使用 {vendor} 的联网搜索（按字数计费）。只有查到新内容才会送到「待确认」并标为「跟进」；没有新内容则不会提示。', {
                   vendor: vendorName(vendor, t),
                 })
-              : t('用本机的 {engine}。查到新东西才放进待审，并标着「跟进」；没有就什么都不说。', {
+              : t('使用这台 Mac 上的 {engine}。只有发现新内容时才会放进「待确认」并标为跟进；没有新内容则不会有提示。', {
                   engine: engineName,
                 })}
           </p>
@@ -145,7 +145,7 @@ export default function FollowUpSearch({ thread, hasLines }: { thread: Thread; h
       {reply && (
         <details className="text-[11px]">
           <summary className="cursor-pointer text-muted transition-colors hover:text-ink">
-            {t('上次 AI 说的')}
+            {t('AI 上次的回复')}
           </summary>
           <div className="mt-1 whitespace-pre-wrap leading-relaxed text-ink-2">
             <MarkdownContent content={(reply.resultText ?? '').trim()} />

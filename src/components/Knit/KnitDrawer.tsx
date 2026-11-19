@@ -68,21 +68,21 @@ export default function KnitDrawer() {
       <button
         type="button"
         onClick={() => setDrawer(false)}
-        aria-label={t('合上柜子')}
-        title={t('合上柜子')}
+        aria-label={t('关上柜子')}
+        title={t('关上柜子')}
         className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-strong"
       />
       <div className="flex flex-none items-baseline gap-3 px-6 pb-2 pt-2">
         <span className="font-serif text-[19px] text-ink">{t('柜子')}</span>
         <span className="text-[12px] text-muted">
-          {t('手里有 {n} 块布 · 一共织好 {m} 块', { n: k.inStock, m: k.made })}
+          {t('手头织片：{n} · 累计织成：{m}', { n: k.inStock, m: k.made })}
         </span>
         <button
           type="button"
           onClick={() => setDrawer(false)}
           className="ml-auto flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-ink"
         >
-          {t('合上')}
+          {t('关闭')}
           <ChevronDown size={13} />
         </button>
       </div>
@@ -123,9 +123,9 @@ export default function KnitDrawer() {
                         {knitItemName(item.id)}
                       </span>
                       {made !== undefined ? (
-                        <span className="text-[11px] text-muted">{t('{d} 织成', { d: dayOf(made) })}</span>
+                        <span className="text-[11px] text-muted">{t('织于 {d}', { d: dayOf(made) })}</span>
                       ) : (
-                        <span className="text-[11px] text-muted">{t('要 {n} 块布', { n: item.cost })}</span>
+                        <span className="text-[11px] text-muted">{t('需要 {n} 块织片', { n: item.cost })}</span>
                       )}
                       {isNext && (
                         <button
@@ -135,8 +135,8 @@ export default function KnitDrawer() {
                           className="mt-1 whitespace-nowrap rounded-md border border-accent/60 px-2.5 py-1 text-[12px] text-accent transition-colors enabled:hover:bg-accent/10 disabled:border-line disabled:text-muted"
                         >
                           {check === 'ok'
-                            ? t('织成{item}', { item: knitItemName(item.id) })
-                            : t('还差 {n} 块布', { n: item.cost - k.inStock })}
+                            ? t('织{item}', { item: knitItemName(item.id) })
+                            : t('还差 {n} 块织片', { n: item.cost - k.inStock })}
                         </button>
                       )}
                     </li>
@@ -147,7 +147,7 @@ export default function KnitDrawer() {
           );
         })}
         <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-          {t('一针 = 你自己的一块（捕捉的或自己写的，AI 写的不算）；{n} 针织成一块布。攒够了布，就能织下一件。', {
+          {t('一针 = 你自己的一块内容（捕捉的或你亲手写的都算，AI 写的块不算）。每 {n} 针织成一块织片，攒够织片就能织下一件东西。', {
             n: PATCH_STITCHES,
           })}
         </p>

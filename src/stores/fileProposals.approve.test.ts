@@ -180,7 +180,7 @@ describe('AI 提的文件：点头才挂 (P6-3)', () => {
     expect(fileRow('/Users/a/合同.pdf')).toMatchObject({ thread_id: other.id, anchor_block_id: b2.id, added_by: CLIENT });
     expect(proposals()).toEqual([]);
     expect(useToastStore.getState().toasts.map((x) => x.message)).toEqual([
-      t('挂上了「{name}」，在〈{title}〉里 —— 那一块挪到那儿了。', { name: '合同.pdf', title: '合同 · 第二期' }),
+      t('已在〈{title}〉中添加「{name}」——原定关联的块已移至该项目。', { name: '合同.pdf', title: '合同 · 第二期' }),
     ]);
   });
 

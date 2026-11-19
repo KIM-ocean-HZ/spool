@@ -48,7 +48,7 @@ export default function CompressRail({ thread }: { thread: Thread }) {
         {others.length > 0 && (
           <>
             <div className="text-[11px] text-muted/70">
-              {t('别的项目里压好的（{n}）', { n: others.length })}
+              {t('其他项目中已压缩（{n}）', { n: others.length })}
             </div>
             <ul className="space-y-0.5">
               {others.map(({ r, i }) => (
@@ -59,16 +59,16 @@ export default function CompressRail({ thread }: { thread: Thread }) {
                       selectThread(r.target.threadId);
                       openResult(i);
                     }}
-                    title={t('会先切到《{name}》，再打开它的核对桌', { name: r.target.title })}
+                    title={t('先切换到 {name}，再打开它的核对表', { name: r.target.title })}
                     className="min-w-0 flex-1 truncate rounded px-0 py-0.5 text-left text-[12px] text-muted transition-colors hover:text-accent hover:underline"
                   >
-                    {t('《{name}》—— 切过去核对', { name: r.target.title })}
+                    {t('{name}——切过去查看', { name: r.target.title })}
                   </button>
                   {/* 核对完了就把它划掉。⚠️ 这只是从这张单子上拿掉 —— 库里本来就什么都没写。 */}
                   <button
                     type="button"
                     onClick={() => dropResult(i)}
-                    title={t('核对完了，从单子上去掉')}
+                    title={t('已核对——从列表中移除')}
                     className="flex-none rounded p-0.5 text-muted transition-colors hover:text-ink"
                   >
                     <X size={10} />
@@ -83,7 +83,7 @@ export default function CompressRail({ thread }: { thread: Thread }) {
         {failures.length > 0 && (
           <ul className="space-y-0.5 pt-0.5 text-[12px]" style={{ color: 'var(--urgent)' }}>
             {failures.map((f) => (
-              <li key={f.title}>{t('《{name}》没压成：{why}', { name: f.title, why: f.why })}</li>
+              <li key={f.title}>{t('{name} 未完成压缩：{why}', { name: f.title, why: f.why })}</li>
             ))}
           </ul>
         )}

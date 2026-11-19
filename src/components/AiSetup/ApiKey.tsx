@@ -130,7 +130,7 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
   const urgent = { color: 'var(--urgent)' };
 
   if (sidecar === false) {
-    return <p className="text-[11px]" style={urgent}>{t('找不到负责联网的那个小程序（spool-ai）。重装一次 Spool 应该能修好。')}</p>;
+    return <p className="text-[11px]" style={urgent}>{t('负责联网的程序（spool-ai）不见了。重装一下 Spool 应该就能解决。')}</p>;
   }
 
   const vendorList = (
@@ -161,7 +161,7 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
           />
           {!customBase.startsWith('https://') && (
             <span className="mt-1 block text-[11px]" style={urgent}>
-              {t('必须是 https 开头 —— 用普通 http 的话，你的 key 会明文发出去。')}
+              {t('必须以 https:// 开头——走明文 http 的话，你的 key 会明文发出去。')}
             </span>
           )}
         </label>
@@ -169,11 +169,11 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
     </div>
   );
 
-  if (hasKey === null) return <p className="text-xs text-muted">{t('正在看你存没存过 key…')}</p>;
+  if (hasKey === null) return <p className="text-xs text-muted">{t('正在检查有没有已保存的 key…')}</p>;
 
   // ---- 正在连 / 不认 / 连不上 / 认不出 ----
   if (phase.at === 'connecting') {
-    return <p className="text-xs text-muted">{t('正在连 {vendor}…', { vendor: vendorName(phase.vendor) })}</p>;
+    return <p className="text-xs text-muted">{t('正在连接 {vendor}…', { vendor: vendorName(phase.vendor) })}</p>;
   }
   if (phase.at === 'refused' || phase.at === 'failed' || phase.at === 'pick') {
     return (
@@ -181,14 +181,14 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
         {phase.at === 'pick' ? (
           <p className="text-ink-2">
             {phase.sk
-              ? t('「sk-」开头的 key，DeepSeek、通义、Kimi 和旧版 OpenAI 都在用，光看 key 分不出是哪家 —— 点一下是哪家：')
-              : t('认不出这是哪一家的 key —— 点一下是哪家：')}
+              ? t('DeepSeek、Qwen、Kimi 和早期的 OpenAI 都用「sk-」开头的 key，光看 key 分不出是哪家的——点选对应的服务商：')
+              : t('认不出这是哪家的 key——点选对应的服务商：')}
           </p>
         ) : (
           <p style={urgent} title={phase.message}>
             {phase.at === 'refused'
-              ? t('{vendor} 不认这个 key。是别家的 key 的话，点一下是哪家：', { vendor: vendorName(phase.vendor) })
-              : t('连不上 {vendor}。检查一下网络，或者点一家再试：', { vendor: vendorName(phase.vendor) })}
+              ? t('{vendor} 不认这个 key。如果这是别家的，点选对应的服务商：', { vendor: vendorName(phase.vendor) })
+              : t('连不上 {vendor}。请检查网络，或点选服务商重试：', { vendor: vendorName(phase.vendor) })}
           </p>
         )}
         {vendorList}
@@ -211,7 +211,7 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
             {t('换一个 key')}
           </button>
           <button type="button" onClick={() => void update({ apiEngineEnabled: false })} className={link}>
-            {t('断开')}
+            {t('断开连接')}
           </button>
         </div>
         <label className="flex items-center gap-2">
@@ -222,7 +222,7 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
               onChange={(e) => void update({ apiModel: e.target.value })}
               className="min-w-0 flex-1 rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink outline-none focus:border-accent"
             >
-              {!apiModel && <option value="">{t('选一个模型')}</option>}
+              {!apiModel && <option value="">{t('选择模型')}</option>}
               {options.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -233,7 +233,7 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
             <input
               value={apiModel}
               onChange={(e) => void update({ apiModel: e.target.value })}
-              placeholder={t('模型名')}
+              placeholder={t('模型名称')}
               spellCheck={false}
               className={`min-w-0 flex-1 ${input}`}
             />
@@ -242,13 +242,13 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
             type="button"
             disabled={refreshing}
             onClick={() => void refreshList()}
-            title={t('从 {vendor} 拉一下模型列表（不花钱）', { vendor: vendorName(vendor) })}
+            title={t('从 {vendor} 获取模型列表（免费）', { vendor: vendorName(vendor) })}
             className="flex-none rounded p-1 text-muted transition-colors enabled:hover:bg-paper-2 enabled:hover:text-ink disabled:opacity-50"
           >
             <RefreshCw size={11} className={refreshing ? 'animate-spin' : ''} />
           </button>
         </label>
-        {!apiModel && <p className="text-[11px]" style={urgent}>{t('先选一个模型，这条路才能用。')}</p>}
+        {!apiModel && <p className="text-[11px]" style={urgent}>{t('先选一个模型——这个接口需要指定模型。')}</p>}
         {vendor.reasoning.length > 0 && <Reasoning vendor={vendor} />}
         <ApiBalance />
       </div>
@@ -260,7 +260,7 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
     <div className="space-y-1.5 text-xs">
       {hasKey && !changingKey ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-ink-2">{t('已经存了一个 key')}</span>
+          <span className="text-ink-2">{t('已有保存的 key')}</span>
           <button
             type="button"
             onClick={() =>
@@ -302,8 +302,8 @@ export default function ApiKey({ onConnected }: { onConnected?: () => void }) {
           api_engine.rs `api_key_save` 两个分支一一对上，还有隐私说明那一句。 */}
       <p className="text-[11px] leading-relaxed text-muted">
         {IS_WINDOWS
-          ? t('OpenAI、Claude、Gemini、DeepSeek、Kimi、通义、智谱、OpenRouter 的 key 都行，粘进来就认。key 存在这台电脑的 Windows 凭据管理器里，不进设置文件，也不跟着导出的库走。')
-          : t('OpenAI、Claude、Gemini、DeepSeek、Kimi、通义、智谱、OpenRouter 的 key 都行，粘进来就认。key 存在这台电脑的系统钥匙串里，不进设置文件，也不跟着导出的库走。')}
+          ? t('OpenAI、Claude、Gemini、DeepSeek、Kimi、Qwen、智谱或 OpenRouter 的 key 都能用——粘贴进来，Spool 会自动识别是哪家的。key 存放在这台电脑的 Windows 凭据管理器里，绝不会写入设置文件或导出的资料库。')
+          : t('OpenAI、Claude、Gemini、DeepSeek、Kimi、Qwen、智谱或 OpenRouter 的 key 都能用——粘贴进来，Spool 会自动识别是哪家的。key 存放在这台电脑的系统钥匙串里，绝不会写入设置文件或导出的资料库。')}
       </p>
     </div>
   );
@@ -316,11 +316,11 @@ function Reasoning({ vendor }: { vendor: Vendor }) {
   const update = useSettingsStore((s) => s.update);
   const values = ['', ...vendor.reasoning];
   const current = values.includes(reasoning) ? reasoning : '';
-  const label = (v: string): string => (v === '' ? t('默认') : v === 'off' ? t('关掉') : v);
+  const label = (v: string): string => (v === '' ? t('默认') : v === 'off' ? t('关闭@off') : v);
   return (
     <div>
       <div className="flex flex-wrap items-center gap-1">
-        <span className="mr-1 text-[11px] text-muted">{t('思考力度')}</span>
+        <span className="mr-1 text-[11px] text-muted">{t('思考深度')}</span>
         {values.map((v) => (
           <button
             key={v || 'default'}
@@ -341,10 +341,10 @@ function Reasoning({ vendor }: { vendor: Vendor }) {
           别家没量过就不替它说。 */}
       <p className="mt-1 text-[11px] leading-relaxed text-muted/80">
         {vendor.id === 'deepseek'
-          ? t('模型下笔之前会先想一会儿，这一段也按字数收费。默认 low：想得短一点，压出来的东西不比想得久的差，钱和时间都省下大半。')
+          ? t('模型动笔前会先思考一会儿，这部分同样按字数计费。默认为低：少想一点，压缩效果一样好，还能省下大部分费用和等待时间。')
           : vendor.id === 'custom'
-            ? t('模型下笔之前会先想一会儿，这一段也按字数收费。不认的值会被接口顶回来，那一次不收费。')
-            : t('模型下笔之前会先想一会儿，这一段也按字数收费。「默认」就是这家自己的设定。')}
+            ? t('模型动笔前会先思考一会儿，这部分同样按字数计费。如果接口不支持所选的值，请求会被拒收，拒收不扣费。')
+            : t('模型动笔前会先思考一会儿，这部分同样按字数计费。「默认」沿用服务商自己的设置。')}
       </p>
     </div>
   );

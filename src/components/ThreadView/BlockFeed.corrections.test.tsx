@@ -53,8 +53,8 @@ describe('更正块在时间线上有自己的位置 (2026-10-16 → 11-10)', ()
       block('b21', 21, '第二轮决定：北美与中国并行。', { ...corrects('b20', '首发地区先英国自用。'), ...at(120) }),
     ]);
     for (const id of ['b14', 'b20', 'b21']) expect(html).toContain(`data-block-id="${id}"`);
-    expect(html).toContain('#20 更正了 #14 里的一句');
-    expect(html).toContain('#21 更正了 #20 里的一句');
+    expect(html).toContain('#20 更正了 #14 中的一句话');
+    expect(html).toContain('#21 更正了 #20 中的一句话');
     // Not drawn a second time under the sentence it corrects.
     expect(html.split('统一升级方案').length - 1).toBe(1);
     expect(html.split('第二轮决定').length - 1).toBe(1);
@@ -88,8 +88,8 @@ describe('更正块在时间线上有自己的位置 (2026-10-16 → 11-10)', ()
     expect(folded).not.toContain('最近的一笔提交');
     const opened = render(blocks, 'b11');
     for (const id of ['b10', 'b11', 'b12']) expect(opened).toContain(`data-block-id="${id}"`);
-    expect(opened).toContain('#10 更正了 #3 里的一句');
-    expect(opened).toContain('#12 更正了 #1 里的一句');
+    expect(opened).toContain('#10 更正了 #3 中的一句话');
+    expect(opened).toContain('#12 更正了 #1 中的一句话');
   });
 
   it('隔得久的不合；置顶的更正照旧整张卡；跟进批进来的几块也合成一行', () => {
@@ -103,11 +103,11 @@ describe('更正块在时间线上有自己的位置 (2026-10-16 → 11-10)', ()
       block('b7', 7, '只有一块的跟进照旧整张卡', { source: 'Codex · 跟进 · MCP', ...at(200) }),
     ]);
     expect(html).not.toContain('处更正');
-    expect(html).toContain('#2 更正了 #1 里的一句');
-    expect(html).toContain('#3 更正了 #1 里的一句');
+    expect(html).toContain('#2 更正了 #1 中的一句话');
+    expect(html).toContain('#3 更正了 #1 中的一句话');
     expect(html).toContain('置顶的整份方案');
     expect(html).not.toContain('#4 更正了');
-    expect(html).toContain('跟进带回 2 块');
+    expect(html).toContain('跟进带回了 2 个块');
     expect(html).not.toContain('找到一');
     expect(html).toContain('只有一块的跟进照旧整张卡');
   });

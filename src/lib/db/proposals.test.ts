@@ -102,7 +102,7 @@ describe('proposal queue (DESIGN_MCP_WRITE_ROLE §4 M1)', () => {
     // the highest-authority category — which would let anything the AI put in `source_text`
     // wear the user's name. It carries the proposing client's label, plus the half that
     // says these are still the user's own words.
-    expect(origin[0]!.source).toBe(`Claude · MCP — ${t('用户原文')}`);
+    expect(origin[0]!.source).toBe(`Claude · MCP — ${t('你自己的段落')}`);
     // And it must stay recognisable as MCP-written: the badge icon and the AI-activity
     // count both key off this predicate.
     expect(isMcpSource(origin[0]!.source)).toBe(true);

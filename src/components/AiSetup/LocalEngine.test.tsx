@@ -28,7 +28,7 @@ const render = (status: unknown, settings: Record<string, unknown> = {}): string
 describe('LocalEngine', () => {
   it('nothing found: install links, look again, pick a file by hand — and never Gemini', () => {
     const html = render({ available: false, selected: null, version: null, path: null, engines: [] });
-    for (const s of ['没找到 Claude Code 或 Codex', '装 Claude Code', '装 Codex', '重新查找', '手动选择…']) {
+    for (const s of ['未找到 Claude Code 或 Codex', '获取 Claude Code', '获取 Codex', '重新查找', '手动选择…']) {
       expect(html).toContain(s);
     }
     expect(html).not.toContain('Gemini');
@@ -40,15 +40,15 @@ describe('LocalEngine', () => {
       { available: false, selected: null, version: null, path: null, engines: [] },
       { aiEnginePath: '/tmp/notes.txt' },
     );
-    expect(html).toContain('不是 Claude Code / Codex');
-    expect(html).toContain('清除');
+    expect(html).toContain('不是 Claude Code 或 Codex');
+    expect(html).toContain('清空');
   });
 
   it('found but the MCP switch is off: one 「连接」 button and the line that says what it opens', () => {
     const html = render(codex('/u/.nvm/versions/node/v24/bin/codex'));
-    expect(html).toContain('找到了 Codex');
+    expect(html).toContain('已找到 Codex');
     expect(html).toContain('连接');
-    expect(html).toContain('你接过的别的 AI 也能读写项目');
+    expect(html).toContain('你接入的其他 AI 也能读写你的项目');
     expect(html).not.toContain('已连接');
   });
 
@@ -59,7 +59,7 @@ describe('LocalEngine', () => {
     const bundled = render(codex('/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'), {
       mcpEnabled: true,
     });
-    expect(bundled).toContain('Codex（ChatGPT 自带的）');
+    expect(bundled).toContain('Codex（ChatGPT 里的那个）');
   });
 
   it('isChatGptCodex', () => {

@@ -105,7 +105,7 @@ describe('私密项目：Spool 自带的 AI 不碰 (P9E-3)', () => {
     const results = useCompressStore.getState().results;
     expect(results.map((r) => r.target.threadId)).toEqual(['open']);
     expect(useCompressStore.getState().failures).toEqual([
-      { title: '体检', why: t('私密项目，没有发给 AI') },
+      { title: '体检', why: t('私密项目，不会发送给 AI') },
     ]);
   });
 

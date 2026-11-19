@@ -64,8 +64,8 @@ export function KnitFace() {
         <PatchSwatch onPatch={k.onPatch} today={Math.min(today, k.onPatch)} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-y-0.5 leading-snug">
-        <Fact text={t('今天织了 {n} 针', { n: today })} />
-        <Fact text={t('再织 {n} 针就多一块布', { n: left })} />
+        <Fact text={t('今日针数：{n}', { n: today })} />
+        <Fact text={t('距下一块织片还差：{n} 针', { n: left })} />
       </div>
     </div>
   );
@@ -87,9 +87,9 @@ export function KnitFooter() {
       title={t('打开柜子')}
       className="mt-2 flex cursor-pointer items-baseline justify-between gap-x-3 border-t border-line pt-1.5 outline-none"
     >
-      <span className="whitespace-nowrap text-[11.5px] text-muted">{t('攒了 {n} 块布', { n: k.inStock })}</span>
+      <span className="whitespace-nowrap text-[11.5px] text-muted">{t('已攒织片：{n}', { n: k.inStock })}</span>
       <span className="truncate text-[11.5px] text-muted">
-        {k.next ? t('下一件：{item}', { item: knitItemName(k.next.id) }) : t('柜子织满了')}
+        {k.next ? t('下一件：{item}', { item: knitItemName(k.next.id) }) : t('柜子装满了')}
       </span>
     </div>
   );

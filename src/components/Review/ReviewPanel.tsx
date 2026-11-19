@@ -109,9 +109,9 @@ export default function ReviewPanel() {
       >
         <div className="flex flex-none items-center justify-between border-b border-line px-5 py-3">
           <div className="min-w-0">
-            <h2 className="font-serif text-xl text-ink">{t('AI 提的，等你过目')}</h2>
+            <h2 className="font-serif text-xl text-ink">{t('AI 提议的内容，等你确认')}</h2>
             <p className="mt-0.5 text-xs text-muted">
-              {t('这些还没进你的库。你点头才存，点「都不要」就当没发生过。')}
+              {t('这些内容都还没进你的资料库。只有你点头同意才会存下来；点「不用了」就会直接丢弃，就像没发生过一样。')}
             </p>
           </div>
           <button
@@ -134,7 +134,7 @@ export default function ReviewPanel() {
               (splitProposals?.length ?? 0) +
               (folderProposals?.length ?? 0) ===
             0 ? (
-            <p className="py-8 text-center text-xs text-muted">{t('没有待你过目的。')}</p>
+            <p className="py-8 text-center text-xs text-muted">{t('目前没有待确认的内容。')}</p>
           ) : (
             <>
               {/* DESIGN_PROJECT_FILES §3.4 — first, because it is the only kind that grants a
@@ -228,14 +228,14 @@ export default function ReviewPanel() {
           {expiredBatches > 0 && (
             <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-line bg-paper-2/40 px-3 py-2">
               <span className="text-xs text-muted">
-                {t('{n} 批已过期（超过 7 天没处理），已经作废。', { n: expiredBatches })}
+                {t('有 {n} 批内容超过 7 天未确认，已自动失效。', { n: expiredBatches })}
               </span>
               <button
                 type="button"
                 onClick={() => void clearExpired()}
                 className="flex-none rounded border border-line bg-paper px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
               >
-                {t('清掉')}
+                {t('清除')}
               </button>
             </div>
           )}
@@ -278,14 +278,14 @@ function FileRequestCard({
     <div className="mb-3 rounded-md border border-line-strong bg-paper-2/30 p-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-xs text-ink-2">
-          {t('{client} 想读〈{title}〉里的 {n} 个文件', {
+          {t('{client} 想要读取〈{title}〉中的 {n} 个文件', {
             client: request.client || 'AI',
             title,
             n: request.files.length,
           })}
         </span>
         <span className="flex-none font-mono text-[10px] text-muted">
-          {t('{n} 天后作废', { n: daysLeft })}
+          {t('{n} 天后失效', { n: daysLeft })}
         </span>
       </div>
 
@@ -300,7 +300,7 @@ function FileRequestCard({
                 "是不是太多了" answerable. */}
             {f.extractedChars !== null && (
               <span className="flex-none font-mono text-[10px] text-muted">
-                {t('{n} 字', { n: f.extractedChars })}
+                {t('{n} 个字符', { n: f.extractedChars })}
               </span>
             )}
           </li>
@@ -308,14 +308,14 @@ function FileRequestCard({
       </ul>
 
       <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它说要干什么')}</div>
+        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它说要拿来做什么')}</div>
         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-2">
           {request.why}
         </p>
       </div>
 
       <p className="mt-2 text-[10px] leading-relaxed text-muted">
-        {t('答应了就是长期的：以后它随时能读这几个文件。要收回，去这个项目右边的「项目文件」里点掉那一行。')}
+        {t('点同意即长期授权，之后它都能读取这些文件。如果想收回权限，到这个项目右侧的「项目文件」下取消勾选对应文件即可。')}
       </p>
 
       <div className="mt-2.5 flex items-center gap-2">
@@ -326,17 +326,17 @@ function FileRequestCard({
           className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-accent/60 px-3 py-1.5 text-xs font-medium text-accent transition-colors enabled:hover:border-accent enabled:hover:bg-accent/15 disabled:opacity-40"
         >
           <Check size={12} />
-          {t('可以读')}
+          {t('允许读取')}
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={onReject}
-          title={t('直接扔掉，不留痕迹')}
+          title={t('直接丢掉，不留痕迹')}
           className="flex flex-none items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs text-muted transition-colors enabled:hover:border-line-strong enabled:hover:text-ink disabled:opacity-40"
         >
           <Trash2 size={12} />
-          {t('不给')}
+          {t('不允许')}
         </button>
       </div>
     </div>
@@ -387,10 +387,10 @@ function SupersedeCard({
   const occupiedNote = !occupied
     ? null
     : occupied.kind === 'corrects' && occupied.seq !== null
-      ? t('第 {n} 块已经在更正第 {k} 块了，一块只能更正一块；要更正这一块，让 AI 另写一块。', { n, k: occupied.seq })
+      ? t('块 {n} 已经更正了块 {k}，而每个块只能更正一个块。想更正这一块，请让 AI 另写一个新块。', { n, k: occupied.seq })
       : occupied.seq !== null
-        ? t('第 {n} 块已经指着第 {k} 块了，一块只能指一块；要更正这一块，让 AI 另写一块。', { n, k: occupied.seq })
-        : t('第 {n} 块已经指着另一块了，一块只能指一块；要更正这一块，让 AI 另写一块。', { n });
+        ? t('块 {n} 已经指向了块 {k}，而每个块只能指向一个块。想更正这一块，请让 AI 另写一个新块。', { n, k: occupied.seq })
+        : t('块 {n} 已经指向了另一个块，而每个块只能指向一个块。想更正这一块，请让 AI 另写一个新块。', { n });
   const choice = (key: SupersedeChoice, label: string, suggested: boolean, disabled = false) => (
     <button
       type="button"
@@ -403,7 +403,7 @@ function SupersedeCard({
       }`}
     >
       {label}
-      {suggested && <span className="text-[10px] font-normal opacity-80">{t('（AI 建议）')}</span>}
+      {suggested && <span className="text-[10px] font-normal opacity-80">{t('（建议）')}</span>}
     </button>
   );
   const blockRow = (label: string, b: Block) => (
@@ -413,7 +413,7 @@ function SupersedeCard({
       <span className="min-w-0 flex-1 truncate text-xs text-ink">{firstLine(b, t('图片'))}</span>
       {b.threadId !== older.threadId && (
         <span className="max-w-[40%] flex-none truncate text-[10px] text-muted">
-          {t('在〈{title}〉', { title: titleOf(b.threadId) })}
+          {t('在「{title}」中', { title: titleOf(b.threadId) })}
         </span>
       )}
     </div>
@@ -423,27 +423,27 @@ function SupersedeCard({
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 break-words text-xs text-ink-2">
           {replaces
-            ? t('{client} 建议：用第 {n} 块整条取代〈{title}〉里的第 {m} 块', { client, n, m, title })
-            : t('{client} 建议：用第 {n} 块更正〈{title}〉里第 {m} 块的一处', { client, n, m, title })}
+            ? t('{client} 建议：用「{title}」中的块 {n} 整条替换块 {m}', { client, n, m, title })
+            : t('{client} 建议：用「{title}」中的块 {n} 更正块 {m} 中的一处', { client, n, m, title })}
         </span>
         <span className="flex-none font-mono text-[10px] text-muted">
-          {t('{n} 天后作废', { n: daysLeft })}
+          {t('{n} 天后失效', { n: daysLeft })}
         </span>
       </div>
 
       <div className="mt-2 space-y-1">
-        {blockRow(t('旧的'), older)}
+        {blockRow(t('旧'), older)}
         {proposal.quoteStale.trim() && (
           <p className="pl-6 text-[11px] leading-relaxed text-ink-2">
-            {t('不再成立的那一句：「{q}」', { q: proposal.quoteStale })}
+            {t('不作数了：「{q}」', { q: proposal.quoteStale })}
           </p>
         )}
-        {blockRow(t('新的'), newer)}
+        {blockRow(t('新'), newer)}
       </div>
 
       {proposal.why.trim() && (
         <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-          <div className="text-[10px] uppercase tracking-wide text-muted">{t('它说为什么')}</div>
+          <div className="text-[10px] uppercase tracking-wide text-muted">{t('它自己说的理由')}</div>
           <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-2">
             {proposal.why}
           </p>
@@ -453,12 +453,12 @@ function SupersedeCard({
       <div className="mt-2.5 flex items-center gap-2">
         {/* The same names the 过期检测 card gives these two actions — one name per thing on screen. */}
         {choice('correct', t('更正一处'), !replaces, occupied !== null)}
-        {choice('replace', t('整条取代'), replaces)}
-        {choice('keep', t('不动'), false)}
+        {choice('replace', t('整条替换'), replaces)}
+        {choice('keep', t('保持原样'), false)}
       </div>
       {occupiedNote && <p className="mt-1.5 text-[10px] leading-relaxed text-muted">{occupiedNote}</p>}
       <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
-        {t('更正一处：两块都留着，新的那块记下它更正了哪一句。整条取代：旧的那块不再进打包，还在库里，能取回。不动：这条建议划掉。')}
+        {t('更正一处：两个块都保留，新块会记下它更正了哪句话。整条替换：旧块不再进入打包结果，但仍留在资料库里，随时可以恢复。保持原样：这条建议直接作废。')}
       </p>
     </div>
   );
@@ -505,17 +505,17 @@ function FileProposalCard({
   // P9H-3: the block went to another project since (a split, 「移到…」) — the file goes with it.
   const blockMoved = !blockGone && proposal.anchorThreadId !== null && proposal.anchorThreadId !== proposal.threadId;
   const consent = replacing
-    ? t('同意之后新版挂在旧版原来的位置，AI 也能读到里面的文字（右栏随时能关）。旧版不删，收在新版下面。')
+    ? t('同意后，新版本会替换旧版本，AI 也能读取其中的文字（你随时可以在右侧面板中关闭）。旧版本仍会保留，折叠收在新版本下方。')
     : blockGone
-      ? t('原来要挂的那一块已经删了。同意之后挂在这个项目上，AI 也能读到里面的文字（右栏随时能关）。')
+      ? t('原定要添加到的块已删除。同意后，该文件会改为添加到当前项目，AI 也能读取其中的文字（你随时可以在右侧面板中关闭）。')
       : blockMoved
-        ? t('那一块已经挪到〈{title}〉了。同意之后挂到〈{title}〉第 {n} 块上，AI 也能读到里面的文字（右栏随时能关）。', {
+        ? t('该块已移至〈{title}〉。同意后，该文件会添加到〈{title}〉的第 {n} 块，AI 也能读取其中的文字（你随时可以在右侧面板中关闭）。', {
             title: proposal.anchorThreadTitle || t('（无标题）'),
             n: proposal.anchorSeq ?? '',
           })
         : proposal.anchorSeq !== null
-        ? t('同意之后挂到第 {n} 块上，AI 也能读到里面的文字（右栏随时能关）。', { n: proposal.anchorSeq })
-        : t('同意之后挂进这个项目，AI 也能读到里面的文字（右栏随时能关）。');
+        ? t('同意后，该文件会添加到第 {n} 块，AI 也能读取其中的文字（你随时可以在右侧面板中关闭）。', { n: proposal.anchorSeq })
+        : t('同意后，该文件会添加到当前项目，AI 也能读取其中的文字（你随时可以在右侧面板中关闭）。');
   return (
     <div className="mb-3 rounded-md border border-line-strong bg-paper-2/30 p-3">
       <div className="flex items-baseline justify-between gap-3">
@@ -523,15 +523,15 @@ function FileProposalCard({
             part of what the user is deciding on, and an ellipsis would cut exactly that. */}
         <span className="min-w-0 break-words text-xs text-ink-2">
           {replacing
-            ? t('{client} 提议用新版本取代〈{title}〉里的「{old}」', {
+            ? t('{client} 提议用新版本替换〈{title}〉中的「{old}」', {
                 client,
                 title,
                 old: proposal.supersedesLabel ?? '',
               })
-            : t('{client} 提议把一个文件挂进〈{title}〉', { client, title })}
+            : t('{client} 提议往〈{title}〉添加一个附件', { client, title })}
         </span>
         <span className="flex-none font-mono text-[10px] text-muted">
-          {t('{n} 天后作废', { n: daysLeft })}
+          {t('{n} 天后失效', { n: daysLeft })}
         </span>
       </div>
 
@@ -545,7 +545,7 @@ function FileProposalCard({
       </p>
 
       <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它说为什么')}</div>
+        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它自己说的理由')}</div>
         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-2">
           {proposal.why}
         </p>
@@ -567,7 +567,7 @@ function FileProposalCard({
           type="button"
           disabled={busy}
           onClick={onReject}
-          title={t('直接扔掉，不留痕迹')}
+          title={t('直接丢掉，不留痕迹')}
           className="flex flex-none items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs text-muted transition-colors enabled:hover:border-line-strong enabled:hover:text-ink disabled:opacity-40"
         >
           <Trash2 size={12} />
@@ -627,10 +627,10 @@ function FolderProposalCard({
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 break-words text-xs text-ink-2">
           {swap
-            ? t('{client} 提议换工作区「{ws}」的现状文件', { client, ws: proposal.workspaceTitle })
-            : t('{client} 提议把工作区「{ws}」连到一个文件夹', { client, ws: proposal.workspaceTitle })}
+            ? t('{client} 提议为工作区「{ws}」设置新的现状文件', { client, ws: proposal.workspaceTitle })
+            : t('{client} 提议把工作区「{ws}」关联到文件夹', { client, ws: proposal.workspaceTitle })}
         </span>
-        <span className="flex-none font-mono text-[10px] text-muted">{t('{n} 天后作废', { n: daysLeft })}</span>
+        <span className="flex-none font-mono text-[10px] text-muted">{t('{n} 天后失效', { n: daysLeft })}</span>
       </div>
 
       <div className="mt-2 flex items-center gap-1.5">
@@ -642,12 +642,12 @@ function FolderProposalCard({
       <div className="mt-2 space-y-0.5 text-[11px] leading-relaxed text-ink-2">
         {swap && proposal.linkedStateFiles !== null && (
           <p>
-            <span className="text-muted">{t('现在读：')}</span>
-            <span className="break-all font-mono">{join(proposal.linkedStateFiles) || t('（没有）')}</span>
+            <span className="text-muted">{t('当前读取：')}</span>
+            <span className="break-all font-mono">{join(proposal.linkedStateFiles) || t('（无）')}</span>
           </p>
         )}
         <p>
-          <span className="text-muted">{swap ? t('换成：') : t('现状文件：')}</span>
+          <span className="text-muted">{swap ? t('改为：') : t('现状文件：')}</span>
           <span className="break-all font-mono">{join(proposal.stateFiles)}</span>
         </p>
         {proposal.primaryTitle !== null && (
@@ -659,21 +659,21 @@ function FolderProposalCard({
       </div>
 
       <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它说为什么')}</div>
+        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它自己说的理由')}</div>
         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-2">{proposal.why}</p>
       </div>
 
       <p className="mt-2 text-[10px] leading-relaxed text-muted">
         {stale
           ? swap
-            ? t('「{ws}」现在没连着这个文件夹了，这条提议用不上了。', { ws: proposal.workspaceTitle })
-            : t('「{ws}」现在已经连着 {path} 了，这条提议用不上了。', {
+            ? t('「{ws}」已不再关联这个文件夹，这条提议不再适用。', { ws: proposal.workspaceTitle })
+            : t('「{ws}」现在已关联到 {path}，这条提议不再适用。', {
                 ws: proposal.workspaceTitle,
                 path: proposal.linkedPath ?? '',
               })
           : swap
-            ? t('同意之后 Spool 改读这几份，文件夹里 SPOOL.md 的 Spool 那一段跟着更新。')
-            : t('点「去连接…」打开平常连文件夹的那几步：Spool 会在这个文件夹最外面放一份 SPOOL.md；git、CLAUDE.md / AGENTS.md 那两步由你选。现状文件按它说的先勾好，你可以改。走完最后一步才连上。')}
+            ? t('同意后，Spool 将改读这些文件，并同步更新该文件夹中 SPOOL.md 里的 Spool 专属部分。')
+            : t('点击「关联…」会打开常规的文件夹关联步骤：Spool 会在该文件夹根目录创建 SPOOL.md；git 和 CLAUDE.md / AGENTS.md 的步骤可由你自选。现状文件会按提议默认勾选，你可以自行调整。直到最后一步完成前，都不会正式建立关联。')}
       </p>
 
       <div className="mt-2.5 flex items-center gap-2">
@@ -685,14 +685,14 @@ function FolderProposalCard({
             className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-accent/60 px-3 py-1.5 text-xs font-medium text-accent transition-colors enabled:hover:border-accent enabled:hover:bg-accent/15 disabled:opacity-40"
           >
             {swap ? <Check size={12} /> : <FolderOpen size={12} />}
-            {swap ? t('换成这几份') : t('去连接…')}
+            {swap ? t('采用这些文件') : t('关联…')}
           </button>
         )}
         <button
           type="button"
           disabled={busy}
           onClick={onReject}
-          title={t('直接扔掉，不留痕迹')}
+          title={t('直接丢掉，不留痕迹')}
           className={`flex items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs text-muted transition-colors enabled:hover:border-line-strong enabled:hover:text-ink disabled:opacity-40 ${stale ? 'flex-1 justify-center' : 'flex-none'}`}
         >
           <Trash2 size={12} />
@@ -763,7 +763,7 @@ function SplitCard({
     <select
       value={value === null ? '' : String(value)}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
-      aria-label={t('去哪')}
+      aria-label={t('去向')}
       className="max-w-[45%] flex-none truncate rounded border border-line bg-paper px-1 py-0.5 text-[11px] text-ink-2"
     >
       {draft.groups.map((_, i) =>
@@ -790,17 +790,17 @@ function SplitCard({
     <div className="mb-3 rounded-md border border-line-strong bg-paper-2/30 p-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 break-words text-xs text-ink-2">
-          {t('{client} 提议把〈{title}〉拆成 {n} 个子项目', {
+          {t('{client} 提议把〈{title}〉拆分为 {n} 个子项目', {
             client: item.proposal.client || 'AI',
             title,
             n: draft.groups.length,
           })}
         </span>
-        <span className="flex-none font-mono text-[10px] text-muted">{t('{n} 天后作废', { n: daysLeft })}</span>
+        <span className="flex-none font-mono text-[10px] text-muted">{t('{n} 天后失效', { n: daysLeft })}</span>
       </div>
 
       <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它说为什么')}</div>
+        <div className="text-[10px] uppercase tracking-wide text-muted">{t('它自己说的理由')}</div>
         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-2">{item.proposal.why}</p>
       </div>
 
@@ -813,19 +813,19 @@ function SplitCard({
             <input
               value={g.title}
               onChange={(e) => rename(i, e.target.value)}
-              aria-label={t('子项目名')}
+              aria-label={t('子项目名称')}
               className="min-w-0 flex-1 rounded border border-line bg-paper px-1.5 py-0.5 text-xs text-ink focus:border-accent focus:outline-none"
             />
-            <span className="flex-none font-mono text-[10px] text-muted">{t('{n} 块', { n: counts[i] ?? 0 })}</span>
+            <span className="flex-none font-mono text-[10px] text-muted">{t('{n} 个块', { n: counts[i] ?? 0 })}</span>
           </div>
           {g.summary && (
-            <p className="mt-1 break-words text-[11px] leading-snug text-muted">{t('AI 写的一句：{s}', { s: g.summary })}</p>
+            <p className="mt-1 break-words text-[11px] leading-snug text-muted">{t('AI 写的一句话摘要：{s}', { s: g.summary })}</p>
           )}
           {(counts[i] ?? 0) > 0 ? (
             <ul className="mt-1.5 space-y-1">{blocksIn(i).map(blockRow)}</ul>
           ) : (
             <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
-              {t('这一组没有块，拆的时候不会建这个子项目。')}
+              {t('这一组里没有块——不会创建这个子项目。')}
             </p>
           )}
         </div>
@@ -839,7 +839,7 @@ function SplitCard({
 
       {item.files.length > 0 && (
         <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-          <div className="text-[10px] uppercase tracking-wide text-muted">{t('项目文件（没挂在某一块上的）')}</div>
+          <div className="text-[10px] uppercase tracking-wide text-muted">{t('项目文件（未关联到具体块）')}</div>
           <ul className="mt-1.5 space-y-1">
             {item.files.map((f) => (
               <li key={f.id} className="flex min-w-0 items-center gap-1.5">
@@ -856,7 +856,7 @@ function SplitCard({
 
       {item.followUps.length > 0 && (
         <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
-          <div className="text-[10px] uppercase tracking-wide text-muted">{t('跟进的事')}</div>
+          <div className="text-[10px] uppercase tracking-wide text-muted">{t('项目跟进的事项')}</div>
           <ul className="mt-1.5 space-y-1">
             {item.followUps.map((l) => (
               <li key={l.id} className="flex min-w-0 items-center gap-1.5">
@@ -874,11 +874,11 @@ function SplitCard({
           {pairs.map((p) => (
             <p key={`${p.block.id}>${p.pointsAt.id}`} className="text-[11px] leading-snug text-ink-2">
               {p.kind === 'corrects'
-                ? t('#{a} 和 #{b} 分开之后，#{b} 那句话上的底色记号会没（两块都还在）。', {
+                ? t('一旦 #{a} 和 #{b} 分开，#{b} 里被标出的那句话会失去更正标记（两个块都会保留）。', {
                     a: p.block.seq ?? '?',
                     b: p.pointsAt.seq ?? '?',
                   })
-                : t('#{a} 和 #{b} 分开之后在两个项目里，「已被整条取代」那一行照样点得过去。', {
+                : t('分开后，#{a} 和 #{b} 会分在两个项目里；「已被整条替换」那一行仍能带你跳过去。', {
                     a: p.block.seq ?? '?',
                     b: p.pointsAt.seq ?? '?',
                   })}
@@ -889,12 +889,12 @@ function SplitCard({
 
       {finished && (
         <p className="mt-2 border-l-2 border-[var(--notice-warm-edge)] pl-2 text-[11px] leading-snug text-ink-2">
-          {t('〈{title}〉已经完成了。要拆，先打开它、点项目头上的「重新打开」，再回来点「拆分」。', { title })}
+          {t('〈{title}〉已完成。要拆分它，请先打开该项目，在项目顶部点击「重新打开」，然后再回来点击「拆分」。', { title })}
         </p>
       )}
 
       <p className="mt-2 text-[10px] leading-relaxed text-muted">
-        {t('拆分之后：每一组在同一个工作区里建成一个子项目，块连同编号、挂在块上的文件和图片一起挪过去；〈{title}〉名字不变，里面留一块总览，链接到每个子项目。按 ⌘Z 能一次撤回。', { title })}
+        {t('点击「拆分」后，每一组都会成为同一工作区下的子项目，组内的块会连同编号、文件和图片一并移过去。〈{title}〉会保留原名，并生成一个总览块，附上各子项目的链接。按 ⌘Z 可一次性撤销全部拆分操作。', { title })}
       </p>
 
       <div className="mt-2.5 flex items-center gap-2">
@@ -911,11 +911,11 @@ function SplitCard({
           type="button"
           disabled={busy}
           onClick={onReject}
-          title={t('直接扔掉，不留痕迹')}
+          title={t('直接丢掉，不留痕迹')}
           className="flex flex-none items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs text-muted transition-colors enabled:hover:border-line-strong enabled:hover:text-ink disabled:opacity-40"
         >
           <Trash2 size={12} />
-          {t('不拆')}
+          {t('不拆分')}
         </button>
       </div>
     </div>
@@ -952,7 +952,7 @@ function FollowUpLineCard({
       <div className="flex items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-center gap-1.5 truncate text-xs text-ink-2">
           <Globe size={12} className="flex-none text-muted" />
-          {t('{client} 想给〈{title}〉加一条要跟进的', {
+          {t('{client} 想为〈{title}〉添加一条跟进事项', {
             client: proposal.proposedBy || 'AI',
             title: proposal.threadTitle || t('（无标题）'),
           })}
@@ -974,8 +974,8 @@ function FollowUpLineCard({
 
       <p className="mt-2 text-[10px] leading-relaxed text-muted">
         {proposal.standing
-          ? t('加进去之后是「永久跟进」，不会因为查到一次答案就消失。想改去项目里的「这个项目跟进什么」。')
-          : t('加进去之后，AI 查到答案就会把它收起来——收起来还看得见，也能再打开。')}
+          ? t('添加后，这条会作为永久跟进一直盯着——回答一次也不会关掉。之后想修改，到项目里的跟进面板改就行。')
+          : t('添加后，AI 一旦找到答案就可以把它关掉——关掉的事项仍可查看，也能随时重新打开。')}
       </p>
 
       <div className="mt-2.5 flex items-center gap-2">
@@ -986,17 +986,17 @@ function FollowUpLineCard({
           className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-accent/60 px-3 py-1.5 text-xs font-medium text-accent transition-colors enabled:hover:border-accent enabled:hover:bg-accent/15 disabled:opacity-40"
         >
           <Check size={12} />
-          {t('加进去')}
+          {t('添加@review')}
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={onDismiss}
-          title={t('直接扔掉，不留痕迹')}
+          title={t('直接丢掉，不留痕迹')}
           className="flex flex-none items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs text-muted transition-colors enabled:hover:border-line-strong enabled:hover:text-ink disabled:opacity-40"
         >
           <Trash2 size={12} />
-          {t('不用')}
+          {t('不用了')}
         </button>
       </div>
     </div>
@@ -1039,11 +1039,11 @@ function BatchCard({
           {/* P9S-6: what a follow-up search brought back says so first — the same mark the block keeps. */}
           {isFollowUpSource(batch.client) && <FollowUpTag />}
           <span className="min-w-0 truncate">
-            {batch.note ?? t('{client} 提了 {n} 条', { client: batch.client, n: batch.items.length })}
+            {batch.note ?? t('{client} 提议了 {n} 项内容', { client: batch.client, n: batch.items.length })}
           </span>
         </span>
         <span className="flex-none font-mono text-[10px] text-muted">
-          {t('{n} 天后作废', { n: daysLeft })}
+          {t('{n} 天后失效', { n: daysLeft })}
         </span>
       </div>
 
@@ -1056,7 +1056,7 @@ function BatchCard({
         <div className="mt-2 rounded border border-line bg-paper px-2.5 py-2">
           <div className="flex items-baseline justify-between gap-2">
             <div className="min-w-0 text-[10px] uppercase tracking-wide text-muted">
-              {t('原文 — 会存进〈{title}〉，来源标着「{source}」', {
+              {t('原文段落——已存入〈{title}〉，标注为「{source}」', {
                 title: titleOf(batch.sourceThreadId),
                 source: passageSource(batch.client),
               })}
@@ -1068,14 +1068,14 @@ function BatchCard({
                 case (a long article the user handed over), and the person who should decide
                 whether it is worth the room is the one reading it. */}
             <span className="flex-none font-mono text-[10px] text-muted">
-              {t('{n} 字', { n: [...batch.sourceText].length })}
+              {t('{n} 个字符', { n: [...batch.sourceText].length })}
             </span>
           </div>
           <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-2">
             {batch.sourceText}
           </p>
           <div className="mt-1 text-[10px] text-muted">
-            {t('下面每条都会标注「出自这段」。这段本身也算一块。')}
+            {t('下面每一项都会引用这段原文，这段原文自己也算作一个块。')}
           </div>
         </div>
       )}
@@ -1101,13 +1101,13 @@ function BatchCard({
                 />
                 <span className={`min-w-0 flex-1 ${on ? '' : 'opacity-40'}`}>
                   <span className="block text-[10px] text-accent">
-                    {t('进〈{title}〉', { title: titleOf(item.threadId) })}
+                    {t('存入〈{title}〉', { title: titleOf(item.threadId) })}
                     {/* v14 (§9.3 拍板甲): a correction does more than land a block — it hangs
                         a line under an existing one. Approving it without being told that
                         would be approving a change to a block the user is not looking at. */}
                     {item.refKind === 'corrects' && (
                       <span className="ml-1.5 rounded border border-line px-1 text-muted">
-                        {t('更正已有的一块')}
+                        {t('更正已有块')}
                       </span>
                     )}
                   </span>
@@ -1127,7 +1127,7 @@ function BatchCard({
                     <span className="mt-1 grid grid-cols-2 gap-2 rounded border border-line/70 bg-paper/60 p-1.5">
                       <span className="block min-w-0">
                         <span className="block text-[10px] uppercase tracking-wide text-muted">
-                          {t('会在旧块里划出这一段')}
+                          {t('将在旧块中标出这一段')}
                         </span>
                         <span className="mt-0.5 block whitespace-pre-wrap break-words border-l-2 border-[var(--notice-warm-edge)] pl-1.5 text-[11px] leading-snug text-ink-2">
                           {item.correctedQuote}
@@ -1135,14 +1135,14 @@ function BatchCard({
                       </span>
                       <span className="block min-w-0">
                         <span className="block text-[10px] uppercase tracking-wide text-muted">
-                          {t('这条更正说的是')}
+                          {t('这条更正的内容')}
                         </span>
                         <span className="mt-0.5 block whitespace-pre-wrap break-words text-[11px] leading-snug text-ink">
                           {item.content}
                         </span>
                       </span>
                       <span className="col-span-2 text-[10px] leading-snug text-muted">
-                        {t('两边对着看：左边划出的那一段，是不是正好就是右边更正的那一点？划宽了，没被更正的话也会跟着标上。')}
+                        {t('把两边对照着看：左边标出的范围，是不是正好对应右边要更正的那一点？要是标得太宽，没被更正的句子也会跟着被标出来。')}
                       </span>
                     </span>
                   ) : (
@@ -1184,18 +1184,18 @@ function BatchCard({
         >
           <Check size={12} />
           {partial
-            ? t('存这 {n} 块', { n: picked.size + passageBlock })
-            : t('都存进去（{n} 块）', { n: batch.items.length + passageBlock })}
+            ? t('存入这 {n} 个块', { n: picked.size + passageBlock })
+            : t('全部存入（{n} 个块）', { n: batch.items.length + passageBlock })}
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={onReject}
-          title={t('直接扔掉，不留痕迹')}
+          title={t('直接丢掉，不留痕迹')}
           className="flex flex-none items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs text-muted transition-colors enabled:hover:border-line-strong enabled:hover:text-ink disabled:opacity-40"
         >
           <Trash2 size={12} />
-          {t('都不要')}
+          {t('不用了')}
         </button>
       </div>
     </div>

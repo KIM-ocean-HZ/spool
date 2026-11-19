@@ -74,15 +74,15 @@ export default function CloseToTrayHint() {
         className="h-fit w-[380px] rounded-lg border border-line-strong bg-paper px-5 py-4"
         style={{ boxShadow: 'var(--shadow-toast)' }}
       >
-        <h2 className="font-serif text-lg text-ink">{t('Spool 没有退出')}</h2>
+        <h2 className="font-serif text-lg text-ink">{t('Spool 仍在后台运行')}</h2>
         <p className="mt-2 text-xs leading-relaxed text-ink-2">
-          {t('它还在后台跑着——捕捉快捷键要它活着才能用。')}
+          {t('它会在后台继续运行——这样捕捉快捷键才能随时响应。')}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
-          {t('图标在屏幕右下角的 ∧ 里面。把它拖到任务栏上，以后就一直看得见了。')}
+          {t('它的图标在屏幕右下角的 ∧ 里面。把它拖到任务栏上，就能一直看得到。')}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">
-          {t('要它回来：单击那个图标。要真的退出：右键那个图标 → 退出。')}
+          {t('重新打开窗口：点击该图标。彻底退出：右键点击该图标 → 退出。')}
         </p>
         <div className="mt-3 flex justify-end">
           <button

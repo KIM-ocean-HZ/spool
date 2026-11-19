@@ -285,7 +285,7 @@ export const useThreadsStore = create<ThreadsState>((set, get) => ({
         await db.setThreadPrivate(id, wasPrivate);
         void useFolderStore.getState().reloadAll();
         console.error('[folders] SPOOL.md privacy rewrite failed', e);
-        toast.error(t('SPOOL.md 没改成：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+        toast.error(t('SPOOL.md 未更新：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
         throw e;
       }
       set((st) => {

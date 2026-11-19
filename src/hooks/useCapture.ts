@@ -83,7 +83,7 @@ const tlog = (label: string, t0: number, extra?: string): void => {
 };
 
 const tooMuchText = (n: number): string =>
-  t('这次复制的文字太多（{n} 字），超过一次能捕的上限（{max} 字），没有存。请分几段复制再捕。', {
+  t('本次复制的文字太多（{n} 个字符），超过了单次捕捉 {max} 个字符的上限。内容未保存，请分段复制并分别捕捉。', {
     n: n.toLocaleString(),
     max: MAX_CAPTURE_CHARS.toLocaleString(),
   });
@@ -431,7 +431,7 @@ export function useCapture(): void {
             threadId: result.threadId,
             workspaceId: result.workspaceId,
             workspaceTitle: ws?.title.trim() || t('收件箱'),
-            threadTitle: result.threadTitle.trim() || t('未命名'),
+            threadTitle: result.threadTitle.trim() || t('无标题'),
             preview: buildPreview(shown),
             // 图文混排：a picture block's text is its picture lines — 改投 writes it again as is.
             fullContent: images.length > 0 ? result.block.content : text,
@@ -570,7 +570,7 @@ export function useCapture(): void {
             threadId: target.id,
             workspaceId: target.workspaceId,
             workspaceTitle: ws?.title.trim() || t('收件箱'),
-            threadTitle: target.title.trim() || t('未命名'),
+            threadTitle: target.title.trim() || t('无标题'),
             preview: '',
             fullContent: copiedText,
             // ⛔ 来源留空 —— 自己写的那一条，pack 里就该落在 💭 Personal。
@@ -642,7 +642,7 @@ export function useCapture(): void {
     let cancelled = false;
     void (async () => {
       const dispose = await listen('capture-disabled', () => {
-        toast.error(t('双击 ⌥ 捕捉已停止 — 请重启 Spool 重新启用。'));
+        toast.error(t('连按两下 ⌥ 捕捉已停止——重启 Spool 可重新启用。'));
       });
       if (cancelled) dispose();
       else unlisten = dispose;

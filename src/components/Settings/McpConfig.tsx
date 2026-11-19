@@ -139,9 +139,9 @@ export default function McpConfig() {
     <div className="py-2.5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('MCP 服务（实验）')}</div>
+          <div className="text-sm text-ink">{t('MCP 服务器（实验性）')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('让支持 MCP 的 AI 工具（Claude、Cursor 等）直接读取项目打包——从「粘贴」到「零粘贴」。只在本机,不出网。')}
+            {t('让支持 MCP 的 AI 工具（Claude、Cursor、…）直接拉取项目打包结果，告别手动复制粘贴。全程留在本机，不会联网。')}
           </div>
         </div>
         <Toggle checked={mcpEnabled} onChange={(v) => void update({ mcpEnabled: v })} />
@@ -152,9 +152,9 @@ export default function McpConfig() {
       {mcpEnabled && (
         <div className="mt-2 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-sm text-ink">{t('允许 AI 写入（实验）')}</div>
+            <div className="text-sm text-ink">{t('允许 AI 写入（实验性）')}</div>
             <div className="mt-0.5 text-xs text-muted">
-              {t('AI 可新建项目、向项目追加信息块。写入的块始终带来源标注（如 Claude · MCP），不会伪装成你写的。')}
+              {t('AI 可以新建项目和追加块。AI 写入的块都会带有来源标注（例如 Claude · MCP），绝不会冒充你写的内容。')}
             </div>
           </div>
           <Toggle
@@ -171,13 +171,13 @@ export default function McpConfig() {
           const busy = connecting === key;
           const badge =
             s === 'configured'
-              ? { text: t('✓ 已接入'), color: 'var(--status-active)' }
+              ? { text: t('✓ 已连接'), color: 'var(--status-active)' }
               : s === 'written'
-                ? { text: t('已写入 — 重启后生效'), color: 'var(--status-active)' }
+                ? { text: t('已写入——请重启客户端'), color: 'var(--status-active)' }
                 : s === 'stale'
-                  ? { text: t('路径已变'), color: 'var(--status-parked)' }
+                  ? { text: t('路径已变更'), color: 'var(--status-parked)' }
                   : s === 'not-installed'
-                    ? { text: t('未检测到'), color: 'var(--muted)' }
+                    ? { text: t('未找到'), color: 'var(--muted)' }
                     : null;
           // §9.4 甲: the button has to stay reachable on a row that is ALREADY connected.
           // It used to hide itself the moment the config entry was correct — which was fine
@@ -194,7 +194,7 @@ export default function McpConfig() {
             ? null
             : seen[key]
               ? { text: formatRelative(seen[key].last_seen), color: 'var(--muted)' }
-              : { text: t('还没连上过'), color: 'var(--status-parked)' };
+              : { text: t('从未连接'), color: 'var(--status-parked)' };
           return (
             <li key={key} className="flex items-center justify-between gap-3 py-1">
               <div className="min-w-0 flex-1">
@@ -209,7 +209,7 @@ export default function McpConfig() {
                     settings row; it is in the disclosure with everything else of that kind. */}
                 {key === 'codex' && (
                   <span className="block text-[11px] leading-tight text-muted">
-                    {t('ChatGPT 的普通对话连不上本机——用不了 Spool')}
+                    {t('普通的 ChatGPT 对话无法访问这台电脑——那里连不上 Spool')}
                   </span>
                 )}
               </div>
@@ -230,7 +230,7 @@ export default function McpConfig() {
                   disabled={busy}
                   className="flex-none rounded-md border border-line-strong bg-paper px-2.5 py-1 text-xs text-ink-2 transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
                 >
-                  {busy ? t('写入中…') : s === 'unconfigured' ? t('一键接入') : t('更新配置')}
+                  {busy ? t('正在写入…') : s === 'unconfigured' ? t('连接') : t('更新配置')}
                 </button>
               )}
               {/* Decision ③ (2026-07-31): a missing client stays listed in gray and the
@@ -238,7 +238,7 @@ export default function McpConfig() {
               {s === 'not-installed' && (
                 <button
                   type="button"
-                  title={t('装好后这里就能一键接入')}
+                  title={t('装好后就能在这里一键连接')}
                   onClick={() => {
                     void invoke('open_mcp_client_page', { client: key }).catch((e) =>
                       console.warn('[settings] open client page failed', e),
@@ -246,7 +246,7 @@ export default function McpConfig() {
                   }}
                   className="flex-none rounded-md border border-line bg-paper px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
                 >
-                  {t('去下载')}
+                  {t('获取')}
                 </button>
               )}
             </li>
@@ -264,10 +264,10 @@ export default function McpConfig() {
       {MCP_CLIENTS.filter(({ key }) => clientStatus[key] === 'written').map(({ key, label }) => (
         <p key={key} className="mt-1.5 text-[11px] leading-relaxed text-ink-2">
           {key === 'claude-code' || key === 'codex'
-            ? t('{name}：开一个新的终端窗口，接上的是新开的那个。', { name: label })
+            ? t('{name}：请打开一个新的终端窗口——新窗口才会连上。', { name: label })
             : key === 'vscode'
-              ? t('{name}：完全退出再打开。要是 AI 面板里还看不到 Spool——按 ⌘⇧P，输入 MCP: List Servers，选 spool，点 Start Server。', { name: label })
-              : t('{name}：完全退出再打开（不是关窗口，是退出整个程序）。', { name: label })}
+              ? t('{name}：请彻底退出后再重新打开。如果 AI 面板里还是看不到 Spool——按 ⌘⇧P，输入 MCP: List Servers，选择 spool，点击 Start Server。', { name: label })
+              : t('{name}：请彻底退出后再重新打开（是退出整个应用，不只是关掉窗口）。', { name: label })}
         </p>
       ))}
       {connectError && (
@@ -284,7 +284,7 @@ export default function McpConfig() {
           className="text-xs text-muted transition-colors hover:text-accent"
         >
           {detailsOpen ? '▾ ' : '▸ '}
-          {t('详细说明：接好后在哪儿说、会改哪些文件')}
+          {t('详情：连好后去哪里提问，以及连接会改动哪些文件')}
         </button>
         {detailsOpen && (
           <div className="mt-2 space-y-3">
@@ -292,37 +292,37 @@ export default function McpConfig() {
                 tutorial thread can never reach an existing library — 5/29 red line — so
                 veterans get the same copy-paste lines here). */}
             <div>
-              <div className="text-xs text-ink">{t('在哪儿说，说什么')}</div>
+              <div className="text-xs text-ink">{t('去哪里提问，以及怎么说')}</div>
               <ul className="mt-1 space-y-1.5 pl-4 text-xs leading-relaxed text-ink-2">
                 {/* 2026-08-02 (Ocean): the confusion this answers is "I connected VS Code,
                     now what do I do inside Spool?" — nothing; you go back to the editor. */}
                 <li className="-ml-4 list-none pb-0.5 text-muted">
-                  {t('在哪儿说：Claude Desktop、ChatGPT 里的 Codex 对话在聊天框里说；Claude Code 在终端里说；Cursor / Visual Studio Code / Windsurf 在编辑器的 AI 面板里说。')}
-                  <span className="text-ink-2">{t('不用回 Spool 操作——接好后 Spool 只负责把笔记递过去。')}</span>
+                  {t('去哪里提问：使用 Claude Desktop 或 ChatGPT 里的 Codex 对话时，直接在聊天框里问；使用 Claude Code 时，在终端里问；使用 Cursor / Visual Studio Code / Windsurf 时，在编辑器的 AI 面板里问。')}
+                  <span className="text-ink-2">{t('之后不用再回 Spool 操作——连好之后，Spool 会直接把记下的内容交过去。')}</span>
                 </li>
                 <li>
-                  {t('「帮我复习〈某个项目〉，再考我两个问题」')}
-                  <span className="text-muted">{t('——读整个项目（get_pack）')}</span>
+                  {t('「帮我回顾一下〈…〉项目，然后考考我」')}
+                  <span className="text-muted">{t('——读取整个项目（get_pack）')}</span>
                 </li>
                 <li>
-                  {t('「我最近一周在忙什么？」')}
+                  {t('「我这周都在忙些什么？」')}
                   <span className="text-muted">{t('——跨项目简报（get_digest）')}</span>
                 </li>
                 <li>
-                  {t('「把刚才这段结论存进〈某个项目〉，批注一句为什么重要」')}
-                  <span className="text-muted">{t('——归档（add_block，需允许 AI 写入）')}</span>
+                  {t('「把这个结论存进〈…〉，并附上批注说明它为什么重要」')}
+                  <span className="text-muted">{t('——存入项目（add_block；需开启「允许 AI 写入」）')}</span>
                 </li>
                 <li>
-                  {t('「这个主题我记在哪个项目？」')}
-                  <span className="text-muted">{t('——全库检索（search_blocks）')}</span>
+                  {t('「我把这个话题归到哪个项目里了？」')}
+                  <span className="text-muted">{t('——全资料库搜索（search_blocks）')}</span>
                 </li>
                 <li>
-                  {t('「帮我看看有没有重复收藏的内容」')}
+                  {t('「帮我查查有没有重复捕捉的内容」')}
                   <span className="text-muted">{t('——查重报告（find_similar_blocks）')}</span>
                 </li>
                 <li>
-                  {t('「给我的思簿做个体检」')}
-                  <span className="text-muted">{t('——数据卫生报告（check_library）')}</span>
+                  {t('「给我的资料库做个体检」')}
+                  <span className="text-muted">{t('——资料库体检报告（check_library）')}</span>
                 </li>
               </ul>
             </div>
@@ -332,12 +332,12 @@ export default function McpConfig() {
                 local document. That is a write into the user's home directory, so it is stated
                 rather than discovered — and naming the marker is what makes it removable. */}
             <div>
-              <div className="text-xs text-ink">{t('接入会动到哪些文件')}</div>
+              <div className="text-xs text-ink">{t('连接会改动哪些文件')}</div>
               <p className="mt-1 text-[11px] leading-relaxed text-ink-2">
-                {t('每个客户端各自的配置文件（写之前自动备份成 .bak）。另外，接 Codex 和 Claude Code 时，还会往它们的说明文件（~/.codex/AGENTS.md、~/.claude/CLAUDE.md）里补一段：告诉 AI 你说的项目名先来 Spool 查一次，别去改同名的本地文档。删掉 spool:begin 和 spool:end 之间那段就能移除。')}
+                {t('各自的配置文件（修改前会先备份为 .bak）。连接 Codex 或 Claude Code 时，还会在它们的指令文件（~/.codex/AGENTS.md、~/.claude/CLAUDE.md）末尾追加一段说明，让 AI 在编辑同名本地文档前先到 Spool 里查一下对应项目。如需移除，删掉 spool:begin 和 spool:end 之间的全部内容即可。')}
               </p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                {t('Codex 那份配置是三个东西共用的：ChatGPT 桌面端里的 Codex 对话、Codex CLI、编辑器插件。ChatGPT 的普通对话走的是云端，够不着这台电脑。')}
+                {t('这一份 Codex 配置同时适用于三处：ChatGPT 桌面端里的 Codex 对话、Codex CLI 以及编辑器插件。普通的 ChatGPT 对话运行在云端，无法访问这台电脑。')}
               </p>
             </div>
 
@@ -347,15 +347,15 @@ export default function McpConfig() {
                 changes it. Everything else here is one restart, which the row above says. */}
             {clientStatus.vscode !== null && clientStatus.vscode !== 'not-installed' && (
               <div>
-                <div className="text-xs text-ink">{t('Visual Studio Code 接完还要点两下')}</div>
+                <div className="text-xs text-ink">{t('Visual Studio Code 还需要多点两下')}</div>
                 <ol className="mt-1 list-decimal space-y-1 pl-5 text-[11px] leading-relaxed text-ink-2">
-                  <li>{t('把 Visual Studio Code 整个退出，再打开。')}</li>
-                  <li>{t('打开右边的 AI 面板（Copilot Chat），把模式切成 Agent。')}</li>
-                  <li>{t('问一句「我在 spool 里有哪些项目？」——列得出来就成了，下面几步不用做。')}</li>
-                  <li>{t('它要是不知道 Spool：按 ⌘⇧P，输入 MCP: List Servers，选 spool，点 Start Server。')}</li>
-                  <li>{t('还是不行：再按 ⌘⇧P，输入 Developer: Reload Window。')}</li>
+                  <li>{t('彻底退出 Visual Studio Code，然后重新打开。')}</li>
+                  <li>{t('打开 AI 面板（Copilot Chat），切换到 Agent 模式。')}</li>
+                  <li>{t('问它「我在 Spool 里有哪些项目？」——如果它列出了你的项目，就大功告成了，后面的步骤不用看。')}</li>
+                  <li>{t('如果它还不知道 Spool：按 ⌘⇧P，输入 MCP: List Servers，选择 spool，点击 Start Server。')}</li>
+                  <li>{t('还是不行的话：再按一次 ⌘⇧P，运行 Developer: Reload Window。')}</li>
                   <li className="list-none text-muted">
-                    {t('为什么要这两下：VS Code 不会自己去跑一个刚冒出来的 MCP 服务，得你点头一次。这一步 Spool 替不了你。')}
+                    {t('为什么要多点这几下：对于在后台新增的 MCP 服务器，VS Code 必须等你手动确认一次才会启动。这一步 Spool 没法替你做。')}
                   </li>
                 </ol>
               </div>
@@ -364,7 +364,7 @@ export default function McpConfig() {
             {/* Clients Spool cannot write for (Cherry Studio, DeepChat, …) — decision ②. */}
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-ink">{t('你的 AI 工具不在上面？')}</span>
+                <span className="text-xs text-ink">{t('你的 AI 工具不在列表里？')}</span>
                 <button
                   type="button"
                   onClick={() => void copySnippet()}
@@ -375,10 +375,10 @@ export default function McpConfig() {
                 </button>
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                {t('复制这段，粘进它自己的 MCP 设置页。')}
+                {t('复制这段内容，粘贴到对应工具的 MCP 设置页面里。')}
               </p>
               <pre className="mt-1 overflow-x-auto whitespace-pre rounded bg-paper-2/40 px-2 py-1.5 font-mono text-[10.5px] leading-relaxed text-ink-2">
-                {mcpSnippet || t('解析可执行路径…')}
+                {mcpSnippet || t('正在查找可执行文件路径…')}
               </pre>
             </div>
 
@@ -387,7 +387,7 @@ export default function McpConfig() {
                 is exactly what the mapping in mcp.rs needs to learn next. */}
             {unknownSeen.length > 0 && (
               <div>
-                <div className="text-xs text-ink">{t('还有别的东西连过')}</div>
+                <div className="text-xs text-ink">{t('已有其他工具连接')}</div>
                 {unknownSeen.map(([key, v]) => (
                   <p key={key} className="mt-1 font-mono text-[10.5px] text-muted">
                     {v.label || key} · {formatRelative(v.last_seen)}
@@ -398,7 +398,7 @@ export default function McpConfig() {
 
             {devBuild && (
               <p className="text-[11px] text-muted">
-                {t('当前是开发构建 — 安装正式版后需重新接入')}
+                {t('当前为开发版——安装正式版后请重新连接')}
               </p>
             )}
           </div>

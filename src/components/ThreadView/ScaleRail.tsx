@@ -469,7 +469,7 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
                       {text.slice(lead.match.end)}
                     </>
                   ) : (
-                    text || t('（这一块没有文字）')
+                    text || t('（这个块没有文字）')
                   )}
                 </span>
               </button>
@@ -495,12 +495,12 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
             <span>{t('第 {n} / {total} 块', { n: (hovered ?? 0) + 1, total: entries.length })}</span>
             {preview.hit && (
               <span className="flex-none rounded-sm border border-line px-1 text-accent">
-                {preview.hit.field === 'annotation' ? t('批注命中') : t('查找命中')}
+                {preview.hit.field === 'annotation' ? t('批注匹配') : t('匹配项')}
               </span>
             )}
           </div>
           <div className="line-clamp-4 whitespace-pre-wrap break-words font-ui text-[12px] leading-[1.5] text-ink-2">
-            {preview.text || t('（这一块没有文字）')}
+            {preview.text || t('（这个块没有文字）')}
           </div>
         </div>
       )}

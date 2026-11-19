@@ -51,15 +51,15 @@ export default function CompleteThreadPanel({ thread, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4">
-          <p className="font-serif text-lg text-ink">{t('这个项目结束了。')}</p>
-          <p className="mt-0.5 text-sm text-muted">{t('要不要加一段结论？')}</p>
+          <p className="font-serif text-lg text-ink">{t('这个项目已完成。')}</p>
+          <p className="mt-0.5 text-sm text-muted">{t('补充一条结论？')}</p>
 
           <textarea
             value={conclusion}
             onChange={(e) => setConclusion(e.target.value)}
             autoFocus
             rows={3}
-            placeholder={t('一句话写下这个项目的结论…（可以留空）')}
+            placeholder={t('用一句话写下结论…（可留空）')}
             className="mt-3 w-full resize-none rounded border border-line-strong bg-paper px-2.5 py-2 font-ui text-sm leading-[1.6] text-ink outline-none focus:border-accent"
             spellCheck={false}
           />

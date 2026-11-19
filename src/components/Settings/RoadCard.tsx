@@ -15,7 +15,7 @@ export function RoadCan({ followUp }: { followUp: string | null }) {
   const t = useT();
   return (
     <p className="mt-2.5 border-t border-line pt-2 text-[11px] text-muted">
-      {t('能做：')}
+      {t('可以做：')}
       {t('周回顾')} · {t('跟进')}
       {followUp && <span style={{ color: 'var(--urgent)' }}>（{followUp}）</span>} · {t('压缩')} · {t('过期检测')}
     </p>

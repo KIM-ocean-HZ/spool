@@ -57,9 +57,9 @@ export type EngineAction =
 // reported in the words of the menu entry rather than of the MCP tool.
 export const ACTION_LABEL: Record<EngineAction, string> = {
   distill: '压缩',
-  thread_health: '去重',
+  thread_health: '查重',
   weekly_review: '周回顾',
-  follow_up_brief: '找出还没解决的问题',
+  follow_up_brief: '找出还没解决的事',
   follow_up: '跟进',
 };
 
@@ -311,7 +311,7 @@ export const useEngineStore = create<EngineState>((set, get) => {
         // propose / close / suggest functions the CLI run calls, and the dedup gate below runs as usual.
         const s = useSettingsStore.getState();
         const call = apiCallFrom(s);
-        if (!call.vendor.search) throw new Error(t('这家的 key 不能联网搜，换一家或用本机 CLI。'));
+        if (!call.vendor.search) throw new Error(t('这家服务商的 key 无法联网搜索——请换用其他服务商或本地 CLI。'));
         const out = await followUpViaApi({
           threadId: next.threadId,
           vendor: vendorName(call.vendor, t),
@@ -453,12 +453,12 @@ export const useEngineStore = create<EngineState>((set, get) => {
       // P16-3 验收（11-10）: a run that brought back only things for the user to decide said 「这次没有新东西」.
       toast.notice(
         queued > 0 && review.length > 0
-          ? t('跟进：提了 {n} 条待你过目，另有 {m} 条要你定（在右边）', { n: queued, m: review.length })
+          ? t('跟进：有 {n} 项等你处理，另有 {m} 项待你拍板（在右侧）', { n: queued, m: review.length })
           : queued > 0
-            ? t('跟进：提了 {n} 条待你过目', { n: queued })
+            ? t('跟进：有 {n} 项等你处理', { n: queued })
             : review.length > 0
-              ? t('跟进：有 {n} 条要你定，在右边', { n: review.length })
-              : t('跟进：这次没有新东西'),
+              ? t('跟进：有 {n} 项待你拍板，在右侧', { n: review.length })
+              : t('跟进：这次没有新发现'),
       );
     } else if (outcome === 'ok') {
       // DESIGN_WORKBENCH §1.1 — the sentence this replaces was the whole bug. 压缩 and
@@ -472,31 +472,31 @@ export const useEngineStore = create<EngineState>((set, get) => {
       // is an answer or an apology, and must therefore not claim it is either.
       toast.notice(
         written > 0
-          ? t('{action}：AI 归档了 {n} 块', { action: label, n: written })
+          ? t('{action}：AI 写入了 {n} 个块', { action: label, n: written })
           : !resultText.trim()
-            ? t('{action}：跑完了，没有新增块', { action: label })
+            ? t('{action}：已完成，没有写入新内容', { action: label })
             : // A review is not in the rail any more — it is in its own view (ReviewBoard),
               // so pointing right would point at nothing.
               next.action === 'weekly_review'
-              ? t('周回顾跑完了，在左边「周回顾」里')
-              : t('{action}：AI 有回话，在右边等你过目', { action: label }),
+              ? t('周回顾已完成——可在左侧「周回顾」中查看')
+              : t('{action}：AI 已写好——就在右侧，等你查看', { action: label }),
       );
     } else if (outcome === 'cancelled') {
       // Stopping is not undoing. If something already landed, say so — the user will
       // find it in the thread either way, and a silent partial result is worse.
       toast.notice(
         written > 0
-          ? t('已停止 {action}；已经写进去的 {n} 块留着（Spool 只追加，不回滚）', {
+          ? t('已停止{action}。已经写进去的 {n} 个块会保留——Spool 只会追加，绝不会回滚。', {
               action: label,
               n: written,
             })
-          : t('已停止 {action}', { action: label }),
+          : t('已停止{action}', { action: label }),
       );
     } else {
       toast.error(
         written > 0
-          ? t('{action} 没跑完；已经写进去的 {n} 块留着', { action: label, n: written })
-          : t('{action} 没跑成', { action: label }),
+          ? t('{action}未能完成，已经写进去的 {n} 个块会保留。', { action: label, n: written })
+          : t('{action}未能运行', { action: label }),
         detail ?? undefined,
       );
     }
@@ -618,7 +618,7 @@ export const useEngineStore = create<EngineState>((set, get) => {
       // P9E-3（第 122 条）：私密项目不交给本机 AI。界面上那几处是锁着的，这里是后面那道门。
       // （周回顾的 threadId 是空的 —— 它读整个库，私密的那几个在 MCP 那一侧就看不见。）
       if (threadId && selectThreadById(threadId)(useThreadsStore.getState())?.isPrivate) {
-        toast.notice(t('私密项目：Spool 自带的 AI 不碰它'));
+        toast.notice(t('私密项目：Spool 自带的 AI 不会碰它'));
         return false;
       }
       // Same thread twice would distil the same material into two blocks. Same action on
@@ -626,7 +626,7 @@ export const useEngineStore = create<EngineState>((set, get) => {
       const busyOnThisThread =
         current?.threadId === threadId || queue.some((q) => q.threadId === threadId);
       if (busyOnThisThread) {
-        toast.notice(t('这条脉络已经排上了，等它跑完'));
+        toast.notice(t('这个项目已经在队列里了——等它跑完再说'));
         return false;
       }
       const task: EngineTask = {

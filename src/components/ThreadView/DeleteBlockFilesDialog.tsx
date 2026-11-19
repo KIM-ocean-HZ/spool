@@ -35,7 +35,7 @@ export default function DeleteBlockFilesDialog() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-2 px-5 py-4 text-sm text-ink-2">
-          <p className="font-serif text-lg text-ink">{t('要删的块上挂着文件')}</p>
+          <p className="font-serif text-lg text-ink">{t('你要删除的内容附带有文件')}</p>
           <ul className="space-y-0.5">
             {files.map((f) => (
               <li key={f.id} className="truncate text-ink" title={f.target}>
@@ -43,8 +43,8 @@ export default function DeleteBlockFilesDialog() {
               </li>
             ))}
           </ul>
-          <p>{t('这些文件要一起从项目里去掉吗？去掉只是 Spool 不再记着它，电脑上的文件不动。')}</p>
-          <p>{t('留在项目里的话，它们会改成挂在项目上。')}</p>
+          <p>{t('要把这些文件也一并从项目中移除吗？Spool 只是不再追踪它们——你电脑上的原文件不会被改动。')}</p>
+          <p>{t('如果保留，它们会继续留在这个项目里，转为直接归属于项目本身。')}</p>
         </div>
 
         <footer className="flex items-center justify-end gap-2 border-t border-line bg-paper-2/40 px-5 py-3 text-xs">
@@ -60,14 +60,14 @@ export default function DeleteBlockFilesDialog() {
             onClick={() => answer('keep')}
             className="rounded-md border border-line bg-paper px-3 py-1.5 text-ink-2 transition-colors hover:border-line-strong"
           >
-            {t('留在项目里')}
+            {t('保留在项目中')}
           </button>
           <button
             type="button"
             onClick={() => answer('remove')}
             className="rounded-md border border-accent bg-accent/10 px-3 py-1.5 text-accent transition-colors hover:bg-accent/20"
           >
-            {t('一起从项目里去掉')}
+            {t('一并从项目中移除')}
           </button>
         </footer>
       </div>

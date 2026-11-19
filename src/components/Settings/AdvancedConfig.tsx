@@ -46,7 +46,7 @@ export default function AdvancedConfig() {
       {IS_MAC && (
         <>
           <h3 className="pt-2.5 text-xs font-medium tracking-wide text-muted">
-            {t('浏览器自动化权限')}
+            {t('浏览器自动化访问')}
           </h3>
           <BrowserAutomation />
 
@@ -54,15 +54,15 @@ export default function AdvancedConfig() {
         </>
       )}
 
-      <h3 className="pt-2.5 text-xs font-medium tracking-wide text-muted">{t('换机器')}</h3>
+      <h3 className="pt-2.5 text-xs font-medium tracking-wide text-muted">{t('迁移到另一台电脑')}</h3>
       <LibraryTransfer />
 
       <div className="mt-2 border-t border-line" />
 
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('清除所有数据')}</div>
-          <div className="mt-0.5 text-xs text-muted">{t('删除全部工作区、项目与信息块,不可恢复')}</div>
+          <div className="text-sm text-ink">{t('清空所有数据')}</div>
+          <div className="mt-0.5 text-xs text-muted">{t('删除所有工作区、项目和块。此操作不可撤销。')}</div>
         </div>
         {confirming ? (
           <div className="flex flex-none items-center gap-1.5">
@@ -73,7 +73,7 @@ export default function AdvancedConfig() {
               className="rounded-md border px-2.5 py-1.5 text-xs transition-colors disabled:opacity-50"
               style={{ borderColor: 'var(--urgent)', color: 'var(--urgent)' }}
             >
-              {clearing ? t('清除中…') : t('确认清除')}
+              {clearing ? t('正在清空…') : t('确认清空')}
             </button>
             <button
               type="button"
@@ -91,7 +91,7 @@ export default function AdvancedConfig() {
             className="flex-none rounded-md border px-3 py-1.5 text-xs transition-colors"
             style={{ borderColor: 'var(--urgent)', color: 'var(--urgent)' }}
           >
-            {t('清除')}
+            {t('清空')}
           </button>
         )}
       </div>

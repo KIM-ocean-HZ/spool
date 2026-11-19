@@ -36,7 +36,7 @@ export function useTrayMenu(): void {
       const list = threadsByWs[ws.id] ?? [];
       for (const th of list) {
         if (th.status === 'done') continue;
-        const wsTitle = ws.title.trim() || t('未命名');
+        const wsTitle = ws.title.trim() || t('无标题');
         const tTitle = th.title.trim() || t('无标题');
         const label = `${wsTitle} / ${tTitle}`;
         const isCurrent = th.id === captureTargetId;
@@ -46,12 +46,12 @@ export function useTrayMenu(): void {
     }
     const labels = {
       current_none: t('当前目标：（无）'),
-      current_prefix: t('当前目标:  '),
+      current_prefix: t('当前目标：'),
       switch_target: t('切换捕捉目标'),
       no_threads: t('（暂无项目）'),
       // ⭐ D-k 的重点入口。带上按键名，人是在别的 app 里被抢的时候点开这里的，
       // 一眼要看得出松手的是哪个键。
-      pause_capture: IS_MAC ? t('暂停捕捉手势（双击 ⌥）') : t('暂停捕捉手势（双击 Ctrl）'),
+      pause_capture: IS_MAC ? t('暂停捕捉（连按两下 ⌥）') : t('暂停捕捉（连按两下 Ctrl）'),
       open: t('打开 Spool'),
       new_thread: t('新建项目'),
       settings: t('设置'),

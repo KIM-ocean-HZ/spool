@@ -155,7 +155,7 @@ export default function ThreadView() {
       <div className="flex h-full items-center justify-center">
         <div className="text-center">
           <p className="font-serif text-3xl italic text-muted">a quiet hub</p>
-          <p className="mt-3 text-xs text-muted">{t('从左侧选一个项目，或按 ⌘N 新建')}</p>
+          <p className="mt-3 text-xs text-muted">{t('在左侧选一个项目，或按 ⌘N 新建项目')}</p>
         </div>
       </div>
     );
@@ -189,13 +189,13 @@ export default function ThreadView() {
           不进这里，在待审里（Ocean 2026-10-07「过期检测只适用于用户自主检测」，推翻 08-24 S2）。 */}
       <div className="flex flex-none items-center gap-4 border-b border-line px-5 text-[12px]">
           <Tab active={tab === 'content'} onClick={() => setTab(thread.id, 'content')}>
-            {t('内容')}
+            {t('块')}
           </Tab>
           {compressEntry !== 'hidden' && (
           <Tab active={tab === 'compress'} onClick={() => setTab(thread.id, 'compress')}>
             {/* ⚠️ 有一份等着核对就在页签上说出来 —— 切走之后它还在，别让人以为没了。 */}
             {runningKind === 'compress'
-              ? t('压缩（在跑）')
+              ? t('压缩（进行中）')
               : tidyReady || nightlyReady
                 ? t('压缩（1）')
                 : t('压缩')}
@@ -208,7 +208,7 @@ export default function ThreadView() {
           {staleEntry !== 'hidden' && (
           <Tab active={tab === 'stale'} onClick={() => setTab(thread.id, 'stale')}>
             {staleRunning
-              ? t('过期检测（在跑）')
+              ? t('过期检测（进行中）')
               : staleLeft > 0
                 ? t('过期检测（{n}）', { n: staleLeft })
                 : t('过期检测')}
@@ -218,7 +218,7 @@ export default function ThreadView() {
           )}
           {/* ⭐ Q4：和「内容」一样永远在。 */}
           <Tab active={tab === 'gist'} onClick={() => setTab(thread.id, 'gist')}>
-            {gistStale > 0 ? t('块摘要（{n}）', { n: gistStale }) : t('块摘要')}
+            {gistStale > 0 ? t('块简述（{n}）', { n: gistStale }) : t('块简述')}
           </Tab>
         </div>
 
@@ -241,7 +241,7 @@ export default function ThreadView() {
         </div>
       ) : compressEntry === 'locked' && tab === 'compress' ? (
         <LockedApiPage
-          text={t('压缩：让 AI 把这个项目写短一点、合并重复的话。你一块对一块核对过之前，库里一个字都不动。用本机的 Claude Code / Codex，或者你自己的 API key。')}
+          text={t('压缩：让 AI 把这个项目改写得更精简，并合并重复内容。在你逐块检查确认前，资料库里的内容不会有任何改动。使用本机上的 Claude Code / Codex，或你自己的 API key。')}
         />
       ) : compressEntry === 'private' && tab === 'compress' ? (
         <PrivateAiPage label={t('压缩')} />
@@ -251,7 +251,7 @@ export default function ThreadView() {
         </div>
       ) : staleEntry === 'locked' && tab === 'stale' ? (
         <LockedApiPage
-          text={t('过期检测：让 AI 读一遍这个项目，找出已经被后面的块整条取代了的旧块。换不换由你一条一条定，你不点，库里一个字都不动。用本机的 Claude Code / Codex，或者你自己的 API key。')}
+          text={t('过期检测：让 AI 通读这个项目，找出已被后来的块整条替换的旧块。每一个都由你来定；在你点击前，资料库里的内容不会有任何改动。使用本机上的 Claude Code / Codex，或你自己的 API key。')}
         />
       ) : staleEntry === 'private' && tab === 'stale' ? (
         <PrivateAiPage label={t('过期检测')} />

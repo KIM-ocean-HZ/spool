@@ -29,7 +29,7 @@ export const openAttachment = async (a: Attachment): Promise<void> => {
   const [st] = await useBlocksStore.getState().locateFiles(a.threadId, [a.id]);
   const look = lookOf(st);
   if (look.kind === 'lost') {
-    toast.error(t('打不开：{why}', { why: t(LOST_LABEL[look.why]) }));
+    toast.error(t('无法打开：{why}', { why: t(LOST_LABEL[look.why]) }));
     return;
   }
   await openFile(st?.path ?? a.target);

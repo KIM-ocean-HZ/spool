@@ -89,7 +89,7 @@ export default function ProjectFindBar({
       ref={rootRef}
       data-search-nav-bar
       role="toolbar"
-      aria-label={t('在本项目里查找')}
+      aria-label={t('在当前项目中查找')}
       // ⚠️⚠️ `z-20` —— 2026-08-27 Ocean:「点击调出所有项目的查找词，背景透明的，和其他文字
       // 重叠，导致看不清」。⛔ 那张列表**没有**透明（它就是 bg-paper），是它画在正文底下：
       // `backdrop-blur-sm` 让这一栏自己成了一个层叠上下文，里面的 z-20 出不去；而下面那个
@@ -105,12 +105,12 @@ export default function ProjectFindBar({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         onKeyDown={onInputKeyDown}
-        placeholder={t('在本项目里查找…')}
+        placeholder={t('在当前项目中查找…')}
         spellCheck={false}
         className="w-[220px] flex-none rounded border border-line bg-paper px-2 py-1 font-mono text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
       />
       <span className="whitespace-nowrap font-ui text-[11px] text-muted" aria-live="polite">
-        {!hasQuery ? '' : empty ? t('本项目里没有') : t('本项目 第 {i} / {n} 处', { i, n })}
+        {!hasQuery ? '' : empty ? t('不在当前项目中') : t('当前项目 {i} / {n}', { i, n })}
       </span>
 
       {/* This project's matching blocks — jump to any of them. */}
@@ -118,8 +118,8 @@ export default function ProjectFindBar({
         type="button"
         onClick={() => setListOpen((v) => !v)}
         disabled={!hasQuery}
-        title={t('本项目里命中的块')}
-        aria-label={t('本项目里命中的块')}
+        title={t('当前项目中匹配的块')}
+        aria-label={t('当前项目中匹配的块')}
         className={`flex h-6 w-6 flex-none items-center justify-center rounded transition-colors disabled:opacity-40 ${
           listOpen ? 'bg-paper text-accent' : 'text-muted hover:bg-paper hover:text-accent'
         }`}
@@ -133,8 +133,8 @@ export default function ProjectFindBar({
         type="button"
         onClick={onPrev}
         disabled={empty}
-        title={t('上一个匹配 (⇧⌘G / ⇧↵)')}
-        aria-label={t('上一个匹配')}
+        title={t('上一个匹配项（⇧⌘G / ⇧↵）')}
+        aria-label={t('上一个匹配项')}
         className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
       >
         <ChevronUp size={14} />
@@ -143,8 +143,8 @@ export default function ProjectFindBar({
         type="button"
         onClick={onNext}
         disabled={empty}
-        title={t('下一个匹配 (⌘G / ↵)')}
-        aria-label={t('下一个匹配')}
+        title={t('下一个匹配项（⌘G / ↵）')}
+        aria-label={t('下一个匹配项')}
         className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
       >
         <ChevronDown size={14} />
@@ -153,7 +153,7 @@ export default function ProjectFindBar({
       <button
         type="button"
         onClick={onDismiss}
-        title={t('关闭 (Esc)')}
+        title={t('关闭（Esc）')}
         aria-label={t('关闭查找')}
         className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent"
       >
@@ -179,7 +179,7 @@ export default function ProjectFindBar({
             >
               {hit.field === 'annotation' && (
                 <span className="flex-none rounded-sm border border-line px-1 text-[10px] text-accent">
-                  {t('批注命中')}
+                  {t('批注匹配')}
                 </span>
               )}
               <span className="min-w-0 truncate font-ui text-[12px] text-ink-2">
@@ -197,7 +197,7 @@ export default function ProjectFindBar({
               hits.length > 0 ? 'mt-1 border-t border-line' : ''
             }`}
           >
-            {t('在全部工作区里搜这个词')}
+            {t('在所有工作区中搜索')}
           </button>
         </div>
       )}

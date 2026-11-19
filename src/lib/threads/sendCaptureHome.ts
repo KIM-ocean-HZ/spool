@@ -35,7 +35,7 @@ export const sendCaptureHome = async (
   await useThreadsStore.getState().setCaptureTarget(to.id);
   if (!home.to) await useThreadsStore.getState().loadAll();
   toast.notice(
-    t('〈{from}〉已经完成，捕捉目标改回了〈{to}〉。', {
+    t('〈{from}〉已完成，捕捉目标已切换到〈{to}〉。', {
       from: target.title.trim() || t('无标题'),
       to: to.title.trim() || t('无标题'),
     }),

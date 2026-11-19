@@ -238,11 +238,11 @@ export default function Sidebar({ onCollapse }: Props) {
             )}
             <div className="flex items-center gap-2">
               <LayoutGrid size={12} className="flex-none text-muted" />
-              <span className="min-w-0 flex-1 truncate text-sm text-ink">{t('项目管理')}</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-ink">{t('项目')}</span>
               {/* The one number worth carrying at rest: how many are about to come due. */}
               {dueSoon > 0 && (
                 <span className="flex-none text-[12px]" style={{ color: 'var(--status-parked)' }}>
-                  {t('{n} 个快到期', { n: dueSoon })}
+                  {t('{n} 个即将截止', { n: dueSoon })}
                 </span>
               )}
             </div>
@@ -296,7 +296,7 @@ export default function Sidebar({ onCollapse }: Props) {
         {workspaces.length === 0 ? (
           <div className="px-3 py-12 text-center">
             <p className="font-serif text-xl italic text-muted">empty</p>
-            <p className="mt-2 text-xs text-muted">{t('点下方 + 工作区开始')}</p>
+            <p className="mt-2 text-xs text-muted">{t('点下方的「+ 工作区」开始使用')}</p>
           </div>
         ) : (
           live.map((node) => (
@@ -354,7 +354,7 @@ export default function Sidebar({ onCollapse }: Props) {
           {pendingProposals > 0 && (
             <button
               onClick={() => void openReview()}
-              title={t('AI 提了 {n} 条待你过目（还没进你的库）', { n: pendingProposals })}
+              title={t('AI 提议了 {n} 项内容，等你确认——尚未存入资料库', { n: pendingProposals })}
               className="flex items-center gap-1 rounded border border-accent/60 px-1.5 py-0.5 text-[13px] text-accent transition-colors hover:border-accent hover:bg-accent/15"
             >
               <Inbox size={12} />
@@ -366,14 +366,14 @@ export default function Sidebar({ onCollapse }: Props) {
             // onClick 传过去的话，React 会把 MouseEvent 塞进去当搜索词。
             onClick={() => openSearch()}
             className="rounded p-1 text-muted hover:bg-paper-2 hover:text-ink"
-            title={t('搜索全部内容 (⌘⇧F)')}
+            title={t('搜索全部内容（⌘⇧F）')}
           >
             <Search size={14} />
           </button>
           <button
             onClick={openSettings}
             className="rounded p-1 text-muted hover:bg-paper-2 hover:text-ink"
-            title={t('设置 (⌘,)')}
+            title={t('设置（⌘,）')}
           >
             <SettingsIcon size={14} />
           </button>

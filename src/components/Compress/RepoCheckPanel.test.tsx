@@ -38,11 +38,11 @@ describe('只查这个项目、连着文件夹：对照仓库那一页', () => {
     });
     Object.assign(useFolderStore.getInitialState(), { views: { t1: { name: 'flux' } } });
     const html = renderToStaticMarkup(<RepoCheckPanel threadId="t1" />);
-    expect(html).toContain('连着的文件夹（flux）');
-    expect(html).toContain('仓库（提交记录） 里：');
-    expect(html).toContain('#15 里：');
-    expect(html).toContain('仓库（README.md） 里：');
-    for (const b of ['更正一处', '整条取代', '不动', '关掉', '留着', '换成这句', '不用', '再查一遍']) expect(html).toContain(b);
+    expect(html).toContain('关联的文件夹（flux）');
+    expect(html).toContain('在 仓库（提交记录） 中：');
+    expect(html).toContain('在 #15 中：');
+    expect(html).toContain('在 仓库（README.md） 中：');
+    for (const b of ['更正一处', '整条替换', '保持原样', '关掉', '保留', '用这一版', '不用了', '重新检查']) expect(html).toContain(b);
     expect(html).not.toContain('作废');
   });
 });
@@ -62,14 +62,14 @@ describe('整个工作区、连着文件夹：多出来的三样', () => {
     const html = renderToStaticMarkup(
       <WsRepoSection repo={repo} decided={{}} name={name} label={(r) => `〈${name(r.threadId)}〉#${r.seq}`} onDecide={() => {}} />,
     );
-    expect(html).toContain('被仓库推翻的旧块（1）');
+    expect(html).toContain('被仓库内容推翻的旧块（1）');
     expect(html).toContain('仓库（plans/FINAL.md）：');
-    expect(html).toContain('前提没了的跟进（1）');
-    expect(html).toContain('〈导师沟通〉在跟进：学院 GPU');
-    expect(html).toContain('仓库（提交记录） 里：');
-    expect(html).toContain('〈flux〉的摘要可以换成：flux 只做本地 LoRA');
-    expect(html).toContain('另有 1 条原话对不上');
-    for (const b of ['更正一处', '整条取代', '不动', '关掉', '留着', '换成这句', '不用']) expect(html).toContain(b);
+    expect(html).toContain('前提已失效的跟进（1）');
+    expect(html).toContain('〈导师沟通〉的跟进：学院 GPU');
+    expect(html).toContain('在 仓库（提交记录） 中：');
+    expect(html).toContain('〈flux〉的摘要可改为：flux 只做本地 LoRA');
+    expect(html).toContain('另有 1 条因引用内容不匹配未显示');
+    for (const b of ['更正一处', '整条替换', '保持原样', '关掉', '保留', '用这一版', '不用了']) expect(html).toContain(b);
     expect(html).not.toContain('作废');
   });
 });

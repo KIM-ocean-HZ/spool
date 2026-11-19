@@ -47,13 +47,13 @@ export default function DigestView({ thread, blocks, attachments, onShowLog }: P
     return (
       <div className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="max-w-sm text-center">
-          <p className="text-sm text-muted">{t('这个项目没有标记重点。要看完整记录吗？')}</p>
+          <p className="text-sm text-muted">{t('这个项目里还没有标记的重点。浏览全记录？')}</p>
           <button
             type="button"
             onClick={onShowLog}
             className="mt-3 rounded-md border border-line-strong bg-paper px-3 py-1.5 text-xs text-ink transition-colors hover:border-accent hover:text-accent"
           >
-            {t('看完整记录')}
+            {t('查看全记录')}
           </button>
         </div>
       </div>

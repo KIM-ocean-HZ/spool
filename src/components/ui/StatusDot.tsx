@@ -20,7 +20,7 @@ const STATUS_COLOR: Record<ThreadStatus, string> = {
 
 const STATUS_LABEL: Record<ThreadStatus, string> = {
   active: '进行中',
-  parked: '搁置',
+  parked: '已搁置',
   done: '已完成',
 };
 
@@ -33,7 +33,7 @@ export default function StatusDot({ status, aiNew = false }: Props) {
       viewBox="0 0 4 4"
       className="flex-none overflow-visible"
       role="img"
-      aria-label={aiNew ? t('AI 写进来了新内容') : t(STATUS_LABEL[status])}
+      aria-label={aiNew ? t('AI 在这里添加了新内容') : t(STATUS_LABEL[status])}
     >
       {aiNew && <circle cx={2} cy={2} r={4} fill="var(--ai-new)" fillOpacity={0.22} />}
       <circle cx={2} cy={2} r={aiNew ? 2.5 : 2} fill={aiNew ? 'var(--ai-new)' : STATUS_COLOR[status]} />

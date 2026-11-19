@@ -103,7 +103,7 @@ export default function DateNotices({ threadId, blocks }: Props) {
   const when = (n: Notice): string => {
     if (n.days === 0) return t('今天');
     if (n.days === 1) return t('明天');
-    if (n.days <= COUNTDOWN_DAYS) return t('{n}天后', { n: n.days });
+    if (n.days <= COUNTDOWN_DAYS) return t('{n} 天后', { n: n.days });
     const d = new Date(n.at);
     // The year only earns its space when it is not this one — most of his deadlines are
     // 2026, and 「2027/1/5」 among them is exactly the one that needs saying.
@@ -136,7 +136,7 @@ export default function DateNotices({ threadId, blocks }: Props) {
           <button
             type="button"
             onClick={() => highlight(n.blockId)}
-            title={t('去看这一块')}
+            title={t('跳到这个块')}
             className="min-w-0 flex-1 truncate text-left text-ink-2 transition-colors hover:text-accent"
           >
             {n.line}
@@ -144,8 +144,8 @@ export default function DateNotices({ threadId, blocks }: Props) {
           <button
             type="button"
             onClick={() => onDismiss(n)}
-            title={t('先收起 —— 两个月前、一个月前、一周前各提醒一次')}
-            aria-label={t('先收起 —— 两个月前、一个月前、一周前各提醒一次')}
+            title={t('暂时隐藏——每个日期都会在提前两个月、一个月和一周时提醒')}
+            aria-label={t('暂时隐藏——每个日期都会在提前两个月、一个月和一周时提醒')}
             className="flex-none rounded p-0.5 text-muted transition-colors hover:text-accent"
           >
             <X size={12} />
@@ -154,7 +154,7 @@ export default function DateNotices({ threadId, blocks }: Props) {
       ))}
       {notices.length > MAX_ROWS && (
         <div className="pl-5 text-[11px] text-muted">
-          {t('还有 {n} 个日子在这个项目里', { n: notices.length - MAX_ROWS })}
+          {t('当前项目中还有 {n} 个日期', { n: notices.length - MAX_ROWS })}
         </div>
       )}
     </div>

@@ -38,7 +38,7 @@ export default function CorrectedByLine({ corrections }: { corrections: Correcti
             // pack only speaks for what it holds.
             highlight(c.id);
           }}
-          title={t('点一下跳到那一块')}
+          title={t('点击跳转到该块')}
           className="inline-flex items-baseline text-muted transition-colors hover:text-accent"
         >
           <SeqBadge seq={c.seq} />

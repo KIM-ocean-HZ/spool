@@ -191,7 +191,7 @@ export default function WorkspaceGroup({
 
   const { fresh, done } = useMemo(() => sortThreads(threads), [threads]);
   const headerTitle = [...ancestors, workspace]
-    .map((w) => w.title.trim() || t('未命名'))
+    .map((w) => w.title.trim() || t('无标题'))
     .join(' / ');
 
   // v23: the rows of THIS group, in the order they are drawn — what ⇧-click measures a run
@@ -238,7 +238,7 @@ export default function WorkspaceGroup({
             onChange={(e) => setTitleInput(e.target.value)}
             onBlur={exitEdit}
             onKeyDown={handleKeyDown}
-            placeholder={t('未命名')}
+            placeholder={t('无标题')}
             className="min-w-0 flex-1 bg-transparent text-[12px] tracking-wide text-muted outline-none"
           />
         ) : (
@@ -266,8 +266,8 @@ export default function WorkspaceGroup({
             style={linked.ahead ? { color: 'var(--status-parked)' } : undefined}
             title={
               linked.ahead
-                ? t('连着 {path}，那里的现状文件在上次同步之后改了', { path: linked.short })
-                : t('连着 {path}', { path: linked.short })
+                ? t('已关联到 {path}；自上次同步后，那里的某个现状文件有变动', { path: linked.short })
+                : t('已关联到 {path}', { path: linked.short })
             }
           >
             <FolderGit2 size={10} />
@@ -301,8 +301,8 @@ export default function WorkspaceGroup({
             void createWorkspace('', workspace.id).then((w) => setOpen([workspace.id, w.id], true))
           }
           className="invisible flex-none rounded p-0.5 text-muted hover:bg-paper-2 hover:text-ink group-hover:visible"
-          aria-label={t('在里面新建工作区')}
-          title={t('在里面新建工作区')}
+          aria-label={t('新建子工作区')}
+          title={t('新建子工作区')}
         >
           <FolderPlus size={12} />
         </button>
@@ -411,7 +411,7 @@ export default function WorkspaceGroup({
               {t('移到最外层')}
             </button>
           )}
-          <div className="px-3 py-1 text-[13px] text-muted">{t('移进工作区')}</div>
+          <div className="px-3 py-1 text-[13px] text-muted">{t('移入工作区')}</div>
           {moveTargets.length === 0 ? (
             <div className="px-3 py-1 text-xs text-muted">{t('没有其他工作区')}</div>
           ) : (
@@ -426,7 +426,7 @@ export default function WorkspaceGroup({
                 }}
                 className="block w-full px-3 py-1 text-left text-xs text-ink hover:bg-paper-2"
               >
-                {ws.title.trim() || t('未命名')}
+                {ws.title.trim() || t('无标题')}
               </button>
             ))
           )}
@@ -447,7 +447,7 @@ export default function WorkspaceGroup({
             <MenuDeleteItem
               label={
                 subtreeIds.size > 1
-                  ? t('删除工作区（连同里面的工作区）')
+                  ? t('删除工作区（含里面的子工作区）')
                   : t('删除工作区')
               }
               onConfirm={() => {

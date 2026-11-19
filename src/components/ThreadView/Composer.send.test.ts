@@ -74,7 +74,7 @@ describe('输入框发出去：存上了才清草稿', () => {
     const block = await sendDraft(threadId);
     expect(block).toBeNull();
     expect(draftNow()).toBe('后面写的两段');
-    expect(useToastStore.getState().toasts.map((x) => [x.kind, x.message])).toEqual([['error', t('没存上，字还在输入框里。')]]);
+    expect(useToastStore.getState().toasts.map((x) => [x.kind, x.message])).toEqual([['error', t('未能保存，你输入的文字还在框里。')]]);
   });
 
   it('存的那一下连按两次 Enter：只发一份', async () => {

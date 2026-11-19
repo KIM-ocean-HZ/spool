@@ -181,7 +181,7 @@ function TextBlockItem({
   const renderImage = (id: string, caption: ReactNode | null): ReactNode => {
     const i = pictures.findIndex((p) => p.image.id === id);
     if (i < 0) {
-      return <span className="font-ui text-[11px] italic text-muted">{t('这张图已经不在了')}</span>;
+      return <span className="font-ui text-[11px] italic text-muted">{t('这张图片已不存在')}</span>;
     }
     return <PictureThumb image={pictures[i]!.image} caption={caption} onOpen={() => setViewerAt(i)} />;
   };
@@ -1026,7 +1026,7 @@ function TextBlockItem({
       await addCorrection(block, quote, text);
     } catch (e) {
       console.error('[correction] save failed', e);
-      toast.error(t('更正没能保存。'));
+      toast.error(t('无法保存更正。'));
     }
   };
 
@@ -1075,7 +1075,7 @@ function TextBlockItem({
           第二行会缩进到标签右边，读起来像引文。行内的话文字自然绕回左边缘。 */}
       {noteIsAi && (
         <span className="mr-1.5 rounded border border-line px-1 align-[0.15em] text-[10px] font-normal text-muted">
-          {noteEdited ? t('AI 批注 · 你改过') : t('AI 批注')}
+          {noteEdited ? t('AI 批注 · 你编辑过') : t('AI 批注')}
         </span>
       )}
       {/* Step 3 §20.5: annotations are a read surface too — route through the same
@@ -1145,14 +1145,14 @@ function TextBlockItem({
             setStaleOpen((v) => !v);
           }}
           aria-expanded={!staleFolded}
-          title={staleFolded ? t('点一下展开') : t('点一下折起来')}
+          title={staleFolded ? t('点击展开') : t('点击收起')}
           className="mb-1 flex w-full items-baseline gap-1.5 text-left font-ui text-[11px] text-muted transition-colors hover:text-ink-2"
         >
           <span aria-hidden="true" className="shrink-0 opacity-60">
             {staleFolded ? '›' : '⌄'}
           </span>
           <span className="shrink-0">
-            {t('已标记「不作数了」· {when} 起不再进上下文（还在库里，搜得到）', {
+            {t('已标为不作数 · 自 {when} 起移出上下文（仍保留在资料库中，仍可搜索）', {
               when: formatBlockTime(block.staleAt),
             })}
           </span>
@@ -1179,8 +1179,8 @@ function TextBlockItem({
               e.stopPropagation();
               onSelectClick(e.shiftKey);
             }}
-            title={selected ? t('取消选择') : t('Shift 点击可范围选择')}
-            aria-label={selected ? t('取消选择') : t('选择此 block')}
+            title={selected ? t('取消选择') : t('按住 Shift 点击可连续多选')}
+            aria-label={selected ? t('取消选择') : t('选中这个块')}
             className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors ${
               selected
                 ? 'border-accent text-accent'
@@ -1209,7 +1209,7 @@ function TextBlockItem({
               articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               setSelfFlash(true);
             }}
-            title={t('这一块的编号 — AI 说「#12」指的就是它。点一下定位')}
+            title={t('这是当前块的编号——AI 提到「#12」时指的就是它。点击可定位到此块')}
             className="shrink-0 text-muted transition-colors hover:text-accent"
           >
             <SeqBadge seq={block.seq} />
@@ -1366,7 +1366,7 @@ function TextBlockItem({
                 onClick={() => void confirmHighlight()}
                 className="px-2 py-1 transition-colors hover:text-accent"
               >
-                {selectionAlreadyHighlighted ? t('取消重点?') : t('标为重点?')}
+                {selectionAlreadyHighlighted ? t('取消高亮？') : t('高亮？')}
               </button>
               {!readOnly && !editorOpen && highlightPrompt.raw && (
                 <>
@@ -1376,7 +1376,7 @@ function TextBlockItem({
                     onClick={() => startCorrection(highlightPrompt.raw)}
                     className="px-2 py-1 transition-colors hover:text-accent"
                   >
-                    {t('更正这里?')}
+                    {t('更正此处？')}
                   </button>
                 </>
               )}
@@ -1396,7 +1396,7 @@ function TextBlockItem({
               }}
               className="mt-1 text-[11px] text-muted hover:text-accent"
             >
-              {collapsed ? t('展开全部') : t('收起')}
+              {collapsed ? t('显示全部') : t('收起')}
             </button>
           )}
       </div>
@@ -1480,7 +1480,7 @@ function TextBlockItem({
       {correcting !== null && !readOnly && (
         <div data-thread-text className="mt-1.5 break-words border-l border-dashed border-accent/45 pl-2.5">
           <div className="mb-1 font-ui text-[11px] text-muted">
-            {t('更正这一句：')}
+            {t('正在更正：')}
             <span className="rounded-sm bg-[var(--notice-warm)] px-1 text-ink-2">{correcting}</span>
           </div>
           <textarea
@@ -1501,7 +1501,7 @@ function TextBlockItem({
               }
             }}
             rows={2}
-            placeholder={t('写下正确的说法')}
+            placeholder={t('写下正确内容')}
             className="w-full resize-none rounded border border-line bg-paper px-2 py-1 font-ui text-[13px] leading-[1.55] text-ink outline-none focus:border-accent"
           />
           <div className="mt-1 flex items-center gap-2 font-ui text-[11px]">
@@ -1545,7 +1545,7 @@ function TextBlockItem({
       {hasOriginal && showingOriginal && (
         <div className="mt-2 rounded-md border border-line bg-paper-2/40 px-3 py-2">
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[11px] text-muted">
-            <span>{t('压缩前的原文（只是给你看，库里存的还是上面那一份）')}</span>
+            <span>{t('压缩前的文字（仅供阅读——资料库中保存的仍是上面的版本）')}</span>
             <button
               type="button"
               onClick={() => setShowingOriginal(false)}
@@ -1563,10 +1563,10 @@ function TextBlockItem({
                   setShowingOriginal(false);
                   void restoreOriginal(block.id);
                 }}
-                title={t('把上面那段正文换成这一份原文。这一块从此当作没压过，以后还会被排进压缩。')}
+                title={t('用这份原文替换上面的文字。之后这个块会视作从未压缩过，下次压缩时仍会纳入其中。')}
                 className="transition-colors hover:text-accent"
               >
-                {t('用回这一份')}
+                {t('切回这一版')}
               </button>
             )}
           </div>
@@ -1600,10 +1600,10 @@ function TextBlockItem({
                   It is the long one, so it wraps (`min-w-0`) and the buttons keep their size. */}
               <span className={`min-w-0 font-ui text-[11px] ${restored ? 'text-accent' : 'text-muted'}`}>
                 {restored === null
-                  ? t('正在编辑这一块 · Esc 放弃')
+                  ? t('正在编辑这个块 · 按 Esc 丢弃')
                   : restored.changed
-                    ? t('这是上次没点「完成」的字。这一块后来被改过，点「完成」会用你这一份盖掉；按 Esc 不要了')
-                    : t('这是上次没点「完成」的字。点「完成」存进去，按 Esc 不要了')}
+                    ? t('上次你没点「完成」，且这个块后来又有改动——点「完成」会用当前版本覆盖，按 Esc 丢弃')
+                    : t('上次你没点「完成」——点「完成」保存，按 Esc 丢弃')}
               </span>
               <div className="flex flex-none items-center gap-2">
                 {/* ⚠️ The hover toolbar lives on the article, which this panel now covers, so
@@ -1629,10 +1629,10 @@ function TextBlockItem({
                     }`}
                     title={
                       f === 'heading'
-                        ? t('这一行当标题（比正文大一点）')
+                        ? t('将这一行设为标题（字号比正文略大）')
                         : f === 'body'
-                          ? t('这一行当正文（去掉标题和斜体）')
-                          : t('斜体（划中的那一段，没划就是整行）')
+                          ? t('将这一行设为正文（取消标题和斜体格式）')
+                          : t('斜体（仅选中文字，未选中时则作用于整行）')
                     }
                   >
                     {f === 'heading' ? t('标题') : f === 'body' ? t('正文') : t('斜体')}
@@ -1645,9 +1645,9 @@ function TextBlockItem({
                   onMouseDown={(e) => e.preventDefault()} // keep the selection alive
                   onClick={() => void runHighlightFromToolbar()}
                   className="rounded border border-line px-2 py-1 text-[11px] text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-line disabled:hover:text-muted"
-                  title={t('标为重点（包裹 ==选区==）')}
+                  title={t('高亮（加上 ==选中内容==）')}
                 >
-                  {selectionAlreadyHighlighted ? t('取消重点') : t('标为重点')}
+                  {selectionAlreadyHighlighted ? t('取消高亮') : t('高亮')}
                 </button>
                 <button
                   type="button"
@@ -1697,7 +1697,7 @@ function TextBlockItem({
                       'ai-edited'). ⛔ There is no control here that creates an AI note. */}
                   {hasNote && noteIsAi && (
                     <span className="rounded border border-line px-1 text-[10px] text-muted">
-                      {noteEdited ? t('AI 批注 · 你改过') : t('AI 批注')}
+                      {noteEdited ? t('AI 批注 · 你编辑过') : t('AI 批注')}
                     </span>
                   )}
                 </div>
@@ -1717,7 +1717,7 @@ function TextBlockItem({
                   }}
                   rows={3}
                   placeholder={
-                    hasNote && noteIsAi ? t('改这条 AI 批注（不会变成你写的）') : t('批注（可选）')
+                    hasNote && noteIsAi ? t('编辑这条 AI 批注（仍署名 AI，不算你写的）') : t('批注（可选）')
                   }
                   className="w-full resize-none rounded border border-line bg-paper-2/30 px-2.5 py-2 font-ui text-[length:var(--block-text-2)] italic leading-[1.55] text-ink-2 placeholder:text-muted/60 outline-none focus:border-line-strong"
                   spellCheck={false}

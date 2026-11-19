@@ -25,7 +25,7 @@ const statusBadge = (s: Status): { label: string; color: string } => {
     case 'granted':
       return { label: tt('✓ 已授权'), color: 'var(--status-active)' };
     case 'denied':
-      return { label: tt('✗ 未授权'), color: 'var(--urgent)' };
+      return { label: tt('✗ 已拒绝'), color: 'var(--urgent)' };
     case 'untested':
     default:
       return { label: tt('⚪ 未测试'), color: 'var(--muted)' };
@@ -57,7 +57,7 @@ export default function BrowserAutomation() {
   return (
     <div>
       <p className="mb-2 text-xs text-muted">
-        {t('首次从浏览器捕捉时，macOS 会请求"自动化"权限。允许后，捕捉的来源会显示标签页标题；否则只会显示浏览器名。点击"测试"可重新触发该提示。')}
+        {t('首次从浏览器捕捉内容时，macOS 会请求「自动化」权限。授权后，捕捉内容会显示标签页标题作为来源；否则只显示浏览器名称。点击「测试」可重新触发授权弹窗。')}
       </p>
       <ul className="space-y-1">
         {BROWSERS.map((b) => {

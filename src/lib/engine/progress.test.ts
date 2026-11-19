@@ -6,9 +6,9 @@ import { toolCaption } from './progress';
 // caption that goes blank, because a blank caption is indistinguishable from a frozen run.
 describe('toolCaption', () => {
   it('says what the run is doing, in the user’s words', () => {
-    expect(toolCaption('mcp__spool__get_pack')).toBe('在读这个项目');
-    expect(toolCaption('mcp__spool__add_block')).toBe('在存一块');
-    expect(toolCaption('WebSearch')).toBe('在网上搜');
+    expect(toolCaption('mcp__spool__get_pack')).toBe('正在读取当前项目');
+    expect(toolCaption('mcp__spool__add_block')).toBe('正在存入块');
+    expect(toolCaption('WebSearch')).toBe('正在搜索网页');
   });
 
   it('falls through to the bare name rather than to silence', () => {

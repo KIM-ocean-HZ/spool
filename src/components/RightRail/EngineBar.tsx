@@ -98,7 +98,7 @@ export default function EngineBar() {
     <div className="rounded-md border border-line px-0.5 py-0.5">
       <div className="flex items-center gap-1 px-1.5 py-1">
         <span className="flex-none text-[12px] uppercase tracking-wide text-muted">
-          {t('跟进用的')}
+          {t('跟进使用')}
         </span>
         <button
           type="button"
@@ -113,7 +113,7 @@ export default function EngineBar() {
               <ChevronRight size={11} className="flex-none text-muted" />
             ))}
           <span className="truncate">
-            {engineName ?? <span className="text-muted">{t('没检测到引擎')}</span>}
+            {engineName ?? <span className="text-muted">{t('未找到引擎')}</span>}
             {EFFORT_PICKER_ENABLED && showModels && effort && (
               <span className="text-muted"> · {effort}</span>
             )}
@@ -121,7 +121,7 @@ export default function EngineBar() {
         </button>
         {spendUsd !== null && spendUsd > 0 && (
           <span
-            title={t('Spool 自己跑的这些运行，近 7 天一共花了这么多。剩多少额度 Spool 看不到。')}
+            title={t('Spool 自身在最近 7 天运行产生的费用。你的套餐还剩多少额度，Spool 看不到。')}
             className="flex-none font-mono text-[12px] text-muted"
           >
             ${spendUsd.toFixed(2)}
@@ -134,7 +134,7 @@ export default function EngineBar() {
           {/* §7.4: a picker only when there is something to pick. */}
           {status.engines.length > 1 && (
             <label className="flex items-center justify-between gap-2">
-              <span className="text-[12px] text-muted">{t('用哪个')}</span>
+              <span className="text-[12px] text-muted">{t('引擎')}</span>
               <select
                 value={status.selected ?? ''}
                 onChange={(e) => void update({ aiEngine: e.target.value as EngineKind }).then(probe)}
@@ -153,7 +153,7 @@ export default function EngineBar() {
               as picking one: it leaves whatever the user set up in their own CLI alone. */}
           {models.length > 0 && (
             <label className="flex items-center justify-between gap-2">
-              <span className="text-[12px] text-muted">{t('用哪个模型')}</span>
+              <span className="text-[12px] text-muted">{t('模型')}</span>
               <select
                 value={model ?? ''}
                 onChange={(e) => void setModel(e.target.value)}
@@ -180,7 +180,7 @@ export default function EngineBar() {
               control that changes it. */}
           {selected === 'gemini' && (
             <p className="text-[12px] leading-relaxed text-muted">
-              {t('Gemini 免费额度按模型分开算，每个每天大约 20 次。用完了换一个模型还能接着跑。')}
+              {t('Gemini 的免费额度按模型单独计算，每个每天大约能跑 20 次。一个用完了，切到别的模型就能继续。')}
             </p>
           )}
 
@@ -190,11 +190,11 @@ export default function EngineBar() {
               variable is never set, which is what happens today. */}
           {EFFORT_PICKER_ENABLED && showModels && (
             <label className="flex items-center justify-between gap-2">
-              <span className="text-[12px] text-muted">{t('想多久')}</span>
+              <span className="text-[12px] text-muted">{t('思考')}</span>
               <select
                 value={effort ?? ''}
                 onChange={(e) => void update({ aiEffortClaude: e.target.value || null })}
-                title={t('想得越久越贵，也越慢')}
+                title={t('思考越久，花费越高，耗时也越长')}
                 className="flex-none rounded border border-line bg-paper px-1.5 py-0.5 text-[13px] text-ink outline-none focus:border-accent"
               >
                 <option value="">{t('默认')}</option>
@@ -207,7 +207,7 @@ export default function EngineBar() {
             </label>
           )}
           <p className="text-[12px] leading-relaxed text-muted">
-            {t('用的是你自己 CLI 账号的额度。')}
+            {t('使用你自己的 CLI 账号额度运行。')}
           </p>
         </div>
       )}

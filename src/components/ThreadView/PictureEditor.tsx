@@ -162,7 +162,7 @@ function PictureCard({
           <img src={src} alt="" draggable={false} className="h-full w-full object-contain" />
         ) : (
           <span className="px-1 text-center font-ui text-[10px] text-muted">
-            {image ? t('加载中…') : t('这张图已经不在了')}
+            {image ? t('加载中…') : t('这张图片已不存在')}
           </span>
         )}
       </div>
@@ -171,7 +171,7 @@ function PictureCard({
           value={caption}
           onChange={(e) => onCaption(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={t('这张图的注释（可以不写）')}
+          placeholder={t('图片说明（选填）')}
           spellCheck={false}
           className="w-full rounded border border-line bg-paper px-2 py-1 font-ui text-[13px] text-ink outline-none placeholder:text-muted/70 focus:border-accent"
         />
@@ -184,8 +184,8 @@ function PictureCard({
       <button
         type="button"
         onClick={onRemove}
-        title={t('从这一块里删掉这张图（按「完成」才生效，Esc 放弃）')}
-        aria-label={t('删掉这张图')}
+        title={t('从块中删除这张图片（点「完成」后生效；按 Esc 取消）')}
+        aria-label={t('删除这张图片')}
         className="flex-none rounded p-1 text-muted transition-colors hover:bg-paper hover:text-ink"
       >
         <X size={14} />
@@ -252,7 +252,7 @@ export function PictureEditor({
               textRef.current = el;
             }}
             placeholder={
-              i === 0 ? t('在图前面写字…') : i === lastText ? t('在图后面写字…') : t('在两张图中间写字…')
+              i === 0 ? t('在图片上方输入…') : i === lastText ? t('在图片下方输入…') : t('在图片之间输入…')
             }
             elRef={(el) => {
               if (el) textEls.current.set(i, el);

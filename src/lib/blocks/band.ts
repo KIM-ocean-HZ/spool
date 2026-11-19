@@ -35,17 +35,17 @@ export type Band = 'personal' | 'reference' | 'synthesis' | 'process';
 
 export const BAND_LABEL: Record<Band, string> = {
   personal: '你自己写的',
-  reference: '来源材料',
-  synthesis: 'AI 写的整理稿',
-  process: '和 AI 的对话',
+  reference: '原始材料',
+  synthesis: 'AI 写的说明',
+  process: '与 AI 的对话',
 };
 
 /** 权威从高到低那句话，鼠标停上去看得到 —— 和 pack 里给 AI 读的是同一套说法。 */
 export const BAND_HINT: Record<Band, string> = {
-  personal: '没有来源标注 = 你自己敲进 Spool 的。pack 里权威最高的一带。',
-  reference: '来自邮件、机构页面、文件这类材料。pack 把它当作事实基准。',
-  synthesis: '另一个 AI 写的成篇解释。可以拿来当框架，不能当事实。',
-  process: '和另一个 AI 的一问一答。里面的答案不可靠，可靠的是你反复在问什么。',
+  personal: '没有来源标注 = 你自己在 Spool 里写下的内容。这是打包结果里最权威的一档。',
+  reference: '来自邮件、机构网页或文件。打包结果会把这类内容当作客观事实。',
+  synthesis: '其他 AI 写下的解释说明。适合用来搭框架，不能当作事实。',
+  process: '与其他 AI 的来回对话。里面的回答并不可靠，你反复追问的问题才是重点。',
 };
 
 // AI 工具作来源。和 sourceIcon 那张表里最后一条同源（那条也是「聊天助手放最后」）。

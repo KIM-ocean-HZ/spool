@@ -90,8 +90,8 @@ describe('开机提示（真 SQLite）', () => {
     startDraftPrompt([b9]);
     await vi.advanceTimersByTimeAsync(0);
     const [only] = useToastStore.getState().toasts;
-    expect(only?.message).toBe('〈个人网站素材〉#1 上次没点「完成」，写的字还在');
-    expect(only?.action?.label).toBe('去看');
+    expect(only?.message).toBe('上次你在〈个人网站素材〉#1 里没点「完成」——你写的内容还在');
+    expect(only?.action?.label).toBe('去看看');
     await vi.advanceTimersByTimeAsync(60_000);
     useToastStore.getState().clear(); // Esc
     expect(useToastStore.getState().toasts).toHaveLength(1);
@@ -131,7 +131,7 @@ describe('开机提示（真 SQLite）', () => {
   it('好几块：先说几块；「去看」的那一块点了完成之后，剩下的再提示一次；全了结就不再提示', async () => {
     startDraftPrompt([b9, b12]);
     await settle();
-    expect(useToastStore.getState().toasts.map((x) => x.message)).toEqual(['有 2 块上次没点「完成」，写的字还在']);
+    expect(useToastStore.getState().toasts.map((x) => x.message)).toEqual(['上次你有 2 个块没点「完成」——你写的内容还在']);
     // 「去看」（提示条跟着关掉）→ 最近写的那一块（b12）→ 点「完成」
     const go = useToastStore.getState().toasts[0]!;
     go.action!.run();
@@ -139,7 +139,7 @@ describe('开机提示（真 SQLite）', () => {
     expect(useSearchStore.getState().highlightBlockId).toBe(b12);
     useDraftStore.getState().removeBlockDraft(b12);
     await settle();
-    expect(useToastStore.getState().toasts.map((x) => x.message)).toEqual(['〈个人网站素材〉#1 上次没点「完成」，写的字还在']);
+    expect(useToastStore.getState().toasts.map((x) => x.message)).toEqual(['上次你在〈个人网站素材〉#1 里没点「完成」——你写的内容还在']);
     // 剩下那一块在别处了结（按了 Esc）：提示条跟着没了
     useDraftStore.getState().removeBlockDraft(b9);
     await settle();

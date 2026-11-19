@@ -122,7 +122,7 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
       // ("这个项目里有哪几件事需要外部证据"), and the user can flip any of them after.
       void (async () => {
         for (const line of lines) await add(line, true);
-        toast.notice(t('AI 加了 {n} 条，你可以改也可以删', { n: lines.length }));
+        toast.notice(t('AI 添加了 {n} 条——可修改或删除任意一条', { n: lines.length }));
       })();
     }, false, draftRoad ?? 'cli');
     if (queued) setDrafting(true);
@@ -139,10 +139,10 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
           <div className="min-w-0">
             <h2 className="flex items-center gap-1.5 font-serif text-xl text-ink">
               <Globe size={15} className="flex-none" />
-              {t('这个项目跟进什么')}
+              {t('这个项目需要盯着什么？')}
             </h2>
             <p className="mt-0.5 text-xs text-muted">
-              {t('一行一件事，AI 以后就照这几行去查。「单次跟进」查到答案就结束；「永久跟进」会一直查下去，只有你能结束。')}
+              {t('每行写一件事——跟进功能会按这些内容去搜索。单次跟进在得到答案后就会结束；永久跟进则会持续追踪，只有你能结束它。')}
             </p>
           </div>
           <button
@@ -157,7 +157,7 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
           {openItems.length === 0 && (
             <p className="rounded border border-dashed border-line px-2.5 py-3 text-center text-xs text-muted">
-              {t('还没定。写一条要跟进的，之后 AI 才知道该去查什么。')}
+              {t('还没有跟进事项。写下一件要盯的事，AI 就知道该去帮你查什么了。')}
             </p>
           )}
 
@@ -188,7 +188,7 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
                 commitDraft();
               }}
               rows={2}
-              placeholder={t('再加一条。比如：我在用的这个工具出没出新版本，有没有不兼容的改动。')}
+              placeholder={t('再添一条。比如：我依赖的那个工具有没有发布新版本，以及新版本里有没有不兼容的改动。')}
               className="w-full resize-none bg-transparent text-xs leading-relaxed text-ink outline-none"
             />
             <div className="mt-1 flex items-center justify-between gap-2">
@@ -199,12 +199,12 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
                 disabled={!draft.trim()}
                 className="flex-none rounded border border-line bg-paper px-2.5 py-1 text-[11px] text-ink-2 transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:text-muted"
               >
-                {t('加上')}
+                {t('添加')}
               </button>
             </div>
           </div>
           <p className="mt-1 text-[10px] text-muted">
-            {t('回车＝加一条；⇧回车在同一条里换行。')}
+            {t('按 Enter 添加；按 ⇧Enter 在同一条内换行。')}
           </p>
 
           {/* The drafting step is a LOCAL-CLI action. With no engine on the machine the lines still
@@ -224,23 +224,23 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
                 className="flex items-center gap-1.5 rounded border border-line bg-paper px-2.5 py-1 text-[11px] text-ink-2 transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:text-muted"
               >
                 {drafting && <Loader2 size={11} className="animate-spin" />}
-                {drafting ? t('AI 在读这个项目…') : t('让 AI 看看还缺什么')}
+                {drafting ? t('AI 正在阅读这个项目…') : t('让 AI 看看还缺什么')}
               </button>
-              <span className="text-[10px] text-muted">{t('这一步只读你库里的东西，不联网。')}</span>
+              <span className="text-[10px] text-muted">{t('这一步只读取你的资料库，不会联网。')}</span>
             </div>
           ) : draftEntry !== null && showAi && !thread.isPrivate ? (
             <div className="mt-2 space-y-1.5">
               {draftEntry === 'locked' && (
                 <LockedAiEntry
                   label={t('让 AI 看看还缺什么')}
-                  reason={IS_MAC ? t('要用本机的 Claude Code / Codex，或者你自己的 API key。') : t('要用你自己的 API key。')}
+                  reason={IS_MAC ? t('需要这台 Mac 上装有 Claude Code 或 Codex，或者使用你自己的 API key。') : t('需要使用你自己的 API key。')}
                   route="any"
                 />
               )}
               {/* Only ever shown once detection has answered 「none」 (draftEntry is null before),
                   so its first half is always true where it appears. */}
               <p className="text-[10px] leading-relaxed text-muted">
-                {t('这台电脑上没有本机 AI 引擎，所以 Spool 自己不会去查这几行。接了 MCP 的 AI（Claude、ChatGPT 里的 Codex 等）读得到它们，也能替你加一条、结束一条。')}
+                {t('这台电脑上没有配置 AI 引擎，Spool 不会自己去检查这些跟进项。你通过 MCP 连接的 AI（Claude、ChatGPT 里的 Codex、…）可以读取、添加，也能帮你关掉。')}
               </p>
             </div>
           ) : null}
@@ -261,8 +261,8 @@ export default function FollowUpPanel({ thread, onClose }: Props) {
                 className="text-[11px] text-muted transition-colors hover:text-ink"
               >
                 {showAnswered
-                  ? t('收起不再跟进的')
-                  : t('不再跟进的（{n}）', { n: answered.length })}
+                  ? t('隐藏不再跟进的事项')
+                  : t('不再跟进（{n}）', { n: answered.length })}
               </button>
               {showAnswered && (
                 <div className="mt-1.5 space-y-1.5">
@@ -329,11 +329,11 @@ function KindPicker({
   return (
     <div
       role="radiogroup"
-      aria-label={t('这一条跟进到什么时候')}
+      aria-label={t('这条要跟进多久')}
       className="flex flex-none overflow-hidden rounded border border-line"
     >
-      {option(false, t('单次跟进'), t('查到答案就结束——AI 替你查到了，也可以替你结束它'))}
-      {option(true, t('永久跟进'), t('一直查下去。AI 结束不了它，只有你能'))}
+      {option(false, t('单次跟进'), t('得到答案后即结束——AI 找到答案时可能会帮你结束它'))}
+      {option(true, t('永久跟进'), t('长期持续追踪。AI 永远无法结束这条——只有你能结束'))}
     </div>
   );
 }
@@ -398,13 +398,13 @@ function ItemRow({ item, onClosed }: { item: FollowUpItem; onClosed: () => void 
             }}
             title={
               item.standing
-                ? t('不用再跟进了，收进下面「不再跟进的」，随时能重新跟进')
-                : t('这条已经有答案了，收进下面「不再跟进的」，随时能重新跟进')
+                ? t('不值得再跟进了——归入「不再跟进」，你随时可以重新启用')
+                : t('这条已有答案——归入「不再跟进」，你随时可以重新启用')
             }
             className="flex items-center gap-1 rounded border border-line bg-paper px-1.5 py-0.5 text-[10px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
           >
             <Check size={11} className="flex-none" />
-            {item.standing ? t('结束跟进') : t('已解决')}
+            {item.standing ? t('不再跟进') : t('已解决')}
           </button>
           {/* Deleting is the one thing here that leaves nothing behind, so it is the one
               thing that gets a way back (Ocean 2026-08-17). A confirmation dialog was the
@@ -415,11 +415,11 @@ function ItemRow({ item, onClosed }: { item: FollowUpItem; onClosed: () => void 
             onClick={() =>
               void (async () => {
                 const gone = await remove(item.id);
-                if (gone) toast.undo(t('删掉了'), t('撤销'), () => void restore(gone));
+                if (gone) toast.undo(t('已删除'), t('撤销'), () => void restore(gone));
               })()
             }
-            title={t('不跟进这个了，直接删掉')}
-            aria-label={t('不跟进这个了，直接删掉')}
+            title={t('不再盯着这条——直接删除')}
+            aria-label={t('不再盯着这条——直接删除')}
             className="rounded p-1 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
           >
             <Trash2 size={12} />

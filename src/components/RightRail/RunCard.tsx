@@ -63,22 +63,22 @@ export default function RunCard({ run, onDismiss, onStore, busy, review = [], on
   // has prose, and only a genuinely empty run says nothing came back.
   const outcomeLine =
     run.outcome === 'failed'
-      ? t('没跑成')
+      ? t('未能运行')
       : run.outcome === 'cancelled'
-        ? t('被你停下了')
+        ? t('你手动停止了')
         : run.blocksWritten > 0
-          ? t('归档了 {n} 块', { n: run.blocksWritten })
+          ? t('写入了 {n} 个块', { n: run.blocksWritten })
           : run.proposalsQueued > 0
-            ? t('提了 {n} 条待你过目', { n: run.proposalsQueued })
+            ? t('提出了 {n} 条提议，等你确认', { n: run.proposalsQueued })
             : review.length > 0
-              ? t('有 {n} 条要你定', { n: review.length })
+              ? t('{n} 项待你决定', { n: review.length })
               : hasText
               ? // ⚠️ 「有回话」 rather than 「写好了」 (2026-08-11): a run whose text is the AI
                 // explaining why it did NOT do the job is still text, and this line cannot
                 // tell the two apart. Saying which one it is was how a refusal got stored as
                 // a weekly review.
-                t('有回话，等你过目')
-              : t('这次没有新东西');
+                t('已回复，等你查看')
+              : t('这次没有新内容');
 
   return (
     <div
@@ -126,8 +126,8 @@ export default function RunCard({ run, onDismiss, onStore, busy, review = [], on
           type="button"
           disabled={busy}
           onClick={() => onDismiss(run.id)}
-          title={t('从这里去掉（记录和花费仍然留着）')}
-          aria-label={t('从这里去掉（记录和花费仍然留着）')}
+          title={t('从这里移除（运行记录和费用仍会保留）')}
+          aria-label={t('从这里移除（运行记录和费用仍会保留）')}
           className="-mr-1 flex-none rounded p-0.5 text-muted transition-colors enabled:hover:bg-paper-2 enabled:hover:text-ink disabled:opacity-40"
         >
           <X size={12} />
@@ -179,7 +179,7 @@ export default function RunCard({ run, onDismiss, onStore, busy, review = [], on
           className="mt-2 flex w-full items-center justify-center gap-1 rounded border border-accent/60 px-2 py-1 text-[13px] text-accent transition-colors enabled:hover:border-accent enabled:hover:bg-accent/15 disabled:opacity-40"
         >
           <Check size={11} />
-          {t('存成一块')}
+          {t('存为块')}
         </button>
       )}
     </div>
@@ -200,12 +200,12 @@ function ReviewEntry({
   const title =
     item.kind === 'line'
       ? item.verdict === 'suggest_close'
-        ? t('建议关掉这条跟进：{line}', { line: item.line })
-        : t('这条要你自己答：{line}', { line: item.line })
+        ? t('建议关掉：{line}', { line: item.line })
+        : t('这一条只有你能回答：{line}', { line: item.line })
       : item.verdict === 'still_holds'
-        ? t('#{n} 复查过了，还成立：{head}', { n: item.seq, head: item.head })
+        ? t('#{n} 复查过了，仍然成立：{head}', { n: item.seq, head: item.head })
         : item.verdict === 'changed'
-          ? t('#{n} 变了：{head}', { n: item.seq, head: item.head })
+          ? t('#{n} 有变化：{head}', { n: item.seq, head: item.head })
           : t('#{n} 这次没法复查：{head}', { n: item.seq, head: item.head });
   const basis = item.kind === 'line' ? item.evidence : item.url;
   const button =
@@ -216,7 +216,7 @@ function ReviewEntry({
       {item.why && <div className="mt-0.5 text-[12px] text-ink-2">{item.why}</div>}
       {basis && <div className="mt-0.5 break-all text-[12px] text-muted">{t('依据：{basis}', { basis })}</div>}
       {item.kind === 'block' && item.verdict === 'changed' && (
-        <div className="mt-0.5 text-[12px] text-muted">{t('新的说法排在待审里，你在那里决定要不要。')}</div>
+        <div className="mt-0.5 text-[12px] text-muted">{t('新版本已在「待确认」里等你处理。')}</div>
       )}
       <div className="mt-1 flex flex-wrap gap-1.5">
         {item.kind === 'line' && (
@@ -236,7 +236,7 @@ function ReviewEntry({
             onClick={() => onAct('confirm')}
             className={`${button} border-accent/60 text-accent enabled:hover:bg-accent/15`}
           >
-            {t('标成已核对（{date} 再查）', { date: item.nextRecheck })}
+            {t('标为已查（{date} 再查）', { date: item.nextRecheck })}
           </button>
         )}
         <button
@@ -245,7 +245,7 @@ function ReviewEntry({
           onClick={() => onAct('keep')}
           className={`${button} border-line text-muted enabled:hover:bg-paper-2 enabled:hover:text-ink`}
         >
-          {item.kind === 'block' && item.verdict !== 'still_holds' ? t('知道了') : t('留着')}
+          {item.kind === 'block' && item.verdict !== 'still_holds' ? t('知道了') : t('保留')}
         </button>
       </div>
     </div>

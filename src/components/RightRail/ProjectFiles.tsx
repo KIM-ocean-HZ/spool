@@ -121,12 +121,12 @@ function LostDetail({ a, threadId, look }: { a: Attachment; threadId: string; lo
       const code = e instanceof Error ? e.message : String(e);
       toast.error(
         code === 'missing'
-          ? t('那个位置上已经没有这个文件了')
+          ? t('那个文件已不在原处')
           : code === 'wrong_kind'
             ? a.kind === 'folder'
-              ? t('这里要选一个文件夹')
-              : t('这里要选一个文件')
-            : t('没改成，再试一次'),
+              ? t('在此选择文件夹')
+              : t('在此选择文件')
+            : t('操作没成功，再试一次'),
       );
     });
   };
@@ -152,10 +152,10 @@ function LostDetail({ a, threadId, look }: { a: Attachment; threadId: string; lo
     dismiss: () => void setFileNotice(a.id, DISMISSED_NOTICE),
   };
   const label: Record<LostAction, string> = {
-    find: t('找一找'),
-    thisOne: t('是这个'),
-    nearest: t('打开最近的文件夹'),
-    relocate: t('重新选位置'),
+    find: t('查找文件'),
+    thisOne: t('就是这个'),
+    nearest: t('打开离它最近的上级文件夹'),
+    relocate: t('选择所在位置'),
     dismiss: t('知道了'),
   };
 
@@ -183,10 +183,10 @@ function LostDetail({ a, threadId, look }: { a: Attachment; threadId: string; lo
           </button>
         ))}
       </div>
-      {found === 'looking' && <div className="pt-0.5 text-muted">{t('正在找…')}</div>}
+      {found === 'looking' && <div className="pt-0.5 text-muted">{t('正在查找…')}</div>}
       {Array.isArray(found) &&
         (found.length === 0 ? (
-          <div className="pt-0.5 text-muted">{t('没找到同名的文件')}</div>
+          <div className="pt-0.5 text-muted">{t('没找到同名文件')}</div>
         ) : (
           <div className="pt-0.5">
             <div className="text-muted">{t('找到 {n} 个同名文件', { n: found.length })}</div>
@@ -208,7 +208,7 @@ function LostDetail({ a, threadId, look }: { a: Attachment; threadId: string; lo
                     onClick={() => moveTo(c.path)}
                     className="flex-none text-accent hover:underline"
                   >
-                    {t('是这个')}
+                    {t('就是这个')}
                   </button>
                 </li>
               ))}
@@ -283,7 +283,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
     }
     if (isMcpSource(a.addedBy)) {
       return (
-        <span title={t('{name} 提议、你同意的', { name: aiName(a.addedBy!) })} className="flex flex-none">
+        <span title={t('由 {name} 提议，你已同意', { name: aiName(a.addedBy!) })} className="flex flex-none">
           <Bot size={12} className="text-accent" />
         </span>
       );
@@ -299,7 +299,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
           {t('项目文件')}
           {missing > 0 && (
             <span className="ml-2" style={ATTENTION}>
-              {t('{n} 个找不到了', { n: missing })}
+              {t('{n} 个找不到', { n: missing })}
             </span>
           )}
         </>
@@ -308,10 +308,10 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
         <button
           type="button"
           onClick={() => void addFilesFromPicker(threadId)}
-          title={t('从文件选择器里加一个文件')}
+          title={t('通过文件选择器添加文件')}
           className="flex flex-none items-center gap-0.5 text-[12px] text-muted transition-colors hover:text-accent"
         >
-          {t('加文件')}
+          {t('添加文件')}
           <Plus size={11} />
         </button>
       }
@@ -319,8 +319,8 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
       {groups.length === 0 ? (
         <p className="px-3 text-[12px] leading-relaxed text-muted">
           {isPrivate
-            ? t('私密项目：通过 Spool 连接的 AI 读不到这里的文件。打包时默认不带正文。')
-            : t('这个项目还没有文件。你加进来的文件，AI 默认能读到里面的文字，每个文件旁边的开关随时能关；打包时默认不带正文。')}
+            ? t('私密项目：任何通过 Spool 连接的 AI 都无法读取这里的文件。打包时默认不包含文件文本，除非你手动勾选。')
+            : t('这个项目里还没有文件。添加到这里的文件，AI 默认可以读取其中的文本——每个文件都有独立开关可以关闭。打包时默认不包含文件文本，除非你手动勾选。')}
         </p>
       ) : (
         <ul>
@@ -357,13 +357,13 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                     <button
                       type="button"
                       onClick={() => void setFileNotice(a.id, null)}
-                      title={t('从 {from}\n挪到了 {to}\nSpool 已经跟过去了，点一下这个标记就不再显示。', {
+                      title={t('已从 {from}\n移到 {to}\nSpool 已经找到它的新位置。点击这个标记即可隐藏。', {
                         from: look.from,
                         to: look.to,
                       })}
                       className="flex-none whitespace-nowrap rounded-full bg-accent/10 px-1.5 text-[10.5px] leading-[16px] text-accent transition-colors hover:bg-accent/20"
                     >
-                      {t('已跟到新位置')}
+                      {t('新位置')}
                     </button>
                   )}
                   {/* P9Y-c: the file changed after its text was read, so Spool read it again — what the
@@ -371,19 +371,19 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                       across restarts (the library keeps it as the file's notice). */}
                   {(reExtracted.has(a.id) || fileStates[a.id]?.notice === CHANGED_NOTICE) && (
                     <span
-                      title={t('这个文件挂上之后改过，Spool 已经重新读了它的文字。点开这个文件看过之后，这个标记就不再显示。')}
+                      title={t('这个文件在添加后发生过修改，Spool 已经重新读取了它的文本。打开一次这个文件，这个标记就会消失。')}
                       className="flex-none whitespace-nowrap text-[10.5px]"
                       style={ATTENTION}
                     >
-                      {t('改过')}
+                      {t('已修改')}
                     </span>
                   )}
                   {older.length > 0 && (
                     <button
                       type="button"
                       onClick={() => toggle(a.id)}
-                      title={t('以前的版本（{n} 个）', { n: older.length })}
-                      aria-label={t('以前的版本（{n} 个）', { n: older.length })}
+                      title={t('早期版本（{n}）', { n: older.length })}
+                      aria-label={t('早期版本（{n}）', { n: older.length })}
                       aria-expanded={open}
                       className="flex flex-none items-center rounded p-0.5 text-muted transition-colors hover:text-ink"
                     >
@@ -397,7 +397,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                       (scripts/wk-snapshot.m): ring and time centres now land on the same pixel. */}
                   {onBlock && seq != null && (
                     <span
-                      title={t('挂在第 {n} 块上', { n: seq })}
+                      title={t('附在第 {n} 块上', { n: seq })}
                       className="flex flex-none items-center text-muted"
                     >
                       <SeqBadge seq={seq} />
@@ -412,7 +412,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                   <span
                     title={
                       replaced && a.supersededAt != null
-                        ? t('被取代于 {time}', { time: formatBlockTime(a.supersededAt) })
+                        ? t('替换于 {time}', { time: formatBlockTime(a.supersededAt) })
                         : undefined
                     }
                     className={`w-[66px] flex-none whitespace-nowrap text-right text-[11px] tabular-nums text-muted ${
@@ -430,14 +430,14 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                           onChange={(e) => void setIncludeInPack(a.id, threadId, e.target.checked)}
                           className="h-2.5 w-2.5 accent-[var(--accent)]"
                         />
-                        {t('打包可读')}
+                        {t('纳入打包')}
                       </label>
                       {/* §5.1 ①: coloured when on, because a standing permission that looks exactly
                           like one you never gave is the failure mode. Not in a private project (above). */}
                       {!isPrivate && (
                       <label
                         className={`flex cursor-pointer items-center gap-1 ${a.aiAccess ? 'text-accent' : ''}`}
-                        title={t('关掉之后，AI 想再读它就得重新问你一次。')}
+                        title={t('关闭后，AI 必须再次征得你同意才能读取这个文件。')}
                       >
                         <input
                           type="checkbox"
@@ -445,7 +445,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                           onChange={(e) => void setAiAccess(a.id, threadId, e.target.checked)}
                           className="h-2.5 w-2.5 accent-[var(--accent)]"
                         />
-                        {t('AI 可读')}
+                        {t('允许 AI 读取')}
                       </label>
                       )}
                     </span>
@@ -455,8 +455,8 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                       <button
                         type="button"
                         onClick={() => void anchorAttachment(a.id, threadId, null)}
-                        title={t('移到项目（不再挂在这一块上，文件还在这个项目里）')}
-                        aria-label={t('移到项目（不再挂在这一块上，文件还在这个项目里）')}
+                        title={t('改为挂在项目上（不再挂在这一块上，文件仍在这个项目里）')}
+                        aria-label={t('改为挂在项目上（不再挂在这一块上，文件仍在这个项目里）')}
                         className="rounded p-0.5 text-muted opacity-0 transition-opacity hover:text-ink group-focus-within/file:opacity-100 group-hover/file:opacity-100"
                       >
                         <Unlink size={11} />
@@ -465,8 +465,8 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                     <button
                       type="button"
                       onClick={() => void detach(a.id, threadId)}
-                      title={t('从这个项目里去掉（文件本身不动）')}
-                      aria-label={t('从这个项目里去掉（文件本身不动）')}
+                      title={t('从这个项目中移除（原文件不受影响）')}
+                      aria-label={t('从这个项目中移除（原文件不受影响）')}
                       className="rounded p-0.5 text-muted opacity-0 transition-opacity hover:text-ink group-focus-within/file:opacity-100 group-hover/file:opacity-100"
                     >
                       <X size={11} />
@@ -501,7 +501,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                           <span
                             title={
                               o.supersededAt != null
-                                ? t('被取代于 {time}', { time: formatBlockTime(o.supersededAt) })
+                                ? t('替换于 {time}', { time: formatBlockTime(o.supersededAt) })
                                 : undefined
                             }
                             className={`w-[66px] flex-none whitespace-nowrap text-right text-[11px] tabular-nums text-muted ${
@@ -515,7 +515,7 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                               className={`hidden flex-none cursor-pointer items-center gap-1 text-[11px] text-muted group-focus-within/file:flex group-hover/file:flex ${
                                 o.aiAccess ? 'text-accent' : ''
                               }`}
-                              title={t('关掉之后，AI 想再读它就得重新问你一次。')}
+                              title={t('关闭后，AI 必须再次征得你同意才能读取这个文件。')}
                             >
                               <input
                                 type="checkbox"
@@ -523,15 +523,15 @@ export default function ProjectFiles({ threadId, isPrivate = false }: { threadId
                                 onChange={(e) => void setAiAccess(o.id, threadId, e.target.checked)}
                                 className="h-2.5 w-2.5 accent-[var(--accent)]"
                               />
-                              {t('AI 可读')}
+                              {t('允许 AI 读取')}
                             </label>
                           )}
                           <span className="flex w-[34px] flex-none items-center justify-end gap-1">
                             <button
                               type="button"
                               onClick={() => void detach(o.id, threadId)}
-                              title={t('从这个项目里去掉（文件本身不动）')}
-                              aria-label={t('从这个项目里去掉（文件本身不动）')}
+                              title={t('从这个项目中移除（原文件不受影响）')}
+                              aria-label={t('从这个项目中移除（原文件不受影响）')}
                               className="rounded p-0.5 text-muted opacity-0 transition-opacity hover:text-ink group-focus-within/file:opacity-100 group-hover/file:opacity-100"
                             >
                               <X size={11} />

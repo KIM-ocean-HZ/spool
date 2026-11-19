@@ -63,7 +63,7 @@ export default function LockedAiEntry({
           route={route}
           className="text-[11px] text-accent underline-offset-2 hover:underline"
         >
-          {t('怎么打开')}
+          {t('如何开启')}
         </AiSetupButton>
       </div>
       <p className="text-[11px] leading-relaxed text-muted">{reason}</p>

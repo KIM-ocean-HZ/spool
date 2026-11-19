@@ -78,16 +78,16 @@ const BREAK_AUTO_DISMISS_MS = 60_000;
 const REVIEW_AUTO_DISMISS_MS = TOAST_AUTO_DISMISS_MS;
 
 const UNDO_OP_LABEL: Record<OverlayUndoPayload['op'], string> = {
-  capture: '捕获',
-  create: '写下的一条',
+  capture: '捕捉',
+  create: '你写的那句话',
   merge: '合并',
   delete: '删除',
-  highlight: '高亮',
+  highlight: '高亮@inline',
   thread_delete: '删除项目',
-  thread_delete_many: '删除多个项目',
+  thread_delete_many: '删除项目@many',
   workspace_delete: '删除工作区',
   workspace_archive: '归档工作区',
-  review_action: '周回顾里点的一步',
+  review_action: '周回顾中的一步',
   forward: '复制',
   ref_remove: '移除引用',
   move: '移动',
@@ -160,21 +160,21 @@ const noticeText = (n: OverlayNotice): string => {
   // process does not read settings.json, so it cannot know which they used.)
   if (n.kind === 'empty')
     return IS_MAC
-      ? t('剪贴板为空 — 先按 ⌘C 复制要捕捉的内容，再双击 ⌥')
-      : t('剪贴板为空 — 先按 Ctrl+C 复制要捕捉的内容，再双击 Ctrl');
-  if (n.kind === 'no-target') return t('没有捕捉目标 — 打开 Spool 在项目顶栏点「捕捉到此」');
+      ? t('剪贴板是空的——请先按 ⌘C 复制内容，再连按两下 ⌥')
+      : t('剪贴板是空的——请先按 Ctrl+C 复制内容，再连按两下 Ctrl');
+  if (n.kind === 'no-target') return t('尚未设置捕捉目标——请打开 Spool，在任意项目顶部点击「捕捉到此」');
   // P7-7 — a screenshot saved as a file (⌘⇧4) is written only once the thumbnail in the corner
   // goes away; the capture card takes this notice's place when it arrives.
   // P12 验收第一轮（Ocean 10-28 第 237 条）: measured again — while the thumbnail is up the picture is on
   // no disk at all, so there is nothing to take early. The Mac line says how to not wait.
   if (n.kind === 'shot-waiting')
     return IS_MAC
-      ? t('等截图存好… 右下角的小图消失之后就有了。不想等：在 ⌘⇧5 的「选项」里关掉「显示浮动缩略图」')
-      : t('等截图存好… 右下角的小图消失之后就有了');
+      ? t('正在等待截图保存…角落里的缩略图消失后就会显示。想跳过等待，可在 ⌘⇧5 的「选项」中关闭「显示浮动缩略图」')
+      : t('正在等待截图保存…角落里的缩略图消失后就会显示');
   if (n.kind === 'shot-missing')
-    return t('没等到这张截图 — 等右下角的小图消失后再双击 ⌥；或者在 ⌘⇧5 的「选项」里关掉「显示浮动缩略图」');
+    return t('没有收到截图——等角落里的缩略图消失后，再连按两下 ⌥；或者在 ⌘⇧5 的「选项」中关闭「显示浮动缩略图」');
   if (n.kind === 'shot-denied')
-    return t('读不到桌面上的截图 — 到「系统设置 → 隐私与安全性 → 文件和文件夹」里给 Spool 打开「桌面」');
+    return t('Spool 无法读取桌面上的截图——请在「系统设置」→「隐私与安全性」→「文件和文件夹」中为 Spool 开启「桌面文件夹」');
   return n.msg ?? t('捕捉失败');
 };
 
@@ -725,10 +725,10 @@ export default function CaptureOverlay() {
           <Coffee size={14} className="shrink-0 text-muted" />
           <div className="flex min-w-0 flex-col">
             <span className="font-ui text-[13px] text-ink">
-              {t('已经专注 {n} 分钟了，起来动一动', { n: mins })}
+              {t('已经连续专注 {n} 分钟了——起来活动一下', { n: mins })}
             </span>
             <span className="font-ui text-[11px] text-muted">
-              {t('点一下回到 Spool 开始休息')}
+              {t('点击回到 Spool 开始休息')}
             </span>
           </div>
         </button>
@@ -738,8 +738,8 @@ export default function CaptureOverlay() {
             emitAction({ kind: 'break-skip' });
             hideOverlay();
           }}
-          aria-label={t('这次不休息')}
-          title={t('这次不休息')}
+          aria-label={t('跳过这次')}
+          title={t('跳过这次')}
           className="shrink-0 rounded p-1 text-muted hover:text-ink"
         >
           <X size={13} />
@@ -768,9 +768,9 @@ export default function CaptureOverlay() {
         >
           <CalendarRange size={14} className="shrink-0 text-muted" />
           <div className="flex min-w-0 flex-col">
-            <span className="font-ui text-[13px] text-ink">{t('周回顾更新了')}</span>
+            <span className="font-ui text-[13px] text-ink">{t('周回顾已更新')}</span>
             <span className="font-ui text-[11px] text-muted">
-              {t('{p} 个项目 · {a} 条建议动作 · 点一下打开', { p: r.projects, a: r.actions })}
+              {t('{p} 个项目 · {a} 条建议操作 · 点击打开', { p: r.projects, a: r.actions })}
             </span>
           </div>
         </button>
@@ -826,7 +826,7 @@ export default function CaptureOverlay() {
           <button
             type="button"
             onClick={() => emitAction({ kind: 'redo' })}
-            title={tr('重做刚才的撤销')}
+            title={tr('重做刚才撤销的操作')}
             className="flex shrink-0 items-center gap-1 rounded px-2 py-1 font-ui text-[11px] text-muted hover:bg-paper-2 hover:text-ink"
           >
             <RotateCw size={11} />
@@ -875,7 +875,7 @@ export default function CaptureOverlay() {
           threadId: th.id,
           workspaceId: th.workspaceId,
           workspaceTitle: ws?.title.trim() || tr('收件箱'),
-          threadTitle: th.title.trim() || tr('未命名'),
+          threadTitle: th.title.trim() || tr('无标题'),
         },
       });
       if (pendingBodyRef.current) pendingBodyRef.current = { ...pendingBodyRef.current, threadId: th.id };
@@ -1033,8 +1033,8 @@ export default function CaptureOverlay() {
           type="button"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={onToggleFixed}
-          title={fixed ? tr('取消固定窗口') : tr('固定窗口：不会自己消失，点外面也不收起')}
-          aria-label={fixed ? tr('取消固定窗口') : tr('固定窗口')}
+          title={fixed ? tr('取消保持卡片打开') : tr('保持卡片打开：卡片不会自动关闭，点击外部也不会关闭')}
+          aria-label={fixed ? tr('取消保持卡片打开') : tr('保持卡片打开')}
           aria-pressed={fixed}
           className={`rounded p-1 transition-colors ${
             fixed ? 'text-accent' : 'text-muted/70 hover:bg-paper-2 hover:text-ink'
@@ -1048,8 +1048,8 @@ export default function CaptureOverlay() {
           onClick={dismissToast}
           // P9F F4 (Ocean 2026-10-11 #82 甲): × keeps what was written (dismissToast flushes
           // it first) — unlike Esc, which throws it away. The label says so.
-          title={tr('存下并关闭')}
-          aria-label={tr('存下并关闭')}
+          title={tr('保存并关闭')}
+          aria-label={tr('保存并关闭')}
           className="rounded p-1 text-muted/70 hover:bg-paper-2 hover:text-ink"
         >
           <X size={11} />
@@ -1105,7 +1105,7 @@ export default function CaptureOverlay() {
                 cancelNote();
               }
             }}
-            placeholder={tr('写点什么…（Enter 保存，Shift+Enter 换行，Esc 放弃）')}
+            placeholder={tr('写点什么…（Enter 保存，Shift+Enter 换行，Esc 丢弃）')}
             rows={3}
             spellCheck={false}
             className="w-full resize-none rounded-md border border-line bg-paper px-2 py-1.5 font-ui text-[14px] leading-snug text-ink outline-none placeholder:text-muted/70 focus:border-line-strong"
@@ -1200,7 +1200,7 @@ export default function CaptureOverlay() {
                 cancelNote();
               }
             }}
-            placeholder={tr('留一句想法…（Enter 保存，Esc 跳过）')}
+            placeholder={tr('顺手写一句看法…（按 Enter 保存，按 Esc 跳过）')}
             rows={2}
             spellCheck={false}
             className="w-full resize-none rounded-md border border-line bg-paper-2/40 px-2 py-1.5 font-ui text-[12px] leading-[1.5] text-ink-2 placeholder:text-muted/70 outline-none focus:border-line-strong focus:bg-paper focus:text-ink"
@@ -1236,7 +1236,7 @@ export default function CaptureOverlay() {
                     cancelNote();
                   }
                 }}
-                placeholder={tr('这张图的注释（可以不写）')}
+                placeholder={tr('图片说明（选填）')}
                 spellCheck={false}
                 className="mt-1.5 w-full rounded-md border border-line bg-paper-2/40 px-2 py-1 font-ui text-[12px] text-ink-2 placeholder:text-muted/70 outline-none focus:border-line-strong focus:bg-paper focus:text-ink"
               />
@@ -1246,7 +1246,7 @@ export default function CaptureOverlay() {
                 onClick={() => setCaptionOpen(true)}
                 className="mt-1 font-ui text-[11px] text-muted transition-colors hover:text-ink"
               >
-                {tr('+ 图片注释')}
+                {tr('+ 图片说明')}
               </button>
             ))}
         </div>
@@ -1267,17 +1267,17 @@ export default function CaptureOverlay() {
             type="button"
             onClick={cancelNote}
             className="flex shrink-0 items-center gap-1 rounded px-1.5 py-1 font-ui text-[11px] text-muted hover:bg-paper hover:text-ink"
-            title={tr('放弃这一条 · Esc')}
+            title={tr('丢弃这条批注 · Esc')}
           >
             <Trash2 size={12} />
-            <span>{tr('放弃')}</span>
+            <span>{tr('丢弃')}</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={() => void onUndo()}
             className="flex shrink-0 items-center gap-1 rounded px-1.5 py-1 font-ui text-[11px] text-muted hover:bg-paper hover:text-ink"
-            title={tr('撤销刚才的捕捉 · ⌘Z')}
+            title={tr('撤销此次捕捉 · ⌘Z')}
           >
             <RotateCcw size={12} />
             <span>{tr('撤销')}</span>
@@ -1289,10 +1289,10 @@ export default function CaptureOverlay() {
             type="button"
             onClick={() => setPickerOpen((v) => !v)}
             className="flex shrink-0 items-center gap-1 rounded px-1.5 py-1 font-ui text-[11px] text-muted hover:bg-paper hover:text-ink"
-            title={tr('改投到其它项目')}
+            title={tr('改存到其他项目')}
           >
             <Forward size={12} />
-            <span>{tr('改投')}</span>
+            <span>{tr('转存')}</span>
           </button>
           {pickerOpen && (
             <div
@@ -1305,7 +1305,7 @@ export default function CaptureOverlay() {
                 return (
                   <div key={ws.id} className="py-0.5">
                     <div className="px-2.5 py-0.5 font-serif text-[11px] text-muted">
-                      {ws.title || tr('未命名')}
+                      {ws.title || tr('无标题')}
                     </div>
                     {list.map((th) => (
                       <button

@@ -178,7 +178,7 @@ export const VENDORS: Vendor[] = [
   },
   {
     id: 'custom',
-    name: '自定义地址',
+    name: '自定义接口',
     bases: [],
     protocol: 'openai',
     // Unknown endpoint: offer every value and let it answer (a 400 is free and carries its own words).
@@ -196,7 +196,7 @@ export const VENDORS: Vendor[] = [
 const BY_ID = new Map(VENDORS.map((v) => [v.id, v]));
 
 /** The names that are written in Chinese go through t() (English: Qwen, Zhipu GLM, Custom endpoint). */
-const NAME_KEY: Partial<Record<VendorId, string>> = { qwen: '通义千问', zhipu: '智谱 GLM', custom: '自定义地址' };
+const NAME_KEY: Partial<Record<VendorId, string>> = { qwen: '通义千问', zhipu: '智谱 GLM', custom: '自定义接口' };
 
 export const vendorName = (v: Vendor, t: (key: string) => string): string =>
   NAME_KEY[v.id] ? t(NAME_KEY[v.id]!) : v.name;

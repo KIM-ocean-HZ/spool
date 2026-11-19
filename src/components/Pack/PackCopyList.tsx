@@ -101,7 +101,7 @@ export default function PackCopyList({
   // Which way it is gone, once a look has said; 「找不到了」 until then (or if it could not look).
   const goneLabel = (a: Attachment): string => {
     const look = lookOf(fileStates[a.id]);
-    return look.kind === 'lost' ? t(LOST_LABEL[look.why]) : t('找不到了');
+    return look.kind === 'lost' ? t(LOST_LABEL[look.why]) : t('未找到');
   };
 
   const row = (a: Attachment) => {
@@ -128,7 +128,7 @@ export default function PackCopyList({
           </span>
           {/* Like the right rail: a block's file shows the block's number; a project's file nothing. */}
           <span
-            title={seq != null ? t('挂在第 {n} 块上', { n: seq }) : undefined}
+            title={seq != null ? t('附在第 {n} 块上', { n: seq }) : undefined}
             className="flex w-[18px] flex-none items-center justify-end text-muted"
           >
             {seq != null && <SeqBadge seq={seq} />}
@@ -143,7 +143,7 @@ export default function PackCopyList({
               onClick={() => void openNearestFolder(a.target).catch((e) => console.warn('[pack] open folder failed', e))}
               className="mt-0.5 block text-accent hover:underline"
             >
-              {t('打开最近的文件夹')}
+              {t('打开离它最近的上级文件夹')}
             </button>
           )}
         </div>
@@ -154,7 +154,7 @@ export default function PackCopyList({
   return (
     <div className="flex-none border-t border-line bg-paper-2/30 px-5 py-2 text-[11px]">
       <div className="flex items-center justify-between pb-1">
-        <span className="text-muted">{t('一起导出的文件和图片')}</span>
+        <span className="text-muted">{t('包含的文件和图片')}</span>
         {found.length > 0 && (
           <label className="flex cursor-pointer items-center gap-1.5 text-muted hover:text-ink">
             <input
@@ -195,13 +195,13 @@ export default function PackCopyList({
             />
             <ImageIcon size={11} className="flex-none text-muted" />
             <span className="text-ink">
-              {t('图片 {n} 张，共 {size}', { n: pictures.count, size: formatBytes(pictures.bytes) })}
+              {t('{n} 张图片，共 {size}', { n: pictures.count, size: formatBytes(pictures.bytes) })}
             </span>
           </label>
         )}
       </div>
       <div className="pt-1 text-muted">
-        {t('一共 {n} 个文件，{size}', { n: count, size: formatBytes(bytes) })}
+        {t('共 {n} 个文件，{size}', { n: count, size: formatBytes(bytes) })}
       </div>
     </div>
   );

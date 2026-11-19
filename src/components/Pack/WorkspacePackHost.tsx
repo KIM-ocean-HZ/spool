@@ -70,7 +70,7 @@ export default function WorkspacePackHost() {
     void Promise.all(missing.map((id) => loadBlocks(id)))
       .catch((e) => {
         console.error('[workspace-pack] loading blocks failed', e);
-        toast.error(t('读不出项目内容，导出取消了'));
+        toast.error(t('无法读取项目——已取消导出'));
         setPacking(null);
       })
       .finally(() => setLoading(false));
@@ -170,7 +170,7 @@ export default function WorkspacePackHost() {
     setPacking(null);
     toast.action(
       done.skipped > 0
-        ? t('已导出到 {path}（文件夹里的 {n} 个替身没有拷）', { path: done.root, n: done.skipped })
+        ? t('已导出到 {path}（文件夹内的 {n} 个替身未复制）', { path: done.root, n: done.skipped })
         : t('已导出到 {path}', { path: done.root }),
       t('打开文件夹'),
       reveal(done.root),

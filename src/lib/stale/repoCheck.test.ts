@@ -92,16 +92,16 @@ describe('repo check clicks', () => {
     };
     const commit = await made('commits', 'Knote');
     expect(commit.source).toBe('Knote 仓库 · 提交记录');
-    expect(commit.content).toBe('「Knote」最近的一笔提交，说明写着：\n\nfeat(p16-1): 只读新加的块');
+    expect(commit.content).toBe('「Knote」最近的一次提交中写道：\n\nfeat(p16-1): 只读新加的块');
     const file = await made('docs/HANDOFF.md', 'Knote');
     expect(file.source).toBe('Knote 仓库 · docs/HANDOFF.md');
-    expect(file.content.startsWith('「Knote」里的 docs/HANDOFF.md 现在写着：')).toBe(true);
+    expect(file.content.startsWith('「Knote」中的 docs/HANDOFF.md 现在写的是：')).toBe(true);
     const changes = await made('changes', 'Knote');
-    expect(changes.content.startsWith('「Knote」上次对过之后改动的文件：')).toBe(true);
+    expect(changes.content.startsWith('「Knote」自上次检查以来改动过的文件：')).toBe(true);
     // No folder name to hand (the card never loaded): still readable, never 「提交标题」.
     const bare = await made('commits', null);
     expect(bare.source).toBe('仓库 · 提交记录');
-    expect(bare.content.startsWith('「连着的文件夹」最近的一笔提交')).toBe(true);
+    expect(bare.content.startsWith('「关联的文件夹」最近的一次提交')).toBe(true);
     useSettingsStore.setState({ language: 'en' });
     const en = await made('commits', 'Knote');
     expect([en.source, en.content]).toEqual(['Knote repository · commit history', 'A recent commit in “Knote” says:\n\nfeat(p16-1): 只读新加的块']);

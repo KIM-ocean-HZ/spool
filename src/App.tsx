@@ -277,7 +277,7 @@ export default function App() {
       // silently — a toast is the cheapest honest form of "I deleted something of yours".
       for (const n of drainMigrationNotices()) {
         if (n.kind === 'url-attachments-removed') {
-          toast.notice(t('这次更新去掉了「附加链接」，你原来加的 {n} 个链接已经删掉了。', { n: n.count }));
+          toast.notice(t('本次更新移除了「添加链接」功能。你之前添加的 {n} 条链接已被删除。', { n: n.count }));
         }
       }
       const { captureShortcut, searchShortcut } = useSettingsStore.getState();
@@ -365,7 +365,7 @@ export default function App() {
           {error}
         </pre>
         <div style={{ marginTop: '12px', fontSize: '12px', color: '#8c8576' }}>
-          {t('打开 DevTools（右键 → Inspect）→ Console 看完整堆栈。')}
+          {t('打开 DevTools（右键 → 检查）→ Console 查看完整堆栈信息。')}
         </div>
       </div>
     );
@@ -408,8 +408,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => void updateSettings({ sidebarCollapsed: false })}
-              title={t('展开项目列表')}
-              aria-label={t('展开项目列表')}
+              title={t('显示项目')}
+              aria-label={t('显示项目')}
               className="flex-none self-start rounded p-1.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
             >
               <PanelLeftOpen size={14} />
@@ -461,8 +461,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => void updateSettings({ railCollapsed: false })}
-              title={t('展开 AI 面板')}
-              aria-label={t('展开 AI 面板')}
+              title={t('显示 AI 面板')}
+              aria-label={t('显示 AI 面板')}
               style={{ width: COLLAPSED_RAIL_BUTTON_WIDTH }}
               className="flex-none self-start rounded p-1.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
             >
@@ -478,7 +478,7 @@ export default function App() {
                    enforces is a handle that moves while the rail does not. */
                 min={layout.railMin}
                 max={MAX_RAIL_WIDTH}
-                label={t('拖动改变 AI 面板宽度')}
+                label={t('拖动调整 AI 面板大小')}
                 onResize={setDragRail}
                 onCommit={(w) => {
                   setDragRail(null);

@@ -17,8 +17,8 @@ describe('AiSetupPanel', () => {
       status: { available: false, selected: null, version: null, path: null, engines: [] },
     });
     const html = renderToStaticMarkup(<AiSetupPanel route="any" />);
-    expect(html).toContain('装 Claude Code');
-    expect(html).toContain('装 Codex');
+    expect(html).toContain('获取 Claude Code');
+    expect(html).toContain('获取 Codex');
     // ⛔ No Gemini CLI to install (its free tier is gone). The API half's vendor list may name
     // Gemini — that is a key, not a CLI — but it is not drawn before the key check answers.
     expect(html).not.toContain('装 Gemini');

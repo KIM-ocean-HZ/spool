@@ -38,11 +38,11 @@ export const lookOf = (st: FileState | undefined): FileLook => {
 
 /** The words for each way a file is gone — t() keys, the Chinese is the source. */
 export const LOST_LABEL: Record<LostWhy, string> = {
-  trash: '在废纸篓里',
-  deleted: '已经删掉了',
-  offline: '外接盘没接上',
-  unknown: '不知道挪到哪了',
-  held: '挪进了系统或隐藏文件夹',
+  trash: '在废纸篓中',
+  deleted: '已删除',
+  offline: '所在磁盘未连接',
+  unknown: '已移动——位置未知',
+  held: '已移入系统或隐藏文件夹',
 };
 
 /** What the row offers, in the order it shows them:

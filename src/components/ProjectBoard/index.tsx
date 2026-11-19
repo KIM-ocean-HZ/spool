@@ -126,7 +126,7 @@ export default function ProjectBoard() {
   }, [byWorkspace]);
 
   const wsTitleById = useMemo(
-    () => new Map(workspaces.map((w) => [w.id, w.title.trim() || t('未命名')])),
+    () => new Map(workspaces.map((w) => [w.id, w.title.trim() || t('无标题')])),
     [workspaces, t],
   );
 
@@ -214,7 +214,7 @@ export default function ProjectBoard() {
           {/* Fixed width too: 「9 块」 and 「120 块」 are different widths, and a cell that sizes to its
               text moves the 工作区 column's edge from one row to the next. */}
           <span className="w-[4.5rem] flex-none whitespace-nowrap text-right font-mono text-[10px] text-muted">
-            {t('{n} 块', { n: s.blocks })}
+            {t('{n} 个块', { n: s.blocks })}
           </span>
           {/* §11.2-B — what the 去重 button turned into. Free, local, exact matches only, and
               on the row rather than in a paid run's prose: the disposal was always the user's
@@ -223,15 +223,15 @@ export default function ProjectBoard() {
             <span
               className="w-[5.5rem] flex-none truncate whitespace-nowrap text-[10px]"
               style={{ color: 'var(--status-parked)' }}
-              title={dupes > 0 ? t('这个项目里有一模一样的块。打开项目自己处理——Spool 不会替你合并或删除。') : undefined}
+              title={dupes > 0 ? t('这个项目里有完全相同的块。请打开自己决定如何处理——Spool 绝不会擅自帮你合并或删除。') : undefined}
             >
-              {dupes > 0 ? t('{n} 块重复', { n: dupes }) : ''}
+              {dupes > 0 ? t('{n} 个重复块', { n: dupes }) : ''}
             </span>
           )}
           <span className="w-20 flex-none text-right font-mono text-[10px]" style={{ color: colour }}>
             {isDone
               ? th.completedAt
-                ? t('{when} 完成', {
+                ? t('完成于 {when}', {
                     when: new Date(th.completedAt).toLocaleDateString(dateLocale(), {
                       month: 'short',
                       day: 'numeric',
@@ -241,22 +241,22 @@ export default function ProjectBoard() {
               : days === null
                 ? ''
                 : days < 0
-                  ? t('迟 {n} 天', { n: -days })
+                  ? t('逾期 {n} 天', { n: -days })
                   : days === 0
-                    ? t('今天到期')
-                    : t('还有 {n} 天', { n: days })}
+                    ? t('今天截止')
+                    : t('剩 {n} 天', { n: days })}
           </span>
         </button>
 
         {open && (
           <div className="mb-1 ml-6 flex flex-wrap items-center gap-x-1 gap-y-1 rounded-md border border-line bg-paper-2/40 px-2.5 py-2">
             <span className="mr-2 font-mono text-[10px] text-muted">
-              {t('{n} 块 · {chars} 字', {
+              {t('{n} 个块 · {chars} 个字符', {
                 n: s.blocks,
                 chars: s.chars.toLocaleString('en-US'),
               })}
             </span>
-            <RowAction icon={<ArrowRight size={12} />} label={t('跳转')} onClick={() => select(th.id)} />
+            <RowAction icon={<ArrowRight size={12} />} label={t('打开')} onClick={() => select(th.id)} />
             <RowAction
               icon={<Package size={12} />}
               label={t('打包')}
@@ -268,7 +268,7 @@ export default function ProjectBoard() {
             <span className="relative" onMouseDown={(e) => e.stopPropagation()}>
               <RowAction
                 icon={<FolderInput size={12} />}
-                label={t('移动到工作区')}
+                label={t('移至工作区')}
                 onClick={() => setMoveOpen(!moveOpen)}
               />
               {moveOpen && (
@@ -292,7 +292,7 @@ export default function ProjectBoard() {
                           }}
                           className="block w-full px-3 py-1 text-left text-xs text-ink hover:bg-paper-2"
                         >
-                          {ws.title || t('未命名')}
+                          {ws.title || t('无标题')}
                         </button>
                       ))
                   )}
@@ -304,12 +304,12 @@ export default function ProjectBoard() {
             {engineOn && !isDone && !th.isPrivate && (
               <RowAction
                 icon={<Moon size={12} />}
-                label={queued ? t('已排进今晚自动压缩') : t('排进今晚自动压缩')}
+                label={queued ? t('已加入今晚运行') : t('加入今晚运行')}
                 active={queued}
                 title={
                   nightlyAt
-                    ? t('今晚 {at} 自动开始，排在一起的项目一个一个压，压完在各自项目的「压缩」页签上等你核对。几点开始在那一页上改。', { at: nightlyAt })
-                    : t('排进队里，等你按「现在就跑」或者定一个开始时间。压完在各自项目的「压缩」页签上等你核对。')
+                    ? t('今晚 {at} 自动开始：队列中的项目会逐个压缩，每份草稿都会留在对应项目的「压缩」标签页里。开始时间也在那里设置。', { at: nightlyAt })
+                    : t('已加入队列，点击「立即运行」或设置开始时间后才会启动。每份完成的草稿都会留在对应项目的「压缩」标签页里。')
                 }
                 onClick={() =>
                   void updateSettings({
@@ -360,7 +360,7 @@ export default function ProjectBoard() {
         className="flex flex-none items-baseline justify-between gap-3 border-b border-line px-6 py-6"
         style={{ minHeight: CENTRE_HEADER_HEIGHT }}
       >
-        <h2 className="font-serif text-2xl text-ink">{t('项目管理')}</h2>
+        <h2 className="font-serif text-2xl text-ink">{t('项目')}</h2>
         <div className="flex items-center gap-1 text-xs">
           {(['deadline', 'created'] as const).map((k) => (
             <button
@@ -371,7 +371,7 @@ export default function ProjectBoard() {
                 sort === k ? 'text-ink' : 'text-muted hover:text-ink-2'
               }`}
             >
-              {k === 'deadline' ? t('按截止日期') : t('按新建时间')}
+              {k === 'deadline' ? t('按截止日期') : t('按创建时间')}
             </button>
           ))}
         </div>

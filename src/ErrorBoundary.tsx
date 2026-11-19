@@ -37,7 +37,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
         }}
       >
         <div style={{ fontSize: '20px', marginBottom: '12px', color: '#b3402f' }}>
-          {t('Spool 渲染崩了')}
+          {t('Spool 渲染出错')}
         </div>
         <div style={{ marginBottom: '12px', color: '#4a463d' }}>
           {this.state.err.message}

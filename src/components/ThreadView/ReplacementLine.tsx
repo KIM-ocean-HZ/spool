@@ -41,7 +41,7 @@ export function ReplacedByLine({ block }: { block: Block }) {
     return (
       <div className="mb-1 flex items-baseline gap-1.5 font-ui text-[11px] text-muted">
         <span aria-hidden="true">↪</span>
-        <span className="italic">{t('已被整条取代（取代它的那一块已删除）')}</span>
+        <span className="italic">{t('已被整条替换（替换它的那一块已删除）')}</span>
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function ReplacedByLine({ block }: { block: Block }) {
   return (
     <div className="mb-1 flex items-baseline gap-1.5 font-ui text-[11px] text-muted">
       <span aria-hidden="true">↪</span>
-      <span className="shrink-0">{t('已被整条取代：')}</span>
+      <span className="shrink-0">{t('已被整条替换：')}</span>
       <button
         type="button"
         onClick={(e) => {
@@ -57,14 +57,14 @@ export function ReplacedByLine({ block }: { block: Block }) {
           select(by.threadId);
           highlight(by.id);
         }}
-        title={t('点一下跳到那一块')}
+        title={t('点击跳转到该块')}
         className="flex min-w-0 items-baseline gap-1.5 text-left transition-colors hover:text-accent"
       >
         {by.seq != null && <SeqBadge seq={by.seq} />}
         <time className="shrink-0 font-mono tabular-nums opacity-70">{formatBlockTime(by.createdAt)}</time>
         {elsewhere !== null && (
           <span className="max-w-[45%] shrink-0 truncate text-muted">
-            {elsewhere ? t('在〈{title}〉', { title: elsewhere }) : t('在别的项目里')}
+            {elsewhere ? t('在「{title}」中', { title: elsewhere }) : t('在另一个项目中')}
           </span>
         )}
       </button>
@@ -105,7 +105,7 @@ export function ReplacesLine({ block }: { block: Block }) {
   return (
     <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 font-ui text-[11px] text-muted">
       <span aria-hidden="true">↩</span>
-      <span className="shrink-0">{t('整条取代了')}</span>
+      <span className="shrink-0">{t('整条替换了')}</span>
       {replaced.map((b) => (
         <button
           key={b.id}
@@ -115,7 +115,7 @@ export function ReplacesLine({ block }: { block: Block }) {
             select(b.threadId);
             highlight(b.id);
           }}
-          title={t('点一下跳到那一块')}
+          title={t('点击跳转到该块')}
           className="flex items-baseline gap-1 text-left transition-colors hover:text-accent"
         >
           {b.seq != null ? (

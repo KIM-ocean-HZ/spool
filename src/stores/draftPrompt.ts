@@ -52,11 +52,11 @@ export const leftDrafts = async (blockIds: readonly string[]): Promise<LeftDraft
 };
 
 const messageFor = ({ count, target }: { count: number; target: LeftDraft }): string => {
-  if (count > 1) return t('有 {n} 块上次没点「完成」，写的字还在', { n: count });
+  if (count > 1) return t('上次你有 {n} 个块没点「完成」——你写的内容还在', { n: count });
   const title = target.title || t('（无标题）');
   return target.seq === null
-    ? t('〈{title}〉里有一块上次没点「完成」，写的字还在', { title })
-    : t('〈{title}〉#{seq} 上次没点「完成」，写的字还在', { title, seq: target.seq });
+    ? t('上次你在〈{title}〉的一个块里没点「完成」——你写的内容还在', { title })
+    : t('上次你在〈{title}〉#{seq} 里没点「完成」——你写的内容还在', { title, seq: target.seq });
 };
 
 /** 「去看」：选中那个项目、回到「内容」页签、跳到那一块。面板由那一块自己开（画出来时有草稿）。
@@ -86,7 +86,7 @@ const show = async (): Promise<void> => {
   promptId = null;
   const p = draftPromptFor(left);
   if (!p) return;
-  promptId = toast.sticky(messageFor(p), t('去看'), () => {
+  promptId = toast.sticky(messageFor(p), t('去看看'), () => {
     walking = true;
     goTo(p.target);
   });

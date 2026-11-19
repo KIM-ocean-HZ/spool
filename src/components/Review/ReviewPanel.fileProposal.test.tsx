@@ -47,16 +47,16 @@ describe('挂文件的提议：那一块挪到别的项目了', () => {
   it('卡上说挂到哪个项目第几块（中英）', () => {
     const moved = proposal({ anchorSeq: 1, anchorThreadId: 'phase2', anchorThreadTitle: '合同 · 第二期' });
     const zh = render(moved, 'zh');
-    expect(zh).toContain('那一块已经挪到〈合同 · 第二期〉了。同意之后挂到〈合同 · 第二期〉第 1 块上');
-    expect(zh).not.toContain('已经删了');
+    expect(zh).toContain('该块已移至〈合同 · 第二期〉。同意后，该文件会添加到〈合同 · 第二期〉的第 1 块');
+    expect(zh).not.toContain('已删除');
     const en = render(moved, 'en');
     expect(en).toContain('That block has moved to ‹合同 · 第二期›. Approve and it is attached to block 1 of ‹合同 · 第二期›');
   });
 
   it('还在原项目的、真删了的：照旧', () => {
-    expect(render(proposal({}), 'zh')).toContain('同意之后挂到第 2 块上');
+    expect(render(proposal({}), 'zh')).toContain('同意后，该文件会添加到第 2 块');
     expect(render(proposal({ anchorSeq: null, anchorThreadId: null, anchorThreadTitle: null }), 'zh')).toContain(
-      '原来要挂的那一块已经删了',
+      '原定要添加到的块已删除',
     );
   });
 });

@@ -119,7 +119,7 @@ export default function BreakClock() {
   const workedMin = Math.floor(totalMs / 60_000);
   const leftMin = Math.max(0, Math.ceil((workMs - activeMs) / 60_000));
 
-  const label = t('今天已专注 {n} 分钟', { n: workedMin });
+  const label = t('今日已专注 {n} 分钟', { n: workedMin });
   const [handX, handY] = pointAt(fraction, R_HAND);
   const [secX, secY] = pointAt(secondHandFraction(shownMs), R_SECOND);
 
@@ -202,7 +202,7 @@ export default function BreakClock() {
       <div className="flex min-w-0 flex-1 flex-col gap-y-0.5 leading-snug">
         <span className="whitespace-nowrap text-[13px] text-ink-2">{label}</span>
         <span className="whitespace-nowrap text-[13px] text-ink-2">
-          {t('{n} 分钟后歇一会儿', { n: leftMin })}
+          {t('{n} 分钟后休息', { n: leftMin })}
         </span>
       </div>
     </>

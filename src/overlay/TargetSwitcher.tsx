@@ -63,7 +63,7 @@ export function SwitcherPanel({
       className="flex h-full w-full select-none flex-col overflow-hidden rounded-lg border border-line-strong bg-paper"
     >
       <div className="flex flex-none items-center px-3 font-ui text-[11px] text-muted" style={{ height: HEAD_PX }}>
-        {t('捕捉到哪个项目')}
+        {t('捕捉目标')}
       </div>
       <div className="relative flex-none" style={{ height: ROW_PX * SWITCHER_ROWS }}>
         {items.length === 0 ? (
@@ -71,7 +71,7 @@ export function SwitcherPanel({
             className="absolute inset-x-0 flex items-center justify-center text-xs text-muted"
             style={{ top: ROW_PX * SWITCHER_MIDDLE, height: ROW_PX }}
           >
-            {t('还没有没完成的项目')}
+            {t('还没有未完成的项目')}
           </div>
         ) : (
           visibleRows(view).map(({ slot, at }) => {
@@ -93,14 +93,14 @@ export function SwitcherPanel({
                 <span className="flex-none text-[11px] text-muted">·</span>
                 <span className={`min-w-0 flex-1 truncate text-[13px] ${middle ? 'font-medium' : ''}`}>{item.title}</span>
                 {item.private && <Lock size={10} className="flex-none text-muted" aria-label={t('私密')} />}
-                {item.id === currentId && <span className="flex-none text-[10px] text-accent">{t('现在')}</span>}
+                {item.id === currentId && <span className="flex-none text-[10px] text-accent">{t('当前')}</span>}
               </button>
             );
           })
         )}
       </div>
       <div className="flex flex-none items-center px-3 text-[10px] text-muted" style={{ height: HINT_PX }}>
-        {t('滚轮换项目 · 点一行，或点外面完成')}
+        {t('滚动切换 · 点选一个，或点外部完成')}
       </div>
     </div>
   );

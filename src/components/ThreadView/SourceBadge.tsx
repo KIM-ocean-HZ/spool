@@ -120,7 +120,7 @@ export default function SourceBadge({ block, readOnly }: Props) {
     <button
       onClick={() => setEditing(true)}
       className="rounded px-1 py-0 text-[10px] text-muted/60 opacity-0 transition-opacity hover:bg-paper-2 hover:text-ink group-hover:opacity-100"
-      title={t('添加来源标签')}
+      title={t('添加来源标注')}
     >
       {t('+ 来源')}
     </button>
@@ -133,7 +133,7 @@ export function FollowUpTag() {
   const t = useT();
   return (
     <span
-      title={t('这一块是「联网搜索」跟进带回来的')}
+      title={t('来自网页跟进搜索')}
       className="flex-none rounded border border-accent/50 px-1 text-[10px] leading-[14px] text-accent"
     >
       {t('跟进')}

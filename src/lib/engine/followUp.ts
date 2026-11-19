@@ -312,10 +312,10 @@ export const describeApiFollowUp = (raw: string, t: (key: string, vars?: Record<
     if (c) lines.push(`- ${c}${str(f, 'url') ? ` ${str(f, 'url')}` : ''}`);
   }
   for (const c of list('close')) {
-    if (str(c, 'outcome')) lines.push(`- ${t('收掉了一条：{why}', { why: str(c, 'outcome') })}`);
+    if (str(c, 'outcome')) lines.push(`- ${t('关掉了一条：{why}', { why: str(c, 'outcome') })}`);
   }
   for (const s of list('suggest')) {
-    if (str(s, 'text')) lines.push(`- ${t('提了一条新的跟进：{text}', { text: str(s, 'text') })}`);
+    if (str(s, 'text')) lines.push(`- ${t('建议新增一条：{text}', { text: str(s, 'text') })}`);
   }
-  return lines.length ? lines.join('\n') : t('这次没有新进展。');
+  return lines.length ? lines.join('\n') : t('这次没有新内容。');
 };

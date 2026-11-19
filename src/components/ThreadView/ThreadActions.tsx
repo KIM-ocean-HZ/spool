@@ -40,16 +40,16 @@ export default function ThreadActions({ thread, onPack, onComplete, onReopen }: 
       {runningHere && engineCurrent && (
         <button
           onClick={() => void updateSettings({ railCollapsed: false })}
-          title={t('点一下打开右边，看它在写什么')}
+          title={t('点击打开面板，实时查看写入过程')}
           className="flex flex-none items-center gap-1 rounded-full border border-accent/60 px-2.5 py-1 text-[11px] text-accent transition-colors hover:border-accent hover:bg-accent/15"
         >
           <span>
             {engineQueue.length > 0
-              ? t('{action}中 · 还排着 {n} 个', {
+              ? t('正在{action} · 还有 {n} 项排队', {
                   action: t(ACTION_LABEL[engineCurrent.action]),
                   n: engineQueue.length,
                 })
-              : t('{action}中', { action: t(ACTION_LABEL[engineCurrent.action]) })}
+              : t('正在{action}', { action: t(ACTION_LABEL[engineCurrent.action]) })}
           </span>
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" aria-hidden />
         </button>
@@ -67,7 +67,7 @@ export default function ThreadActions({ thread, onPack, onComplete, onReopen }: 
         ) : (
           <button
             onClick={() => void setCaptureTarget(thread.id)}
-            title={IS_MAC ? t('之后的 ⌘C+双击 ⌥ 捕捉都会落进这个项目') : t('之后捕捉到的内容都会落进这个项目')}
+            title={IS_MAC ? t('之后按 ⌘C 再连按两下 ⌥ 捕捉的内容都会存进这个项目') : t('从现在起捕捉的所有内容都会存进这个项目')}
             className="flex flex-none items-center rounded-full border border-line bg-paper px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
           >
             {t('捕捉到此')}
@@ -79,7 +79,7 @@ export default function ThreadActions({ thread, onPack, onComplete, onReopen }: 
       {thread.status === 'done' ? (
         <button
           onClick={onReopen}
-          title={t('重新打开（清除完成时间和结论）')}
+          title={t('重新打开（会清除完成时间和结论）')}
           className="flex flex-none items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
         >
           <RotateCcw size={12} />

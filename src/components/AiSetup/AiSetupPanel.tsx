@@ -70,8 +70,8 @@ export function AiSetupPanel({ route, onDone }: PanelProps) {
         <section className="space-y-1.5">
           <div className="text-xs text-ink">
             {plan.cli.kind === 'switches' && engineName
-              ? t('用本机的 {engine}（不花钱）', { engine: engineName })
-              : t('用本机的 Claude Code / Codex（不花钱）')}
+              ? t('使用这台 Mac 上的 {engine}（无额外费用）', { engine: engineName })
+              : t('使用这台 Mac 上的 Claude Code 或 Codex（无额外费用）')}
           </div>
           {/* P9T: the same block as Settings → AI 引擎 — 没找到 / 找到了·连接 / 已连接, no paragraphs. */}
           <LocalEngine onConnected={onDone} />
@@ -80,18 +80,18 @@ export function AiSetupPanel({ route, onDone }: PanelProps) {
 
       {plan.api && (
         <section className={`space-y-1.5 ${plan.cli ? 'border-t border-line pt-3' : ''}`}>
-          <div className="text-xs text-ink">{t('用你自己的 API key（按字数花钱）')}</div>
+          <div className="text-xs text-ink">{t('使用自己的 API key（按字符计费）')}</div>
           {/* ⚠️ The sentence Settings keeps on screen at all times (ApiEngineConfig: §6.3
               「不要因为不好讲就不讲」), word for word. */}
           <p>
             {t(
-              'Spool 主程序不发任何网络请求。连上 key 之后，请求由 Spool 启动的一个本地小程序发出，用你自己的 key 和额度，内容会到达你选的那家模型厂商。',
+              'Spool 本身不会发起任何网络请求。连上 key 后，请求由 Spool 在本机启动的一个小程序发出，消耗你自己的 key 和额度，你发送的内容会直接传给你选的模型服务商。',
             )}
           </p>
           {plan.api.kind === 'checking' ? (
             <p className="flex items-center gap-1.5">
               <Loader2 size={11} className="animate-spin" />
-              {t('正在看你存没存过 key…')}
+              {t('正在检查有没有已保存的 key…')}
             </p>
           ) : (
             <ApiKey onConnected={onDone} />

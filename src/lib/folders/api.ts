@@ -149,24 +149,24 @@ export const folderError = (e: unknown): string => {
   const code = e instanceof Error ? e.message : String(e);
   switch (code) {
     case 'already_linked':
-      return t('这个工作区已经连着一个文件夹了');
+      return t('这个工作区已经关联过文件夹了');
     case 'no_link':
-      return t('这个工作区没有连文件夹');
+      return t('这个工作区尚未关联文件夹');
     case 'missing':
-      return t('那个位置上已经没有这个文件夹了');
+      return t('那个文件夹已经不存在了');
     case 'not_a_folder':
-      return t('这里要选一个文件夹');
+      return t('在此选择文件夹');
     case 'too_many':
-      return t('现状文件最多选 {n} 份', { n: MAX_STATE_FILES });
+      return t('最多只能选 {n} 个现状文件', { n: MAX_STATE_FILES });
     case 'folder_missing':
       return t('Spool 现在找不到这个文件夹');
     case 'folder_file_unsafe':
-      return t('只能选择连接文件夹内的文件');
+      return t('请选择已关联文件夹内的文件');
     case 'folder_file_missing':
-      return t('这个文件已经不在了');
+      return t('这个文件已经不存在了');
     case 'folder_file_not_file':
       return t('请选择一个文件');
     default:
-      return t('没改成：{msg}', { msg: code });
+      return t('未更改：{msg}', { msg: code });
   }
 };

@@ -31,9 +31,9 @@ export default function EngineConfig() {
   return (
     // P9U-5: one of the two equal cards (RoadCard). P9H-5（第 150 条）：「不存 key」说的是这条路，不是整个 Spool。
     <RoadCard
-      title={t('本机 CLI')}
-      note={t('用你电脑上已经登录的 Claude Code 或 Codex。走这条路 Spool 不存 key。')}
-      followUp={status?.available && !engineSupportsWeb(status.selected) ? t('Gemini CLI 不能联网搜') : null}
+      title={t('本地 CLI')}
+      note={t('直接使用你在这台电脑上已登录的 Claude Code 或 Codex。走这条路，Spool 不会保存任何 key。')}
+      followUp={status?.available && !engineSupportsWeb(status.selected) ? t('Gemini CLI 无法联网搜索') : null}
     >
       <LocalEngine />
 
@@ -41,9 +41,9 @@ export default function EngineConfig() {
         // P9U-5: the same row as the API card's 「单次最长等待」 — two equal cards, so the same weight inside.
         <label
           className="mt-2.5 flex items-center justify-between gap-3"
-          title={t('超过就停下（已经写进去的块会留着——Spool 只追加，不回滚）。上限 10 分钟。')}
+          title={t('超时会自动停止。已经写进去的块会保留——Spool 只会追加内容，绝不会回滚。最长 10 分钟。')}
         >
-          <span className="text-[11px] text-muted">{t('单次最长运行时间')}</span>
+          <span className="text-[11px] text-muted">{t('单次运行时长上限')}</span>
           <select
             value={timeoutSecs}
             onChange={(e) => void update({ aiEngineTimeoutSecs: Number(e.target.value) })}

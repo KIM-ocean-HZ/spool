@@ -42,7 +42,7 @@ export default function GistBoard({
     return (
       <div className="flex h-full items-center justify-center px-8 text-center">
         <p className="max-w-md text-xs leading-relaxed text-muted">
-          {t('这个项目还没有块。摘要是给每一块写的一行说明，等有了块再回来。')}
+          {t('这个项目里还没有块。块简述是为单个块写的一句话说明，等有了块再来写吧。')}
         </p>
       </div>
     );
@@ -51,9 +51,9 @@ export default function GistBoard({
   return (
     <div className="flex h-full flex-col">
       <p className="flex-none border-b border-line px-5 py-3 text-[11px] leading-relaxed text-muted">
-        {t('摘要是一行说明，AI 在别的地方认出这一块靠它 —— 搜索命中旁边、引用行上。它不进 pack。')}
+        {t('块简述是一句用来让 AI 在其他地方认出这个块的说明——比如在搜索结果旁或引用行里。它不会进入打包结果。')}
         <br />
-        {t('批注是你对这一块说的话，画在块的顶上。两者不是一回事，都可以留空。')}
+        {t('批注是你自己对这个块写的话，显示在这一块的顶部。这两者不是一回事，都可以留空。')}
       </p>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <ul className="divide-y divide-line/60">
@@ -114,7 +114,7 @@ function GistRow({
       <button
         type="button"
         onClick={onJump}
-        title={t('点一下跳到那一块')}
+        title={t('点击跳转到该块')}
         className="flex min-w-0 flex-1 flex-col items-start gap-1 text-left transition-colors hover:text-accent"
       >
         <span className="flex items-baseline gap-1.5 text-[11px] text-muted">
@@ -149,21 +149,21 @@ function GistRow({
                 commit();
               }
             }}
-            placeholder={t('一句话说清这一块整体是什么')}
+            placeholder={t('用一句话概括这个块整体在讲什么')}
             className="w-full resize-none rounded border border-accent/50 bg-paper px-2 py-1 text-[11px] leading-snug text-ink outline-none"
           />
         ) : (
           <button
             type="button"
             onClick={() => setDraft(value)}
-            title={t('点一下改这一句')}
+            title={t('点击编辑这一行')}
             className="w-full rounded border border-transparent px-2 py-1 text-left text-[11px] leading-snug transition-colors hover:border-line hover:bg-paper/60"
           >
             {value ? (
               <span className="text-ink-2">{value}</span>
             ) : (
               // ⭐ 没有摘要的块也在列表里，这一格就是它说话的地方。
-              <span className="italic text-muted opacity-70">{t('还没有摘要')}</span>
+              <span className="italic text-muted opacity-70">{t('暂无块简述')}</span>
             )}
           </button>
         )}
@@ -178,7 +178,7 @@ function GistRow({
           {stale && (
             <span
               className="rounded border border-[var(--notice-warm-edge)] px-1 text-ink-2"
-              title={t('这一块后来被更正过，而这一句是更正之前写的')}
+              title={t('这个块后来更正过，而这一行是在更正之前写的')}
             >
               {t('可能过期')}
             </span>

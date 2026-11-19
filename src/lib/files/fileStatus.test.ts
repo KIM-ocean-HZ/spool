@@ -34,11 +34,11 @@ describe('右栏怎么说一个文件 (P9-4)', () => {
 
   it('找不到的每一种都有自己的话', () => {
     expect(LOST_LABEL).toEqual({
-      trash: '在废纸篓里',
-      deleted: '已经删掉了',
-      offline: '外接盘没接上',
-      unknown: '不知道挪到哪了',
-      held: '挪进了系统或隐藏文件夹',
+      trash: '在废纸篓中',
+      deleted: '已删除',
+      offline: '所在磁盘未连接',
+      unknown: '已移动——位置未知',
+      held: '已移入系统或隐藏文件夹',
     });
     expect(lookOf(st('trash', { foundAt: '/Users/x/.Trash/Lecture 3.pdf' }))).toEqual({
       kind: 'lost',

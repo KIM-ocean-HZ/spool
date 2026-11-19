@@ -20,7 +20,7 @@ describe('周回顾 entry', () => {
 // P9C (第 93 – 98 条): the sentence follows the bar above it.
 describe('emptyReviewsHint', () => {
   it('invites a first run when a road is ready', () => {
-    expect(emptyReviewsHint('ready')).toContain('点上面那一下');
+    expect(emptyReviewsHint('ready')).toContain('点击上方按钮');
   });
 
   it('says nothing more while locked — the locked bar above already says it', () => {

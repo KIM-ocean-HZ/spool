@@ -120,26 +120,26 @@ export default function PermissionBanner() {
         className="h-fit w-[440px] rounded-lg border border-line-strong bg-paper px-5 py-4"
         style={{ boxShadow: 'var(--shadow-toast)' }}
       >
-        <h2 className="font-serif text-lg text-ink">{t('捕捉要在系统设置里开两个开关')}</h2>
+        <h2 className="font-serif text-lg text-ink">{t('捕捉需要在系统设置里打开两个开关')}</h2>
         <p className="mt-3 text-xs text-ink">{t('输入监控')}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-ink-2">
-          {t('Spool 用它分辨两件事：你有没有连按两下 ⌥，以及你按 ⌥ 之前是不是刚按了 ⌘C。')}
+          {t('Spool 用它来判断两件事：你有没有连按两下 ⌥，以及在此之前是不是刚按过 ⌘C。')}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-ink-2">
-          {t('你打的字一个都不存。按下 ⌘C 时它只记一个时间点，别的按键看完就扔。')}
+          {t('不会留存你输入的任何内容。按 ⌘C 只会留下一个时间戳；其他所有按键看过即弃。')}
         </p>
         <p className="mt-3 text-xs text-ink">{t('辅助功能')}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-ink-2">
-          {t('捕捉卡一弹出来就能直接打字，不用先点一下；捕捉的那一下双击 ⌥ 也不会同时叫出别的 app。')}
+          {t('捕捉卡片一弹出就能直接打字，不用先点一下——而且用于捕捉的连按两下 ⌥ 也不会顺带呼出其他 App。')}
         </p>
         <p className="mt-3 text-xs leading-relaxed text-ink-2">
-          {t('Spool 不联网，开了这两个权限也一样：没有服务器，没有账号，你存的东西只在这台电脑上。')}
+          {t('Spool 不联网，这两个权限也不会改变这一点：没有服务器，没有账号，你存的一切都留在这台电脑上。')}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">
-          {t('点「继续」会打开系统设置的那一页，把 Spool 旁边的开关打开；macOS 第一次还会自己弹一个框问你。')}
+          {t('点「继续」会打开系统设置的对应页面，把 Spool 旁边的开关打开就行。首次开启时，macOS 还会弹出自己的确认框。')}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
-          {t('之后第一次在别的 app 里捕捉时，系统会再问能不能控制「System Events」——同意它，块上才记得是从哪个 app 来的。')}
+          {t('之后你第一次从其他 App 捕捉时，macOS 会弹窗问你允不允许 Spool 控制「System Events」——请点允许，否则块里没法记录内容来自哪个 App。')}
         </p>
         <div className="mt-3 flex justify-end gap-2">
           <button
@@ -147,7 +147,7 @@ export default function PermissionBanner() {
             onClick={() => setExplaining(null)}
             className="rounded-md px-3 py-1 text-xs text-muted transition-colors hover:text-ink"
           >
-            {t('先不开')}
+            {t('以后再说')}
           </button>
           <button
             type="button"
@@ -188,30 +188,30 @@ export default function PermissionBanner() {
       <div className="flex items-center gap-3">
         {phase === 'missing' ? (
           <>
-            <span className="min-w-0 truncate">{t('在别的 app 里捕捉，要在系统设置里开两个开关：')}</span>
+            <span className="min-w-0 truncate">{t('在其他 App 里捕捉需要打开两个开关：')}</span>
             {item(
               'input_monitoring',
               inputMonitoring === true,
               t('输入监控'),
-              t('让 Spool 认出你在别的 app 里连按两下 ⌥。你打的字一个都不存。'),
+              t('让 Spool 能在其他 App 里识别连按两下 ⌥。不会记录你输入的任何内容。'),
             )}
             {item(
               'accessibility',
               accessibility === true,
               t('辅助功能'),
-              t('让捕捉卡一弹出来就能直接打字，不用先点一下。'),
+              t('让捕捉卡片一弹出就能直接打字，不用先点一下。'),
             )}
             {/* Below lg the window is too narrow for this line to be more than a stub of it. */}
             <span className="min-w-0 flex-1 truncate text-muted">
               <span className="hidden lg:inline">
                 {requested
-                  ? t('两个都打开之后，重启一次 Spool 才生效。')
-                  : t('没开之前也能用：在下面写笔记，或者在 Spool 里复制后双击 ⌥。')}
+                  ? t('两个都打开后，重启一次 Spool 即可生效。')
+                  : t('不开也能用：直接在下面写内容，或者在 Spool 里复制后连按两下 ⌥。')}
               </span>
             </span>
           </>
         ) : (
-          <span className="min-w-0 flex-1 truncate">{t('已授权 — 重启 Spool 后生效')}</span>
+          <span className="min-w-0 flex-1 truncate">{t('已授权——重启 Spool 后生效')}</span>
         )}
         {(phase === 'granted-later' || requested) && (
           <button
@@ -221,7 +221,7 @@ export default function PermissionBanner() {
                 console.warn('[permission] restart failed', e),
               );
             }}
-            title={t('两个都打开之后，重启一次 Spool 才生效。')}
+            title={t('两个都打开后，重启一次 Spool 即可生效。')}
             className={button}
           >
             {phase === 'missing' ? t('重启 Spool') : t('立即重启 Spool')}
@@ -269,7 +269,7 @@ export default function PermissionBanner() {
       {phase === 'missing' && detailsOpen && (
         <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
           {t(
-            '已授权却仍看到本条？旧授权可能已失效：在系统设置的列表中选中 Spool 按 − 删除，完全退出并重新打开 Spool，允许新弹窗后再退出重启一次。',
+            '已经授权了还是看到这条提示？可能是旧的授权失效了：在系统设置列表里选中 Spool，点 − 把它移除，完全退出并重新打开 Spool，允许新弹出的提示，然后再退出重启一次。',
           )}
         </p>
       )}

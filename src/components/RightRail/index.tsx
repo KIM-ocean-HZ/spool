@@ -121,11 +121,11 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
   // the folder first (DISCOVERED-20261030-4 甲), so there is nothing to say here about it.
   const autoFollowUp = ((): string | null => {
     if (!followUpRun?.auto) return null;
-    if (routeFor(followUpRoute, followUpRoads) === null) return t("每周自动查 · 现在没有能联网搜索的 AI 连着，先不查");
+    if (routeFor(followUpRoute, followUpRoads) === null) return t("每周搜索一次 · 尚未连接支持联网搜索的 AI，正在等待");
     const next = autoFollowUpNextAt(followUpRun, Date.now());
     return next === null
-      ? t("每周自动查 · 10 分钟内查下一次")
-      : t("每周自动查 · 下次大约 {day}", {
+      ? t("每周搜索一次 · 下次搜索在 10 分钟内开始")
+      : t("每周搜索一次 · 下次大约在 {day}", {
           day: new Date(next).toLocaleDateString(dateLocale(), { month: "short", day: "numeric" }),
         });
   })();
@@ -195,13 +195,13 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
       try {
         if (action === "close" && item.kind === "line") {
           await closeSuggestedLine(threadId, title, item);
-          toast.notice(t("关掉了这条跟进，按 ⌘Z 撤回"));
+          toast.notice(t("已关掉那条跟进。按 ⌘Z 撤销"));
         } else if (action === "confirm" && item.kind === "block") {
           await confirmRecheck(threadId, title, item);
-          toast.notice(t("标成已核对了，按 ⌘Z 撤回"));
+          toast.notice(t("已标为已查。按 ⌘Z 撤销"));
         }
       } catch (e) {
-        toast.error(t("这一步没做成"), e instanceof Error ? e.message : String(e));
+        toast.error(t("这一步没成功"), e instanceof Error ? e.message : String(e));
         return;
       } finally {
         setStoring(null);
@@ -228,10 +228,10 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
       await dismissRun(run.id);
       const active = useBlocksStore.getState();
       if (thread?.id === target) await active.load(target);
-      toast.notice(t("存好了"));
+      toast.notice(t("已存入"));
     } catch (e) {
       toast.error(
-        t("存不下来：{msg}", {
+        t("未能保存：{msg}", {
           msg: e instanceof Error ? e.message : String(e),
         }),
       );
@@ -303,7 +303,7 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
           >
             <Inbox size={12} className="flex-none" />
             <span className="min-w-0 flex-1 truncate">
-              {t("{n} 条待你过目", { n: pending })}
+              {t("{n} 项等你处理", { n: pending })}
             </span>
             <ChevronRight size={12} className="flex-none" />
           </button>
@@ -356,14 +356,14 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
               Only the button below needs an engine: 「联网搜索」 is the thing a local CLI runs. */}
           {thread && (
             <RailSection
-              title={t("跟进内容")}
+              title={t("跟进事项")}
               action={
                 <button
                   type="button"
                   onClick={onEditBrief}
                   className="flex-none text-[12px] text-muted transition-colors hover:text-accent"
                 >
-                  {followUpLines.length > 0 ? t("编辑") : t("定一个")}
+                  {followUpLines.length > 0 ? t("编辑") : t("去设置")}
                 </button>
               }
             >
@@ -384,7 +384,7 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
                 </ul>
               ) : searchEntry === "private" ? null : (
                 <p className="px-3 text-[12px] leading-relaxed text-muted">
-                  {t("还没定。定几行「要跟进什么」，之后才能让 AI 出去查。")}
+                  {t("尚未设置。写几行需要盯着的事，AI 就能帮你去留意。")}
                 </p>
               )}
               {/* P9S-6 (Ocean 2026-10-23: 「用户主动点击联网搜索退化到二级界面，跟进只能安静显示内容」): the
@@ -439,7 +439,7 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
                   onClick={() => setHistoryOpen((v) => !v)}
                   className="flex flex-none items-center gap-0.5 text-[12px] text-muted transition-colors hover:text-accent"
                 >
-                  {historyOpen ? t("收起") : t("{n} 块", { n: writtenCount })}
+                  {historyOpen ? t("收起") : t("{n} 个块", { n: writtenCount })}
                   {historyOpen ? (
                     <ChevronDown size={11} className="flex-none" />
                   ) : (
@@ -453,7 +453,7 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
                   {written.map((g) => (
                     <div key={`${g.source}-${g.at}`}>
                       <div className="px-3 text-[12px] text-muted">
-                        {t("{source} · {when} · {n} 块", {
+                        {t("{source} · {when} · {n} 个块", {
                           source: g.source,
                           when: when(g.at),
                           n: g.blocks.length,
@@ -468,7 +468,7 @@ export default function RightRail({ thread, onCollapse, onEditBrief }: Props) {
                             <button
                               type="button"
                               onClick={() => highlight(b.id)}
-                              title={t("跳到这一块")}
+                              title={t("跳转到这个块")}
                               className="flex w-full items-baseline gap-1.5 rounded-md px-3 py-1 text-left transition-colors hover:bg-paper-2/60"
                             >
                               {b.seq !== null && (

@@ -59,13 +59,13 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
   );
 
   if (status === null || (finding && !status.available)) {
-    return <p className="text-xs text-muted">{t('正在找…')}</p>;
+    return <p className="text-xs text-muted">{t('正在查找…')}</p>;
   }
 
   if (!status.available) {
     return (
       <div className="space-y-1 text-xs">
-        <p className="text-ink-2">{t('没找到 Claude Code 或 Codex')}</p>
+        <p className="text-ink-2">{t('未找到 Claude Code 或 Codex')}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {INSTALL.map((c) => (
             <button
@@ -78,7 +78,7 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
               }
               className={link}
             >
-              {c === 'codex' ? t('装 Codex') : t('装 Claude Code')}
+              {c === 'codex' ? t('获取 Codex') : t('获取 Claude Code')}
             </button>
           ))}
           <span className="text-line-strong">·</span>
@@ -89,17 +89,17 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
         </div>
         {manualPath ? (
           <p className="text-[11px]" style={{ color: 'var(--urgent)' }}>
-            {t('选的这个文件不是 Claude Code / Codex，或者打不开。')}{' '}
+            {t('你选择的文件不是 Claude Code 或 Codex，或者无法启动。')}{' '}
             <button
               type="button"
               onClick={() => void update({ aiEnginePath: null }).then(find)}
               className="underline underline-offset-2"
             >
-              {t('清除')}
+              {t('清空')}
             </button>
           </p>
         ) : (
-          <p className="text-[11px] text-muted">{t('装好、在终端里登录一次之后，回到 Spool 它会自己出现。')}</p>
+          <p className="text-[11px] text-muted">{t('安装好并在终端里登录过一次后，回到 Spool——它会自动显示出来。')}</p>
         )}
       </div>
     );
@@ -107,7 +107,7 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
 
   const kind = status.selected ?? status.engines[0]?.kind ?? 'claude';
   const name = isChatGptCodex(status.path)
-    ? t('{engine}（ChatGPT 自带的）', { engine: ENGINE_LABEL[kind] })
+    ? t('{engine}（ChatGPT 里的那个）', { engine: ENGINE_LABEL[kind] })
     : ENGINE_LABEL[kind];
   const missing = (['mcpEnabled', 'mcpWriteEnabled'] as const).filter((k) =>
     k === 'mcpEnabled' ? !mcpEnabled : !mcpWriteEnabled,
@@ -118,7 +118,7 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
       <div className="space-y-1 text-xs">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-ink-2" title={status.path ?? undefined}>
-            {t('找到了 {engine}', { engine: name })}
+            {t('已找到 {engine}', { engine: name })}
           </span>
           <button
             type="button"
@@ -128,7 +128,7 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
             {t('连接')}
           </button>
         </div>
-        <p className="text-[11px] text-muted">{t('连接之后，你接过的别的 AI 也能读写项目。')}</p>
+        <p className="text-[11px] text-muted">{t('连接后，你接入的其他 AI 也能读写你的项目。')}</p>
       </div>
     );
   }
@@ -137,7 +137,7 @@ export default function LocalEngine({ onConnected }: { onConnected?: () => void 
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       <span style={{ color: 'var(--status-active)' }} title={status.path ?? undefined}>
         {status.engines.length > 1
-          ? t('✓ 已连接 {name}（还装了另外 {n} 个）', { name, n: status.engines.length - 1 })
+          ? t('✓ 已连接 {name}（另外已安装 {n} 个）', { name, n: status.engines.length - 1 })
           : t('✓ 已连接 {name}', { name })}
       </span>
       {findAgain}

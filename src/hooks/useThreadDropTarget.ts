@@ -138,7 +138,7 @@ export function useThreadDropTarget({ rootRef, threadId }: UseThreadDropTargetAr
           await useBlocksStore.getState().appendWithImages(threadIdRef.current, '', { paths: pictures });
         } catch (e) {
           console.error('[drop] pictures failed', e);
-          toast.error(t('图片没能存进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+          toast.error(t('无法保存图片：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
         }
       }
       if (files.length === 0) return;
@@ -163,7 +163,7 @@ export function useThreadDropTarget({ rootRef, threadId }: UseThreadDropTargetAr
         }
       } catch (e) {
         console.error('[drop] attach failed', e);
-        toast.error(t('附加失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+        toast.error(t('添加附件失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
       }
     };
 

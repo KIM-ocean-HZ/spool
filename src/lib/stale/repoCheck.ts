@@ -52,17 +52,17 @@ const newerBlockFor = async (
 ): Promise<Block | null> => {
   const m = /^#\s*(\d+)$/.exec(item.from.trim());
   if (m) return bySeq.get(Number(m[1])) ?? null;
-  const name = item.from === 'commits' ? t('提交记录') : item.from === 'changes' ? t('改动的文件') : item.from;
-  const where = folder || t('连着的文件夹');
+  const name = item.from === 'commits' ? t('提交记录') : item.from === 'changes' ? t('改动过的文件') : item.from;
+  const where = folder || t('关联的文件夹');
   const quote = item.quoteNew;
   return createBlock({
     threadId,
     content:
       item.from === 'commits'
-        ? t('「{folder}」最近的一笔提交，说明写着：\n\n{quote}', { folder: where, quote })
+        ? t('「{folder}」最近的一次提交中写道：\n\n{quote}', { folder: where, quote })
         : item.from === 'changes'
-          ? t('「{folder}」上次对过之后改动的文件：\n\n{quote}', { folder: where, quote })
-          : t('「{folder}」里的 {name} 现在写着：\n\n{quote}', { folder: where, name, quote }),
+          ? t('「{folder}」自上次检查以来改动过的文件：\n\n{quote}', { folder: where, quote })
+          : t('「{folder}」中的 {name} 现在写的是：\n\n{quote}', { folder: where, name, quote }),
     annotation: item.why || null,
     source: folder ? t('{folder} 仓库 · {name}', { folder, name }) : t('仓库 · {name}', { name }),
   });
@@ -82,7 +82,7 @@ export const decideRepoBlock = async (
   for (const b of blocks) if (b.seq !== null) bySeq.set(b.seq, b);
   const older = bySeq.get(item.staleSeq);
   if (!older) {
-    say(t('第 {n} 块已经不在了，这一条做不了。', { n: item.staleSeq }));
+    say(t('块 #{n} 已经不在了，所以这一条没法处理。', { n: item.staleSeq }));
     return false;
   }
   const fromBlock = /^#\s*\d+$/.test(item.from.trim());
@@ -90,11 +90,11 @@ export const decideRepoBlock = async (
   if (fromBlock) {
     newer = await newerBlockFor(threadId, item, bySeq, folder);
     if (!newer) {
-      say(t('{from} 那一块已经不在了，这一条做不了。', { from: item.from }));
+      say(t('块 {from} 已经不在了，所以这一条没法处理。', { from: item.from }));
       return false;
     }
     if (action === 'merge' && wouldOverwriteRelation(older, newer)) {
-      say(t('第 {n} 块已经指着另一块了，一块只记得住一条这样的关系。要改的话先在那一块上撤掉原来那条。', { n: newer.seq ?? 0 }));
+      say(t('#{n} 这个块已经指向了另一个块，而每个块只能有一条这样的关联。如果要改，请先清除那个块上现有的关联。', { n: newer.seq ?? 0 }));
       return false;
     }
   } else {

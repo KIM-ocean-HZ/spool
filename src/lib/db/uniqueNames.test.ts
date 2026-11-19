@@ -227,7 +227,7 @@ describe('同一个工作区里不许重名 (P9-1)', () => {
 
       await useThreadsStore.getState().moveMany([moving.id], b.id);
 
-      expect(messages()).toEqual(['同一个工作区里已经有叫「Flux」的项目了，这个改叫「Flux 2」']);
+      expect(messages()).toEqual(['这个工作区里已经有叫「Flux」的项目了，所以这个已改名为「Flux 2」。']);
       expect((await listAllThreads()).find((t) => t.id === moving.id)?.title).toBe('Flux 2');
     });
 
@@ -239,7 +239,7 @@ describe('同一个工作区里不许重名 (P9-1)', () => {
 
       await useWorkspacesStore.getState().move(loose.id, parent.id);
 
-      expect(messages()).toEqual(['同一层已经有叫「文书」的工作区了，这个改叫「文书 2」']);
+      expect(messages()).toEqual(['这里已经有叫「文书」的工作区了，所以这个已改名为「文书 2」。']);
     });
 
     it('改名走的那条路不说（打字时每 200ms 存一次，停顿不该弹提示）', async () => {

@@ -47,7 +47,7 @@ export default function RefBlockItem({ block, readOnly, onDelete }: Props) {
     >
       <div className="flex items-center gap-2 text-[10px] text-muted">
         <time className="font-mono">{formatBlockTime(block.createdAt)}</time>
-        <span className="text-muted">{t('引用项目')}</span>
+        <span className="text-muted">{t('引用的项目')}</span>
         {!readOnly && onDelete && (
           <div
             className={`ml-auto transition-opacity ${

@@ -41,7 +41,7 @@ export const ENGINE_MODELS: Record<EngineKind, readonly string[]> = {
 
 /** The one sentence codex gets instead of a picker (Ocean 2026-08-26, 乙). */
 export const CODEX_NO_MODELS =
-  'codex 的模型名由它自己的服务端说了算，本地校验不了，所以 Spool 不给单子——用它账号里的默认模型跑。';
+  'codex 的模型名称来自它自己的服务器，本地无法查询，所以 Spool 不提供模型列表——会直接使用你 codex 账号的默认模型运行。';
 
 /** Which settings key holds this engine's chosen model. Two engines, two catalogues, two
  *  keys — they share no names, so one key could not hold both.

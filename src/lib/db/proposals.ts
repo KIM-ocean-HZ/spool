@@ -74,7 +74,7 @@ export interface ProposalBatch {
  * fact the user's own words — swapping "held too high" for "held too low". The wording is
  * what lets the model see through the label, so it cannot be dropped.
  */
-export const passageSource = (client: string): string => `${client || 'MCP'} — ${t('用户原文')}`;
+export const passageSource = (client: string): string => `${client || 'MCP'} — ${t('你自己的段落')}`;
 
 interface BatchRow {
   id: string;

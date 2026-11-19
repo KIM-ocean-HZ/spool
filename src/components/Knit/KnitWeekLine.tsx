@@ -51,16 +51,16 @@ export default function KnitWeekLine() {
   };
 
   return (
-    <div className="mt-3 flex items-center gap-2.5 border-t border-line pt-2" aria-label={t('这一周织的布')}>
+    <div className="mt-3 flex items-center gap-2.5 border-t border-line pt-2" aria-label={t('本周编织')}>
       <span title={perDay.map((n, i) => `${dayName(i)} ${n}`).join(' · ')} className="flex-none">
         <WeekSwatch perDay={perDay} today={todayIndex} />
       </span>
       <p className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] text-ink-2">
-        <span>{t('这周织了 {n} 针，织好 {m} 块布', { n: thisWeek, m: patches })}</span>
+        <span>{t('本周编织：{n} 针，{m} 块织片', { n: thisWeek, m: patches })}</span>
         {made.length > 0 && (
           <>
             <span className="text-muted">·</span>
-            <span>{t('织成了')}</span>
+            <span>{t('织成')}</span>
             {made.map((r, i) => (
               <span key={r.at} className="inline-flex items-center">
                 <KnitItemArt id={r.item} made size={18} />

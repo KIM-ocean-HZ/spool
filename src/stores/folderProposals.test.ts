@@ -119,7 +119,7 @@ describe('AI 提议连文件夹：卡片和那几个按钮 (P15-2)', () => {
     expect(calls[0]).toEqual(['folder_set_state_files', { workspaceId: wsId, stateFiles: ['README.md', 'plans/HANDOFF_*.md'] }]);
     expect(calls[1]).toEqual(['folder_set_primary', { workspaceId: wsId, threadId: mainId }]);
     expect(left()).toEqual([]);
-    expect(useToastStore.getState().toasts.map((x) => x.message)).toContain(t('「{ws}」的现状文件换好了。', { ws: '论文' }));
+    expect(useToastStore.getState().toasts.map((x) => x.message)).toContain(t('「{ws}」的现状文件已更改。', { ws: '论文' }));
 
     calls.length = 0;
     sqlite.exec("UPDATE folders SET path = '/Users/a/elsewhere'");
@@ -127,6 +127,6 @@ describe('AI 提议连文件夹：卡片和那几个按钮 (P15-2)', () => {
     await useProposalsStore.getState().approveFolderStateFiles('p2');
     expect(calls.map(([cmd]) => cmd)).not.toContain('folder_set_state_files');
     expect(left()).toEqual(['p2']);
-    expect(useToastStore.getState().toasts.map((x) => x.message)).toContain(t('「{ws}」现在没连着这个文件夹了，没有换。', { ws: '论文' }));
+    expect(useToastStore.getState().toasts.map((x) => x.message)).toContain(t('「{ws}」已不再关联这个文件夹，未做任何改动。', { ws: '论文' }));
   });
 });

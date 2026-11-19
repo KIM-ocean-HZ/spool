@@ -132,7 +132,7 @@ export default function CitationLine({ refBlockId, refKind, fromThreadId }: Prop
   // 「引用的块已删除」用的就是它），⛔ 别再发明第二个。
   const verb =
     refKind === 'supersedes'
-      ? t('整条取代了')
+      ? t('整条替换了')
       : refKind === 'corrects'
         ? t('更正了其中一处：')
         : t('引用了');
@@ -146,7 +146,7 @@ export default function CitationLine({ refBlockId, refKind, fromThreadId }: Prop
       <div className="mt-1.5 flex items-baseline gap-1.5 font-ui text-[11px] text-muted">
         <span aria-hidden="true">↩</span>
         {missingVerb && <span className="shrink-0">{missingVerb}</span>}
-        <span className="italic">{t('引用的块已删除')}</span>
+        <span className="italic">{t('引用的块已不存在')}</span>
       </div>
     );
   }
@@ -175,7 +175,7 @@ export default function CitationLine({ refBlockId, refKind, fromThreadId }: Prop
           e.stopPropagation();
           jump();
         }}
-        title={t('点一下跳到那一块')}
+        title={t('点击跳转到该块')}
         className="flex min-w-0 items-baseline gap-1.5 text-left transition-colors hover:text-accent"
       >
         {/* DESIGN_MCP_WRITE_ROLE §9.5-3: the number was the one thing missing. Ocean hit
@@ -208,7 +208,7 @@ export default function CitationLine({ refBlockId, refKind, fromThreadId }: Prop
                 所以带理由的那一句前面加一个「因为」记号，`title` 也说清是谁写的。 */}
             <span
               className="min-w-0 truncate text-ink-2"
-              title={cited.anchorIsWhy ? t('AI 写的：为什么引这一块') : undefined}
+              title={cited.anchorIsWhy ? t('AI 写的：为什么引用这一块') : undefined}
             >
               {cited.anchorIsWhy && (
                 <span aria-hidden="true" className="mr-1 opacity-50">
@@ -225,7 +225,7 @@ export default function CitationLine({ refBlockId, refKind, fromThreadId }: Prop
               ·
             </span>
             <span className="max-w-[45%] shrink-0 truncate text-muted">
-              {elsewhere ? t('在〈{title}〉', { title: elsewhere }) : t('在别的项目里')}
+              {elsewhere ? t('在「{title}」中', { title: elsewhere }) : t('在另一个项目中')}
             </span>
           </>
         )}

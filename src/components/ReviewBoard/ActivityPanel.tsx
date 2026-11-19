@@ -90,7 +90,7 @@ export default function ActivityPanel() {
     : readout.kind === 'value'
       ? `${dayLabel(readout.key, 'short')} · ${minutesText(readout.ms)}`
       : readout.kind === 'none'
-        ? `${dayLabel(readout.key, 'short')} · ${t('没有记录')}`
+        ? `${dayLabel(readout.key, 'short')} · ${t('无记录')}`
         : `${dayLabel(readout.key, 'short')} · ${t('还没到')}`;
 
   // A full minute of focus is the floor of the scale, so a two-minute day is not drawn as a wall.
@@ -98,7 +98,7 @@ export default function ActivityPanel() {
 
   const SEGMENTS = [
     { key: 'capture', label: t('捕捉的'), color: 'var(--activity-capture)' },
-    { key: 'self', label: t('自己写的'), color: 'var(--activity-self)' },
+    { key: 'self', label: t('你写的@legend'), color: 'var(--activity-self)' },
     { key: 'ai', label: t('AI 写回的'), color: 'var(--activity-ai)' },
   ] as const;
 
@@ -114,8 +114,8 @@ export default function ActivityPanel() {
       </button>
       <div
         className="flex h-2 min-w-0 flex-1 items-stretch"
-        title={t('捕捉的 {a} · 自己写的 {b} · AI 写回的 {c}', { a: r.capture, b: r.self, c: r.ai })}
-        aria-label={t('捕捉的 {a} · 自己写的 {b} · AI 写回的 {c}', { a: r.capture, b: r.self, c: r.ai })}
+        title={t('捕捉的 {a} · 你写的 {b} · AI 写回的 {c}', { a: r.capture, b: r.self, c: r.ai })}
+        aria-label={t('捕捉的 {a} · 你写的 {b} · AI 写回的 {c}', { a: r.capture, b: r.self, c: r.ai })}
       >
         <div className="flex gap-[2px]" style={{ width: `${(r.total / maxRow) * 100}%` }}>
           {SEGMENTS.filter((s) => r[s.key] > 0).map((s, i, all) => (
@@ -132,21 +132,21 @@ export default function ActivityPanel() {
   );
 
   return (
-    <section aria-label={t('活动')} className="mb-6 rounded-md border border-line px-4 py-3">
+    <section aria-label={t('动态')} className="mb-6 rounded-md border border-line px-4 py-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xs font-medium text-ink-2">{t('活动')}</h2>
+        <h2 className="text-xs font-medium text-ink-2">{t('动态')}</h2>
         <span
           className="flex items-center gap-1 text-[11px] text-muted"
-          title={t('专注时间 = 你在电脑前（15 分钟内动过键盘或鼠标）的时间，和休息提醒是同一个计时；不是在某个项目上花的时间。')}
+          title={t('专注时间 = 坐在电脑前的时间（15 分钟内有键盘或鼠标操作）——和休息提醒用的是同一个计时器，不是花在某个具体项目上的时间。')}
         >
           <Info size={11} className="flex-none" />
-          {t('这一周')}
+          {t('本周')}
         </span>
       </div>
 
       <div className="mt-2 flex items-end justify-between gap-6">
         <div className="min-w-0">
-          <div className="text-[11px] text-muted">{t('平均每天专注')}</div>
+          <div className="text-[11px] text-muted">{t('日均专注时间')}</div>
           {average === null ? (
             <div className="mt-1 text-[48px] font-semibold leading-none text-muted">—</div>
           ) : (
@@ -167,7 +167,7 @@ export default function ActivityPanel() {
           <div className="mb-1 h-4 text-right text-[11px] text-ink-2 first-letter:uppercase" aria-live="polite">
             {readoutText}
           </div>
-          <div className="flex items-end gap-[10px] border-b border-line" style={{ height: BAR_AREA }} role="img" aria-label={t('每天专注多久')}>
+          <div className="flex items-end gap-[10px] border-b border-line" style={{ height: BAR_AREA }} role="img" aria-label={t('每日专注时间')}>
             {week.map((d: DayFocus, i) => (
               <div
                 key={d.key}
@@ -209,7 +209,7 @@ export default function ActivityPanel() {
 
       <div className="mt-4">
         {shown.length === 0 ? (
-          <p className="text-xs text-muted">{t('这一周还没有加过块。')}</p>
+          <p className="text-xs text-muted">{t('本周没有新增块。')}</p>
         ) : (
           <>
             <ul className="space-y-1.5">
@@ -240,7 +240,7 @@ export default function ActivityPanel() {
 
       {due.length > 0 && (
         <p className="mt-3 border-t border-line pt-2 text-[11px] text-ink-2">
-          <span className="text-muted">{t('到期：')}</span>
+          <span className="text-muted">{t('截止日期：')}</span>
           {due.map(({ thread, days: n }, i) => (
             <span key={thread.id}>
               {i > 0 && <span className="text-muted"> · </span>}
@@ -252,7 +252,7 @@ export default function ActivityPanel() {
                 {thread.title.trim() || t('（无标题）')}
               </button>{' '}
               <span style={{ color: n < 0 ? 'var(--urgent)' : n === 0 ? 'var(--status-parked)' : undefined }}>
-                {n < 0 ? t('逾期{n}天', { n: -n }) : n === 0 ? t('今天到期') : t('还有 {n} 天', { n })}
+                {n < 0 ? t('已逾期 {n} 天', { n: -n }) : n === 0 ? t('今天截止') : t('剩 {n} 天', { n })}
               </span>
             </span>
           ))}

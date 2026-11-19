@@ -71,7 +71,7 @@ export default function CorrectionNote({ correction, quote, onRemove }: Props) {
             // ⚠️ 2026-08-25（Ocean）：它现在**把这条更正整块删掉**，不再只是解开关系 ——
             // 解开之后剩下的那一块（内容就是「这句话应该是……」）脱离了它划的那一句就没人
             // 读得懂，Ocean 的原话是「直接消失」。⛔ 所以这句提示必须说清删的是什么、怎么回来。
-            title={t('取消这条更正（这一块会一起删掉，⌘Z 拿得回来）')}
+            title={t('取消这条更正——对应的更正块也会一并删除（按 ⌘Z 可恢复）')}
             className="ml-auto shrink-0 transition-colors hover:text-accent"
           >
             {t('取消更正')}
@@ -84,7 +84,7 @@ export default function CorrectionNote({ correction, quote, onRemove }: Props) {
           「点一次、记住、再点一次、再比对」。 */}
       {quote?.trim() && (
         <div className="mb-1 font-ui text-[11px] leading-snug text-muted">
-          <span className="opacity-70">{t('划的是：')}</span>
+          <span className="opacity-70">{t('针对：')}</span>
           <span className="text-ink-2">{q(quote)}</span>
         </div>
       )}

@@ -25,11 +25,11 @@ export default function RoadPicker({
   const update = useSettingsStore((s) => s.update);
   const road = routeFor(preferred, roads);
   if (road === null) return null;
-  const label = (k: 'cli' | 'api') => (k === 'cli' ? t('本机 CLI') : 'API');
+  const label = (k: 'cli' | 'api') => (k === 'cli' ? t('本地 CLI') : 'API');
   return (
     // DISCOVERED-20261112-15: one line, always — next to a long note it used to wrap 「Local CLI」 in two.
     <span className="flex flex-none items-center gap-1.5 whitespace-nowrap">
-      <span className="text-xs text-muted">{t('用')}</span>
+      <span className="text-xs text-muted">{t('使用')}</span>
       {roads.cli && roads.api ? (
         <span className="inline-flex overflow-hidden rounded border border-line">
           {(['cli', 'api'] as const).map((k) => (

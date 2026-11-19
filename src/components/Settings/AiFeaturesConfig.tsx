@@ -19,7 +19,7 @@ export default function AiFeaturesConfig() {
       <div className="min-w-0">
         <div className="text-sm text-ink">{t('显示 AI 功能')}</div>
         <div className="mt-0.5 text-xs text-muted">
-          {t('关掉之后，所有要用 AI 的按钮和锁都藏起来，每周自动回顾和夜里的自动压缩也不跑；已经写好的回顾、AI 写的块照旧在。')}
+          {t('关闭后，所有调用 AI 的按钮——以及所有锁定图标——都会隐藏，每周自动回顾和每晚自动压缩也会停止运行。已生成的周回顾和 AI 写下的块都会原样保留。')}
         </div>
       </div>
       <Toggle checked={on} onChange={(v) => void update({ aiEngineActionsEnabled: v })} />

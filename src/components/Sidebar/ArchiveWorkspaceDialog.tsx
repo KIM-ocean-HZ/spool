@@ -37,7 +37,7 @@ export default function ArchiveWorkspaceDialog() {
 
   if (!archivingId || !plan) return null;
 
-  const name = workspaces.find((w) => w.id === archivingId)?.title.trim() || t('未命名');
+  const name = workspaces.find((w) => w.id === archivingId)?.title.trim() || t('无标题');
   const close = (): void => setArchiving(null);
   const onConfirm = async (): Promise<void> => {
     close();
@@ -57,19 +57,19 @@ export default function ArchiveWorkspaceDialog() {
         <div className="space-y-2 px-5 py-4 text-sm text-ink-2">
           <p className="font-serif text-lg text-ink">{t('归档「{name}」', { name })}</p>
           <p>{t('这会把 {n} 个项目标为完成，结论留空。', { n: plan.toComplete.length })}</p>
-          <p>{t('工作区会移到左栏最底下的「归档」里。按 ⌘Z 可以撤回。')}</p>
+          <p>{t('这个工作区会移到侧边栏底部的「归档」里。按 ⌘Z 可撤销。')}</p>
           {plan.captureFrom &&
             (plan.captureTo || plan.captureNewIn ? (
               <p>
                 {/* DISCOVERED-20261112-7: to 「未分类」 — the one there is, or a new one under that name. */}
-                {t('捕捉目标会从「{from}」换到「{to}」。', {
+                {t('捕捉目标将从「{from}」切换到「{to}」。', {
                   from: plan.captureFrom.title.trim() || t('无标题'),
                   to: plan.captureTo ? plan.captureTo.title.trim() || t('无标题') : t('未分类'),
                 })}
               </p>
             ) : (
               <p>
-                {t('没有别的没完成的项目，捕捉目标仍留在「{from}」。', {
+                {t('没有其他未完成的项目了，捕捉目标仍留在「{from}」。', {
                   from: plan.captureFrom.title.trim() || t('无标题'),
                 })}
               </p>

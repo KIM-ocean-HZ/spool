@@ -148,7 +148,7 @@ export default function MergeToolbar({ threadId }: Props) {
       });
     } catch (e) {
       console.error('[forward] duplicate check failed', e);
-      toast.error(t('查重没做成，这次没有复制'));
+      toast.error(t('无法查重——未复制任何内容'));
       return;
     }
     const same = hits.filter((h) => h.same);
@@ -182,7 +182,7 @@ export default function MergeToolbar({ threadId }: Props) {
       }
       const sameIds = same.map((h) => h.blockId);
       if (pairs.length + sameIds.length === 0) {
-        toast.notice(t('一块都没复制：{k} 块都跳过了', { k: skipped.size }));
+        toast.notice(t('未复制任何内容——已跳过这 {k} 个', { k: skipped.size }));
         return;
       }
       setAsking({ picked, pairs, sameIds, copied: pairs.length, skipped: skipped.size });
@@ -213,15 +213,15 @@ export default function MergeToolbar({ threadId }: Props) {
       setAsking(null);
       const target = targetLabel(picked);
       if (moved > 0 && deleted > 0) {
-        toast.notice(t('已移动 {n} 个块到「{target}」，原项目里 {d} 块重复的已删掉', { n: moved, target, d: deleted }));
+        toast.notice(t('已将 {n} 个块移动到「{target}」；已从当前项目删除 {d} 个重复块', { n: moved, target, d: deleted }));
       } else if (moved > 0) {
-        toast.notice(t('已移动 {n} 个块到「{target}」', { n: moved, target }));
+        toast.notice(t('已将 {n} 个块移动到「{target}」', { n: moved, target }));
       } else if (deleted > 0) {
-        toast.notice(t('原项目里 {d} 块重复的已删掉', { d: deleted }));
+        toast.notice(t('已从当前项目删除 {d} 个重复块', { d: deleted }));
       }
     } catch (e) {
       console.error('[forward] move failed', e);
-      toast.error(t('没移动成：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('移动失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       setWorking(false);
     }
@@ -237,13 +237,13 @@ export default function MergeToolbar({ threadId }: Props) {
         <div className="pointer-events-auto flex max-w-[620px] flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-line-strong bg-paper px-3 py-1.5 text-[12px] font-ui text-ink shadow-md">
           <span className="text-muted">
             {asking.skipped > 0
-              ? t('已复制 {n} 个块到「{target}」，{k} 块重复，已跳过', { n: asking.copied, target, k: asking.skipped })
-              : t('已复制 {n} 个块到「{target}」', { n: asking.copied, target })}
+              ? t('已复制 {n} 个块到「{target}」，跳过 {k} 个重复块', { n: asking.copied, target, k: asking.skipped })
+              : t('已把 {n} 个块复制到「{target}」', { n: asking.copied, target })}
           </span>
-          <span>{t('原项目里的这 {m} 块要删掉吗？（删掉就等于移动）', { m })}</span>
+          <span>{t('从当前项目中删除这 {m} 个块？（删除即视为移动）', { m })}</span>
           {cited > 0 && (
             <span className="text-muted">
-              {t('其中 {r} 块被别的块引用着，删掉后那些引用会指向一块不存在的块。', { r: cited })}
+              {t('其中 {r} 个有其他块在引用——删除后，这些引用会指向不存在的块。', { r: cited })}
             </span>
           )}
           <span className="flex items-center gap-1">
@@ -254,7 +254,7 @@ export default function MergeToolbar({ threadId }: Props) {
               className={`${btn} hover:bg-paper-2`}
               style={{ color: 'var(--urgent)' }}
             >
-              {t('删掉原块')}
+              {t('删除原块')}
             </button>
             {cited > 0 && (
               <button
@@ -298,14 +298,14 @@ export default function MergeToolbar({ threadId }: Props) {
         {review && (
           <div className="absolute bottom-full left-1/2 mb-2 w-[460px] -translate-x-1/2 rounded-lg border border-line-strong bg-paper p-3 shadow-md">
             <div className="text-ink">
-              {t('这 {n} 块和「{target}」里已有的很像，一条一条选：', {
+              {t('这 {n} 个块与「{target}」中已有的块相似。请逐个选择：', {
                 n: review.similar.length,
                 target: targetLabel(review.picked),
               })}
             </div>
             {review.same.length > 0 && (
               <div className="mt-0.5 text-[11px] text-muted">
-                {t('另有 {k} 块和那里的一模一样，会直接跳过。', { k: review.same.length })}
+                {t('另外 {k} 个与那里的块完全相同，将自动跳过。', { k: review.same.length })}
               </div>
             )}
             <ul className="mt-2 max-h-[240px] space-y-2 overflow-y-auto">
@@ -330,7 +330,7 @@ export default function MergeToolbar({ threadId }: Props) {
                   <li key={h.blockId} className="rounded-md border border-line px-2 py-1.5 text-[11px]">
                     <div className="truncate text-ink-2">{oneLine(imageLinesAsText(mine?.content ?? '', t('图片')))}</div>
                     <div className="mt-0.5 truncate text-muted">
-                      {t('像那里的 #{seq}：', { seq: h.matchSeq ?? '?' })}
+                      {t('与那里的 #{seq} 相似：', { seq: h.matchSeq ?? '?' })}
                       {oneLine(imageLinesAsText(h.matchContent, t('图片')))}
                     </div>
                     <div className="mt-1 flex gap-1">
@@ -338,7 +338,7 @@ export default function MergeToolbar({ threadId }: Props) {
                         {t('跳过')}
                       </button>
                       <button type="button" onClick={() => choose(false)} className={pill(!skipping)}>
-                        {t('照样复制')}
+                        {t('仍然复制')}
                       </button>
                     </div>
                   </li>
@@ -370,7 +370,7 @@ export default function MergeToolbar({ threadId }: Props) {
         <span className="h-3 w-px bg-line" />
         {confirmingMerge ? (
           <span className="flex items-center gap-1.5">
-            <span className="text-ink">{t('合并 {n} 个为一个？可 ⌘Z 撤销', { n: count })}</span>
+            <span className="text-ink">{t('把 {n} 个块合并成一块？按 ⌘Z 可撤销', { n: count })}</span>
             <button
               type="button"
               onClick={() => void handleMerge()}
@@ -383,7 +383,7 @@ export default function MergeToolbar({ threadId }: Props) {
               onClick={() => setConfirmingMerge(false)}
               className="rounded-full px-2 py-0.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
             >
-              {t('再想想')}
+              {t('暂不')}
             </button>
           </span>
         ) : (
@@ -399,10 +399,10 @@ export default function MergeToolbar({ threadId }: Props) {
                 ? 'text-accent hover:bg-accent/10'
                 : 'cursor-not-allowed text-muted'
             }`}
-            title={canMerge ? t('合并所选 block') : t('至少选择两个 block 才能合并')}
+            title={canMerge ? t('合并选中的块') : t('至少选中 2 个块才能合并')}
           >
             <Merge size={12} />
-            {merging ? t('合并中…') : t('合并')}
+            {merging ? t('正在合并…') : t('合并')}
           </button>
         )}
         <button
@@ -411,14 +411,14 @@ export default function MergeToolbar({ threadId }: Props) {
           className={`flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors ${
             pickerOpen ? 'bg-accent/10 text-accent' : 'text-ink hover:bg-paper-2'
           }`}
-          title={t('复制所选 block 到另一个项目')}
+          title={t('把选中的块复制到其他项目')}
         >
           <Copy size={12} />
           {t('复制到…')}
         </button>
         {confirmingDelete ? (
           <span className="flex items-center gap-1.5">
-            <span className="text-ink">{t('删除 {n} 个块？⌘Z 可逐个撤回', { n: count })}</span>
+            <span className="text-ink">{t('删除这 {n} 个块？按 ⌘Z 可逐条恢复', { n: count })}</span>
             <button
               type="button"
               onClick={() => void handleDelete()}
@@ -432,7 +432,7 @@ export default function MergeToolbar({ threadId }: Props) {
               onClick={() => setConfirmingDelete(false)}
               className="rounded-full px-2 py-0.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
             >
-              {t('再想想')}
+              {t('暂不')}
             </button>
           </span>
         ) : (
@@ -446,10 +446,10 @@ export default function MergeToolbar({ threadId }: Props) {
             className={`flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors ${
               deleting ? 'cursor-not-allowed text-muted' : 'text-muted hover:bg-paper-2 hover:text-ink'
             }`}
-            title={t('删除所选 block')}
+            title={t('删除选中的块')}
           >
             <Trash2 size={12} />
-            {deleting ? t('删除中…') : t('删除')}
+            {deleting ? t('正在删除…') : t('删除')}
           </button>
         )}
         <button

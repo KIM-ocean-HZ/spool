@@ -105,11 +105,11 @@ export default function WorkspaceStale({
       <header className="flex flex-none items-center justify-between gap-3 border-b border-line px-5 py-2">
         <div className="min-w-0 text-[11px] text-muted">
           {folder
-            ? t('查整个〈{ws}〉，连着的文件夹（{folder}）一起带上：哪些旧块被别的块或仓库推翻了，哪些项目看起来已经结束了，哪些跟进的前提没了，摘要还对不对得上。你不点按钮，库里一个字都不动。', {
+            ? t('把整个〈{ws}〉和它关联的文件夹（{folder}）放在一起检查：哪些旧块被后来的块或仓库内容推翻了、哪些项目看起来已经完成、哪些跟进的前提已经失效，以及各项目的摘要还对不对得上。在你点击确认前，资料库里的任何东西都不会被改动。', {
                 ws: wsTitle,
                 folder: folder.name,
               })
-            : t('查整个〈{ws}〉：哪些旧块已经被别的块整条取代了（可以跨项目），哪些项目看起来已经结束了。你不点按钮，库里一个字都不动。', {
+            : t('检查整个「{ws}」：看看哪些旧块已经被别的块整条替换（跨项目也算），以及哪些项目看起来已经完成。只要你不点按钮，资料库里的任何东西都不会改动。', {
                 ws: wsTitle,
               })}
         </div>
@@ -117,19 +117,19 @@ export default function WorkspaceStale({
 
       {session?.outcome?.ok && (
         <div className="flex flex-none flex-wrap items-center gap-x-5 gap-y-1 border-b border-line px-5 py-2 text-[11px]">
-          <Stat label={t('发了')} value={t('{n} 个项目', { n: session.projects.length })} />
-          <Stat label={t('找到')} value={t('{n} 条', { n: found })} />
-          {found > 0 && <Stat label={t('还没决定')} value={t('{n} 条', { n: left })} />}
-          <Stat label={t('用时')} value={`${Math.round(session.outcome.ms / 1000)}s`} />
+          <Stat label={t('已发送')} value={t('{n} 个项目', { n: session.projects.length })} />
+          <Stat label={t('已找到')} value={t('{n} 条', { n: found })} />
+          {found > 0 && <Stat label={t('待决定')} value={t('{n} 条', { n: left })} />}
+          <Stat label={t('耗时')} value={`${Math.round(session.outcome.ms / 1000)}s`} />
           {/* DISCOVERED-20261112-5：本机 CLI 不按次计费，那一格不写。 */}
           {!session.outcome.viaCli && (
             <Stat
-              label={t('花费')}
+              label={t('费用')}
               value={cost ? `${cost.cacheUnknown ? '≤ ' : ''}${formatYuan(cost.yuan, lang)}` : '—'}
             />
           )}
           {session.auto && (
-            <span className="text-muted">{t('每月自动查的（{d}）', { d: monthDay(session.startedAt) })}</span>
+            <span className="text-muted">{t('每月自动检查（{d}）', { d: monthDay(session.startedAt) })}</span>
           )}
         </div>
       )}
@@ -152,13 +152,13 @@ export default function WorkspaceStale({
           <>
             {session.already > 0 && (
               <div className="mb-2 text-[11px] text-muted">
-                {t('另有 {n} 条你已经处理过了 —— 库里记着，这里不再问一遍。', { n: session.already })}
+                {t('还有 {n} 处已经处理过了——你的资料库里已经有记录，所以这里不再重复询问。', { n: session.already })}
               </div>
             )}
             {session.blocks.length > 0 && (
               <section className="mb-4">
                 <h3 className="mb-1.5 text-[11px] font-medium text-ink-2">
-                  {t('被取代的旧块（{n}）', { n: session.blocks.length })}
+                  {t('已替换的块（{n}）', { n: session.blocks.length })}
                 </h3>
                 <ul className="space-y-2">
                   {session.blocks.map((p, i) => {
@@ -168,7 +168,7 @@ export default function WorkspaceStale({
                     const byL = label(p.by);
                     const correctedNote =
                       live && alreadyCorrects(live[p.stale.blockId], live[p.by.blockId])
-                        ? t('库里已经记着 {by} 更正了 {old}。再点「更正一处」只会把引文重写一遍；想让 {old} 不再进打包，点「整条取代」。', {
+                        ? t('资料库里已经记录了 {by} 更正 {old}。再次点击「更正一处」只会重写引文；如果想让打包时不再带上 {old}，请点击「整条替换」。', {
                             by: byL,
                             old: oldL,
                           })
@@ -183,24 +183,24 @@ export default function WorkspaceStale({
                             {oldL} → {same ? `#${p.by.seq}` : byL}
                           </span>
                           <span className="min-w-0 flex-1 text-ink-2">{p.why}</span>
-                          {p.retyped && <span className="flex-none text-muted/70">{t('（引文的标点被重打过）')}</span>}
+                          {p.retyped && <span className="flex-none text-muted/70">{t('（引文里的标点符号重新输入过）')}</span>}
                         </div>
                         <div className="mt-1.5 space-y-1 text-ink-2">
                           <div>
-                            <span className="text-muted">{t('旧的 {b} 里：', { b: oldL })}</span>{q(p.quoteStale)}
+                            <span className="text-muted">{t('在较旧的 {b} 中：', { b: oldL })}</span>{q(p.quoteStale)}
                           </div>
                           <div>
-                            <span className="text-muted">{t('新的 {b} 里：', { b: byL })}</span>{q(p.quoteNew)}
+                            <span className="text-muted">{t('在较新的 {b} 中：', { b: byL })}</span>{q(p.quoteNew)}
                           </div>
                         </div>
                         {!done && correctedNote && <div className="mt-1.5 text-muted">{correctedNote}</div>}
                         {done ? (
                           <div className="mt-1.5 text-muted">
                             {done === 'merge'
-                              ? t('已更正一处：两块都留着，{by} 上记了一句「它更正了 {old}」。', { by: byL, old: oldL })
+                              ? t('已更正一处：两个块都会保留，且 {by} 上会附带一条说明，注明它更正了 {old}。', { by: byL, old: oldL })
                               : done === 'retire'
-                                ? t('已换：以后打包只带 {by}，{old} 不再放进去。', { by: byL, old: oldL })
-                                : t('这一条没动。')}
+                                ? t('已替换：之后打包只带 {by}，不再包含 {old}。', { by: byL, old: oldL })
+                                : t('已保持原样。')}
                           </div>
                         ) : (
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -208,7 +208,7 @@ export default function WorkspaceStale({
                               label={t('更正一处')}
                               hint={
                                 correctedNote ??
-                                t('两块都留着，只在 {by} 上记一句「它更正了 {old}」。打包的时候两块还是都在，不会因此变短。', {
+                                t('两个块都会保留，只是在 {by} 上加一条说明，注明它更正了 {old}。打包时依然两个都带，所以内容不会变短。', {
                                   by: byL,
                                   old: oldL,
                                 })
@@ -216,14 +216,14 @@ export default function WorkspaceStale({
                               onClick={() => void decide(workspaceId, `b${i}`, 'merge')}
                             />
                             <Choice
-                              label={t('整条取代')}
+                              label={t('整条替换')}
                               hint={
                                 p.grows
-                                  ? t('以后打包只带 {by}，{old} 不再放进去（它没被删，还在原来的项目里，也搜得到）。⚠️ {old} 很短：拿掉它之后打包出来反而会多几个字 —— 顶上去的那句「这一块已经被整条取代」比它本身还长。', {
+                                  ? t('从现在起，打包时只带 {by}，不再包含 {old}（它不会删掉——依然留在原项目中，也照样能搜到）。⚠️ {old} 本身很短：把它排除掉反而会让打包结果略微变长，因为用来占位的「已替换」说明行比这个块本身还要长。', {
                                       by: byL,
                                       old: oldL,
                                     })
-                                  : t('以后打包只带 {by}，{old} 不再放进去（它没被删，还在原来的项目里，也搜得到）。', {
+                                  : t('从现在起，打包时只带 {by}，不再包含 {old}（它不会删掉——依然留在原项目中，也照样能搜到）。', {
                                       by: byL,
                                       old: oldL,
                                     })
@@ -231,8 +231,8 @@ export default function WorkspaceStale({
                               onClick={() => void decide(workspaceId, `b${i}`, 'retire')}
                             />
                             <Choice
-                              label={t('不动')}
-                              hint={t('这两块保持原样，库里一个字都不改，这一条从单子上划掉。')}
+                              label={t('保持原样')}
+                              hint={t('两个块都保持原样，资料库里不会有任何改动，这一行会划掉。')}
                               onClick={() => void decide(workspaceId, `b${i}`, 'keep')}
                             />
                           </div>
@@ -246,7 +246,7 @@ export default function WorkspaceStale({
             {session.projectItems.length > 0 && (
               <section>
                 <h3 className="mb-1.5 text-[11px] font-medium text-ink-2">
-                  {t('可能已经结束的项目（{n}）', { n: session.projectItems.length })}
+                  {t('可能已完成的项目（{n}）', { n: session.projectItems.length })}
                 </h3>
                 <ul className="space-y-2">
                   {session.projectItems.map((p, i) => {
@@ -260,35 +260,35 @@ export default function WorkspaceStale({
                       >
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                           <span className="font-medium text-ink">
-                            {t('〈{name}〉看起来已经结束了', { name: name(p.threadId) })}
+                            {t('「{name}」看起来已经完成', { name: name(p.threadId) })}
                           </span>
                           <span className="min-w-0 flex-1 text-ink-2">{p.why}</span>
-                          {p.retyped && <span className="flex-none text-muted/70">{t('（引文的标点被重打过）')}</span>}
+                          {p.retyped && <span className="flex-none text-muted/70">{t('（引文里的标点符号重新输入过）')}</span>}
                         </div>
                         <div className="mt-1.5 space-y-1 text-ink-2">
                           <div>
-                            <span className="text-muted">{t('它自己的原话：')}</span>{q(p.quoteOld)}
+                            <span className="text-muted">{t('项目原文写道：')}</span>{q(p.quoteOld)}
                           </div>
                           <div>
-                            <span className="text-muted">{t('{b} 里：', { b: label(p.by) })}</span>{q(p.quoteNew)}
+                            <span className="text-muted">{t('在 {b} 中：', { b: label(p.by) })}</span>{q(p.quoteNew)}
                           </div>
                         </div>
                         {gone ? (
-                          <div className="mt-1.5 text-muted">{t('这个项目已经不在了。')}</div>
+                          <div className="mt-1.5 text-muted">{t('那个项目已不存在。')}</div>
                         ) : finished ? (
-                          <div className="mt-1.5 text-muted">{t('已标完成。')}</div>
+                          <div className="mt-1.5 text-muted">{t('已标为完成。')}</div>
                         ) : kept ? (
-                          <div className="mt-1.5 text-muted">{t('这一条没动。')}</div>
+                          <div className="mt-1.5 text-muted">{t('已保持原样。')}</div>
                         ) : (
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
                             <Choice
-                              label={t('标完成')}
-                              hint={t('打开和项目顶上「完成」同一个面板，可以顺手写一句结论。以后要接着做，重新打开就行；一个工作区的项目全标完成，它会自己进归档。')}
+                              label={t('标为完成')}
+                              hint={t('会打开与项目顶部「完成」按钮相同的面板，你可以在里面顺手写一句结论。以后想继续做，重新打开就行；当工作区里的所有项目都完成后，整个工作区会自动移入归档。')}
                               onClick={() => setCompleting(p.threadId)}
                             />
                             <Choice
-                              label={t('不动')}
-                              hint={t('这个项目保持原样，这一条从单子上划掉。')}
+                              label={t('保持原样')}
+                              hint={t('项目保持原样，这一行会划掉。')}
                               onClick={() => void decide(workspaceId, `p${i}`, 'keep')}
                             />
                           </div>
@@ -314,58 +314,58 @@ export default function WorkspaceStale({
           <div className="flex min-h-full items-center justify-center px-6 py-4 text-center text-[12px] leading-relaxed text-muted">
             {running ? (
               <div className="space-y-1">
-                <div className="text-ink-2">{t('正在查…')}</div>
-                <div>{t('已经等了 {n} 秒（最长等 {max} 秒）', { n: elapsed, max: timeoutSecs })}</div>
+                <div className="text-ink-2">{t('正在检查…')}</div>
+                <div>{t('已等待 {n} 秒（超过 {max} 秒会放弃）', { n: elapsed, max: timeoutSecs })}</div>
               </div>
             ) : session?.tooBig ? (
               <div className="max-w-md space-y-1">
                 <div className="text-ink-2">
-                  {t('这个工作区一共约 {a} 万字，超过一次能发的 {b} 万字，所以这一次没有发。', {
+                  {t('这个工作区大约有 {a} 万字——超过了单次检查 {b} 万字的上限——所以这次没有发送。', {
                     a: tenThousands(session.tooBig.chars),
                     b: tenThousands(session.tooBig.cap),
                     ac: session.tooBig.chars.toLocaleString('en'),
                     bc: session.tooBig.cap.toLocaleString('en'),
                   })}
                 </div>
-                <div>{t('可以先只查这个项目，或者把已经做完的项目标完成。')}</div>
-                {session.auto && <div>{t('每月自动查的（{d}）', { d: monthDay(session.startedAt) })}</div>}
+                <div>{t('你可以先只检查当前项目，或者把已经完成的项目先标为完成。')}</div>
+                {session.auto && <div>{t('每月自动检查（{d}）', { d: monthDay(session.startedAt) })}</div>}
               </div>
             ) : cleanRun ? (
               <div className="space-y-1">
                 <div className="text-ink-2">
-                  {t('查完了，这个工作区里没有旧块被整条取代，也没有看起来已经结束的项目。')}
+                  {t('检查完成——这个工作区里没有被整条替换的块，也没有看起来已完成的项目。')}
                 </div>
                 {session!.already > 0 && (
                   <div>
-                    {t('另有 {n} 条你已经处理过了 —— 库里记着，这里不再问一遍。', { n: session!.already })}
+                    {t('还有 {n} 处已经处理过了——你的资料库里已经有记录，所以这里不再重复询问。', { n: session!.already })}
                   </div>
                 )}
-                <div>{t('库里一个字都没动。')}</div>
+                <div>{t('资料库里的内容没有任何改动。')}</div>
               </div>
             ) : scanned ? (
               <div className="space-y-2">
-                <div className="text-ink-2">{t('查完了，没有能拿给你的结果。')}</div>
+                <div className="text-ink-2">{t('检查完成——没有返回任何可以展示的结果。')}</div>
                 <WsDroppedNote t={t} dropped={session!.dropped} />
               </div>
             ) : (
               <div className="max-w-md space-y-1">
-                <div>{t('点右下角开始。')}</div>
+                <div>{t('点右下角的按钮开始。')}</div>
                 <div>
-                  {t('它会把这个工作区里 {n} 个没完成的项目一起发给 AI 看一遍，问两件事：有没有旧块被别的块整条取代了（可以跨项目），有没有项目看起来已经结束了。这一步要花钱。', {
+                  {t('这会把当前工作区里 {n} 个未完成的项目一起发给 AI，让它判断两件事：有没有哪个旧块已经被别的块整条替换（跨项目也算），以及有没有哪个项目看起来已经完成。这一步会产生费用。', {
                     n: plan?.threads.length ?? 0,
                   })}
                 </div>
                 {folder && (
                   <div>
-                    {t('这个工作区连着文件夹（{folder}）：仓库现在的样子（现状文件、上次对过之后的提交和改动）一起发过去，各项目开着的跟进和摘要也一起对一遍。', {
+                    {t('这个工作区关联了一个文件夹（{folder}）：仓库的当前状态（现状文件、提交记录，以及上次检查以来的改动）会一并送检，每个项目未关闭的跟进和摘要也都会一起检查。', {
                       folder: folder.name,
                     })}
                   </div>
                 )}
                 {(plan?.skippedPrivate ?? 0) > 0 && (
-                  <div>{t('私密项目 {n} 个不发。', { n: plan!.skippedPrivate })}</div>
+                  <div>{t('有 {n} 个私密项目未发送。', { n: plan!.skippedPrivate })}</div>
                 )}
-                <div>{t('AI 说的每一条都要能在你的块里逐字对上，对不上的 Spool 不拿它去改库。')}</div>
+                <div>{t('AI 给出的每一条判断都必须和你的块一字不差地对上；对不上的，Spool 绝不会动你的资料库。')}</div>
               </div>
             )}
           </div>
@@ -375,20 +375,20 @@ export default function WorkspaceStale({
       {enabled && (
         <div className="flex flex-none items-start justify-between gap-3 border-t border-line px-5 py-2">
           <div className="min-w-0">
-            <div className="text-[12px] text-ink-2">{t('每月自动查一次〈{ws}〉', { ws: wsTitle })}</div>
+            <div className="text-[12px] text-ink-2">{t('每月检查一次整个「{ws}」', { ws: wsTitle })}</div>
             <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
               {road === 'api'
-                ? t('用 {vendor} 的 API（按字数花钱）。Spool 开着的时候才查；查到的放在这一页，页签上会有数，不进待审。', {
+                ? t('使用 {vendor} API（按长度计费）。仅在 Spool 打开时运行；检查结果会显示在这个页面，并在标签页上显示数量，不会进入「待确认」。', {
                     vendor: vendorName(vendor, t),
                   })
-                : t('用本机的 {engine}。Spool 开着的时候才查；查到的放在这一页，页签上会有数，不进待审。', {
+                : t('使用这台 Mac 上的 {engine}。仅在 Spool 打开时运行；检查结果会显示在这个页面，并在标签页上显示数量，不会进入「待确认」。', {
                     engine: engineName,
                   })}
               {auto?.on &&
                 ` ${
                   nextAt !== null && nextAt > Date.now()
-                    ? t('下次大约 {d}。', { d: monthDay(nextAt) })
-                    : t('10 分钟内查下一次。')
+                    ? t('下次大约在 {d}。', { d: monthDay(nextAt) })
+                    : t('下次检查在 10 分钟内开始。')
                 }`}
             </p>
           </div>
@@ -398,7 +398,7 @@ export default function WorkspaceStale({
 
       <footer className="flex flex-none flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line bg-paper-2/40 px-5 py-3 text-xs">
         {/* DISCOVERED-20261112-15: no control breaks inside itself; when the note and the controls do not fit side by side, the controls take their own row on the right (CompressBoard footer, same rule). */}
-        <span className="min-w-[16rem] flex-1 basis-[20rem] text-muted">{t('这一页只连线、标完成，不改任何一块的正文。')}</span>
+        <span className="min-w-[16rem] flex-1 basis-[20rem] text-muted">{t('这个页面只会建立块之间的关联或把项目标为完成，绝不会改动任何块的正文。')}</span>
         {enabled && (
           <span className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3 whitespace-nowrap">
             <RoadPicker setting="staleRoute" disabled={running || busy} />
@@ -410,7 +410,7 @@ export default function WorkspaceStale({
             >
               {running ? <Loader2 size={12} className="animate-spin" /> : <ScanSearch size={12} />}
               <span>
-                {running ? t('停下（{n}s）', { n: elapsed }) : scanned || session?.tooBig ? t('再查一遍') : t('查一遍')}
+                {running ? t('停止（{n} 秒）', { n: elapsed }) : scanned || session?.tooBig ? t('重新检查') : t('检查')}
               </span>
             </button>
           </span>
@@ -432,7 +432,7 @@ function WsDroppedNote({ t, dropped }: { t: T; dropped: WsDroppedItem[] }) {
       <div className="flex items-start gap-1.5 text-ink-2">
         <AlertTriangle size={12} className="mt-0.5 flex-none" />
         <div>
-          {t('AI 还说了 {n} 条，但它引的原话在你的块里对不上，所以 Spool 没敢照着做。这是 AI 记错了，不是你的项目有问题。下面是它的原话，你自己看一眼：', {
+          {t('AI 还提到了另外 {n} 处，但引用的原文和你的块对不上，所以 Spool 没有采纳。这是 AI 记串了——你的项目本身没有任何问题。下面是它的原话，你可以自己判断：', {
             n: dropped.length,
           })}
         </div>
@@ -441,7 +441,7 @@ function WsDroppedNote({ t, dropped }: { t: T; dropped: WsDroppedItem[] }) {
         {dropped.map((d, i) => (
           <li key={i}>
             <div>{wsDroppedSentence(t, d)}</div>
-            {d.why && <div className="text-muted/70">{t('它给的理由：{s}', { s: d.why })}</div>}
+            {d.why && <div className="text-muted/70">{t('它的理由：{s}', { s: d.why })}</div>}
           </li>
         ))}
       </ul>
@@ -459,22 +459,22 @@ export function wsDroppedSentence(t: T, d: WsDroppedItem): string {
   const by = d.by ? t('〈{name}〉#{n}', { name: d.by.title, n: d.by.seq }) : d.byLabel || '?';
   switch (d.reason) {
     case 'no_ref':
-      return t('它写的编号「{a}」「{b}」不是 Spool 发过去的那种写法，认不出是哪两块。', {
+      return t('它写了「{a}」和「{b}」，但这不是 Spool 发送时用的编号格式，没法判断它指的是哪几个块。', {
         a: d.oldLabel || '?',
         b: d.byLabel || '?',
       });
     case 'no_project':
-      return t('它说的「{a}」「{b}」里有一个项目这一次没有发过去。', { a: d.oldLabel || '?', b: d.byLabel || '?' });
+      return t('「{a}」或「{b}」里有一个项目这次并没有发送。', { a: d.oldLabel || '?', b: d.byLabel || '?' });
     case 'no_block':
-      return t('它说的是 {old} 和 {by}，而那个项目里没有这个编号。', { old, by });
+      return t('它提到了 {old} 和 {by}，但那个项目里并没有这个编号。', { old, by });
     case 'same_block':
-      return t('它说 {by} 取代了它自己。', { by });
+      return t('它说 {by} 替换了它自己。', { by });
     case 'quote_old':
       return d.kind === 'project'
-        ? t('它说 {old} 里有这么一句：「{s}」—— 那个项目里没有这句话。', { old, s: d.quoteOld })
-        : t('它说 {old} 里有这么一句：「{s}」—— 那一块里没有这句话。', { old, s: d.quoteOld });
+        ? t('它说 {old} 里包含「{s}」——但那个项目里根本没有这句话。', { old, s: d.quoteOld })
+        : t('它说 {old} 里包含「{s}」——但那个块里根本没有这句话。', { old, s: d.quoteOld });
     case 'quote_new':
-      return t('它说 {old} 里有这么一句：「{s}」—— 那一块里没有这句话。', { old: by, s: d.quoteNew });
+      return t('它说 {old} 里包含「{s}」——但那个块里根本没有这句话。', { old: by, s: d.quoteNew });
   }
 }
 

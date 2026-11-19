@@ -156,7 +156,7 @@ describe('拆项目：待审卡上点「拆分」(P9G-3)', () => {
     expect(added).toHaveLength(3);
     expect(added[0]!.kind).toBe('text');
     expect(added[0]!.source).toBe('Spool');
-    expect(added[0]!.content).toMatch(/^这个项目在 \d{4}-\d{2}-\d{2} 拆成了 2 个子项目：〈调研 2〉、〈方案〉$/);
+    expect(added[0]!.content).toMatch(/^本项目已于 \d{4}-\d{2}-\d{2} 拆分为 2 个子项目：〈调研 2〉、〈方案〉$/);
     expect(added.slice(1).map((r) => [r.kind, r.content, r.ref_thread_id])).toEqual([
       ['ref', '调研 2', research.id],
       ['ref', '方案', plans.id],
@@ -232,7 +232,7 @@ describe('拆项目：待审卡上点「拆分」(P9G-3)', () => {
     expect(threadRow('调研 2')).toBeTruthy();
     // The file had been sent to the emptied group: it stays in the original project.
     expect(one("SELECT thread_id FROM attachments WHERE target = '/x/plan-v2.pdf'")!.thread_id).toBe(origin);
-    expect(one('SELECT content FROM blocks WHERE thread_id = ? AND seq = 9', origin)!.content).toMatch(/拆成了 1 个子项目：〈调研 2〉$/);
+    expect(one('SELECT content FROM blocks WHERE thread_id = ? AND seq = 9', origin)!.content).toMatch(/拆分为 1 个子项目：〈调研 2〉$/);
   });
 
   it('a block written into a sub-project after the split comes back with the undo — nothing is left unseen', async () => {

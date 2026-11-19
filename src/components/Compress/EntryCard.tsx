@@ -89,16 +89,16 @@ export default function EntryCard({
         {pct !== null ? (
           <span className="flex-none text-muted">
             {pct > 100
-              ? t('反而长了 {d}%', { d: pct - 100 })
+              ? t('变长 {d}%', { d: pct - 100 })
               : pct === 100
-                ? t('没变短')
-                : t('短了 {d}%', { d: 100 - pct })}
+                ? t('未缩短')
+                : t('缩短 {d}%', { d: 100 - pct })}
           </span>
         ) : (
           <span className="flex-none font-medium" style={{ color: 'var(--urgent)' }}>
             {pair.before
-              ? t('这一块在压缩稿里找不到')
-              : t('原文里没有这一块 —— 它自己编了一个编号')}
+              ? t('压缩版里找不到这一块')
+              : t('原文里没有这一块——这个编号是它编出来的')}
           </span>
         )}
       </header>
@@ -108,7 +108,7 @@ export default function EntryCard({
           <div className="mb-1 text-[11px] text-muted">
             {t('原文')}
             {marks.before?.some((c) => c.op === 'cut' || c.runs) && (
-              <span className="ml-1.5">{t('（划掉的字没进压缩稿）')}</span>
+              <span className="ml-1.5">{t('（带删除线的字没有留下来）')}</span>
             )}
           </div>
           {pair.before ? (
@@ -119,16 +119,16 @@ export default function EntryCard({
         </div>
         <div className="min-w-0 px-3 py-2">
           <div className="mb-1 text-[11px] text-muted">
-            {t('压缩稿')}
+            {t('已压缩')}
             {marks.after?.some((c) => c.op === 'added' || c.runs) && (
-              <span className="ml-1.5">{t('（有底色的字是它新写的）')}</span>
+              <span className="ml-1.5">{t('（带底色的字是它写的）')}</span>
             )}
           </div>
           {pair.after ? (
             <Body chunks={marks.after} text={pair.after.body} side="after" />
           ) : (
             <p className="text-[12px]" style={{ color: 'var(--urgent)' }}>
-              {t('它把这一块整个删掉了，或者合并进了别的块。左边那些话现在没有出处 —— 自己确认一遍。')}
+              {t('它把这一块整条删掉了，或是合并进了别的块。左边的内容已经没有对应归处——请自己核对一下。')}
             </p>
           )}
         </div>
@@ -148,23 +148,23 @@ export default function EntryCard({
                 ⛔ 它照样算损失 —— 改的是不再把同一件事报成两条罪。 */}
             {pair.audit.rewrittenNotes.map((r) => (
               <div key={r.before} className="space-y-0.5">
-                <div className="font-medium">{t('它把一条批注改写了：')}</div>
-                <div>{t('改之前：{s}', { s: r.before })}</div>
-                <div>{t('改之后：{s}', { s: r.after })}</div>
+                <div className="font-medium">{t('它改写了一条批注：')}</div>
+                <div>{t('改写前：{s}', { s: r.before })}</div>
+                <div>{t('改写后：{s}', { s: r.after })}</div>
               </div>
             ))}
             {pair.audit.missingNotes.map((s) => (
-              <div key={s}>{t('少了一条批注：{s}', { s })}</div>
+              <div key={s}>{t('丢了一条批注：{s}', { s })}</div>
             ))}
             {pair.audit.missingHighlights.map((s) => (
-              <div key={s}>{t('少了你划的重点：{s}', { s })}</div>
+              <div key={s}>{t('丢了一处你的高亮：{s}', { s })}</div>
             ))}
             {/* ⭐ 指到文字上，不报编号。每一行后面就是它自己的「加回去」——
                 点哪一行补哪一行，补完那一行会在右栏当场显出来（标着「你加回去的」）。 */}
             {lostLines.length > 0 && (
               <div className="space-y-1">
                 <div className="font-medium">
-                  {t('这几句话里的数字/日期，压缩稿里没有了：')}
+                  {t('这些句子里的数字/日期在压缩版里丢了：')}
                 </div>
                 {lostLines.map((x) => (
                   <div key={x.line} className="flex items-start gap-2">
@@ -174,7 +174,7 @@ export default function EntryCard({
                       onClick={() => onAddBack(x.numbers)}
                       className="flex-none rounded border border-current px-1.5 py-0.5 font-normal hover:bg-paper-2"
                     >
-                      {t('加回去')}
+                      {t('补回')}
                     </button>
                   </div>
                 ))}
@@ -182,12 +182,12 @@ export default function EntryCard({
             )}
             {/* 连线掉了 = 这一块引的是哪一条、替代了哪一条，没了。实测撞见过整份 14 条只剩 2 条。 */}
             {pair.audit.missingRelations.map((s) => (
-              <div key={s}>{t('少了一条引用/替代关系：{s}', { s })}</div>
+              <div key={s}>{t('丢了一条引用/替换关联：{s}', { s })}</div>
             ))}
             {/* ⚠️ 「编」比「丢」更坏：一行编出来的批注穿的是你自己的权威。 */}
             {pair.audit.fabricatedNotes.map((s) => (
               <div key={s} className="font-medium">
-                {t('它写了一条你没写过的批注：{s}', { s })}
+                {t('它写了一条你根本没写过的批注：{s}', { s })}
               </div>
             ))}
           </div>
@@ -233,7 +233,7 @@ function Body({
               className={`${gap}-mx-1 rounded-[3px] border-l-2 border-accent px-1 py-0.5`}
             >
               <div className="whitespace-pre-wrap break-words">{c.text}</div>
-              <div className="mt-0.5 text-[10.5px] text-accent">{t('你加回去的')}</div>
+              <div className="mt-0.5 text-[10.5px] text-accent">{t('你已补回这段内容')}</div>
             </div>
           );
         }

@@ -31,7 +31,7 @@ describe('RoadPicker', () => {
     expect(html).toMatch(/bg-accent\/10 text-accent[^>]*>API</);
   });
   it('one connected: just its name; none: nothing', () => {
-    expect(render(true, false)).toContain('本机 CLI');
+    expect(render(true, false)).toContain('本地 CLI');
     expect(render(true, false)).not.toContain('<button');
     expect(render(false, true)).toContain('API');
     expect(render(false, false)).toBe('');

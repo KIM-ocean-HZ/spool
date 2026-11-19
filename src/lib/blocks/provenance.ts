@@ -23,7 +23,7 @@ export const partyState = (party: { staleAt: number | null } | null | undefined)
  *
  *  返回的是 i18n 的**中文键**，由调用方过 `t()`（这个文件不进 React）。 */
 export const incomingVerbKey = (kind: RefKind | null): string =>
-  kind === 'supersedes' ? '整条取代了这一块' : kind === 'corrects' ? '更正了这里的一处' : '引用了这一块';
+  kind === 'supersedes' ? '整条替换了这个块' : kind === 'corrects' ? '更正了这里的一处内容' : '引用了这一块';
 
 /** 「为什么引它」那一句，按 §3.2 ① 的梯子取。
  *

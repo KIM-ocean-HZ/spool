@@ -64,7 +64,7 @@ describe('StructuredReview', () => {
     expect(html).not.toContain('…');
     expect(html).not.toMatch(/truncate|line-clamp/);
     // Gone: the words stay, the button does not.
-    expect(html).toContain('这个项目已经不在了');
+    expect(html).toContain('那个项目已不存在');
     expect(html).not.toContain('<button');
   });
 
@@ -80,11 +80,11 @@ describe('StructuredReview', () => {
       Object.assign(useThreadsStore.getInitialState(), { threadsByWorkspace: { w: [thread] } });
       return renderToStaticMarkup(<StructuredReview client="周回顾 · m" review={review()} />);
     };
-    expect(render(th({ status: 'done' }))).toContain('这个项目已标完成，不再出建议动作');
-    expect(render(th({ status: 'done' }))).not.toContain('截止日期设成');
-    expect(render(th({ isPrivate: true }))).not.toContain('建议动作');
+    expect(render(th({ status: 'done' }))).toContain('这个项目已标为完成，因此不会生成建议操作');
+    expect(render(th({ status: 'done' }))).not.toContain('将截止日期设为');
+    expect(render(th({ isPrivate: true }))).not.toContain('建议');
     // An open project: the suggestion is there (the button itself appears once the library is read).
-    expect(render(th({}))).toContain('截止日期设成 2026-11-30');
+    expect(render(th({}))).toContain('将截止日期设为 2026-11-30');
   });
 
   // P10-2: what the gate dropped is said at the bottom — how many, why, and what the AI wrote.
@@ -101,10 +101,10 @@ describe('StructuredReview', () => {
         })}
       />,
     );
-    expect(html).toContain('AI 还说了 2 条');
+    expect(html).toContain('AI 还多说了 2 条');
     expect(html).toContain('「推荐信全齐了」');
     expect(html).toContain('编的');
-    expect(html).toContain('它引的原话在发过去的材料里找不到');
+    expect(html).toContain('它引用的这句话并不在发送给它的材料里');
     expect(html).toContain('〈没有的项目〉');
   });
 });

@@ -54,7 +54,7 @@ export default function ShortcutConfig() {
       }
       const accel = eventToAccelerator(e);
       if (!accel) {
-        setError(t('请按下 ⌘ / ⌃ / ⌥ 之一，再加一个普通键'));
+        setError(t('按下 ⌘ / ⌃ / ⌥ 加一个普通键'));
         return;
       }
       const other = field === 'capture' ? searchShortcut : captureShortcut;
@@ -69,7 +69,7 @@ export default function ShortcutConfig() {
       const reserved = reservedChordMeaning(accel);
       if (reserved) {
         setError(
-          t('{chord} 是所有软件通用的「{what}」——绑成全局键，别的软件里就按不了了。再加一个 ⇧ 或 ⌥ 试试。', {
+          t('几乎所有软件都用 {chord} 来「{what}」——设为全局快捷键后，它在其他地方都会失效。试试加上 ⇧ 或 ⌥。', {
             chord: formatAccelerator(accel),
             what: t(reserved),
           }),
@@ -91,7 +91,7 @@ export default function ShortcutConfig() {
           );
         } catch (err) {
           setError(
-            t('系统拒绝了该快捷键：{msg}', { msg: err instanceof Error ? err.message : String(err) }),
+            t('系统不接受这个快捷键：{msg}', { msg: err instanceof Error ? err.message : String(err) }),
           );
         }
       })();
@@ -117,7 +117,7 @@ export default function ShortcutConfig() {
         await update({ captureShortcut: null });
       } catch (err) {
         setError(
-          t('系统拒绝了该快捷键：{msg}', { msg: err instanceof Error ? err.message : String(err) }),
+          t('系统不接受这个快捷键：{msg}', { msg: err instanceof Error ? err.message : String(err) }),
         );
       }
     })();
@@ -143,7 +143,7 @@ export default function ShortcutConfig() {
                 : 'border-line-strong bg-paper text-ink hover:border-accent'
             }`}
           >
-            {isRec ? t('按键中…') : accel ? formatAccelerator(accel) : t('未设置')}
+            {isRec ? t('请按键…') : accel ? formatAccelerator(accel) : t('未设置')}
           </button>
           {/* Clearing is safe on both platforms now: capture ships UNBOUND
               (DEFAULT_CAPTURE_ACCEL is null) and the built-in double-tap gesture still
@@ -177,8 +177,8 @@ export default function ShortcutConfig() {
           because the macOS one names the copy-gate and the Windows one does not. */}
       <p className="pt-1.5 text-xs leading-relaxed text-muted">
         {IS_MAC
-          ? t('内置手势：⌘C 复制后 10 秒内双击 ⌥ 捕捉剪贴板，弹窗里可直接打字留一句想法。以下快捷键可自定义。')
-          : t('内置手势：复制后双击 Ctrl 捕捉剪贴板，弹窗里可直接打字留一句想法。以下快捷键可自定义。')}
+          ? t('内置手势：复制（⌘C）后 10 秒内连按两下 ⌥ 即可捕捉剪贴板内容——随后直接在弹窗里打字就能写批注。下方的快捷键可自定义。')
+          : t('内置手势：复制内容后，连按两下 Ctrl 即可捕捉剪贴板内容——随后直接在弹窗里打字就能写批注。下方的快捷键可自定义。')}
       </p>
       {/* 一键暂停（2026-08-22，Ocean）。⭐ 这一份是配套 —— 真正管用的那个入口在菜单栏的
           Spool 图标里，因为要关它的那个人此刻正在别的软件里。所以这行字要把那件事说出来。
@@ -188,8 +188,8 @@ export default function ShortcutConfig() {
           <div className="text-sm text-ink">{t('暂停捕捉手势')}</div>
           <div className="mt-0.5 text-xs leading-relaxed text-muted">
             {IS_MAC
-              ? t('别的软件也要用 ⌥ 的时候，把它关掉，那个键就还给别人了。菜单栏的 Spool 图标里也有这个开关，人在别的软件里就能就地关。')
-              : t('别的软件也要用 Ctrl 的时候，把它关掉，那个键就还给别人了。菜单栏的 Spool 图标里也有这个开关，人在别的软件里就能就地关。')}
+              ? t('当其他软件也需要用 ⌥ 时，关掉这个开关，按键就会还给它。菜单栏的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。')
+              : t('当其他软件也需要用 Ctrl 时，关掉这个开关，按键就会还给它。通知区域的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。')}
           </div>
         </div>
         <Toggle checked={captureDisabled} onChange={(v) => void setCaptureDisabled(v)} />
@@ -199,11 +199,11 @@ export default function ShortcutConfig() {
           开关；上面那个总开关开着时它也停。 */}
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{IS_MAC ? t('双击 ⇧ 切换捕捉目标') : t('双击 Shift 切换捕捉目标')}</div>
+          <div className="text-sm text-ink">{IS_MAC ? t('连按两下 ⇧ 切换捕捉目标') : t('连按两下 Shift 切换捕捉目标')}</div>
           <div className="mt-0.5 text-xs leading-relaxed text-muted">
             {captureDisabled
-              ? t('已随上面的开关一起暂停')
-              : t('在哪个软件里都行：鼠标指针那儿弹出项目列表，滚轮换，点一行或点外面就定了。PyCharm 这类软件也用双击 Shift 开搜索，撞了就关掉它。')}
+              ? t('随上方开关一同暂停')
+              : t('在任何软件里都能用：鼠标指针处会弹出项目列表——滚动切换，点选一个，或点列表外任意处确定。PyCharm 等软件也会用连按两下 Shift 打开搜索；如果冲突，关掉这项即可。')}
           </div>
         </div>
         <Toggle checked={switcherGesture} onChange={(v) => void setSwitcherGesture(v)} />
@@ -215,10 +215,10 @@ export default function ShortcutConfig() {
         captureDisabled
           ? // 总开关关着的时候这个键也是停的（Rust 那侧记着但没注册）。不说出来，
             // 屏幕上就会剩一个写着键名、按下去却没反应的按钮。
-            t('已随上面的开关一起暂停')
+            t('随上方开关一同暂停')
           : IS_MAC
-            ? t('可选 — 双击 ⌥ 之外的备用捕捉键')
-            : t('备用 — 双击 Ctrl 之外的捕捉键'),
+            ? t('可选——除连按两下 ⌥ 之外的备用捕捉快捷键')
+            : t('除连按两下 Ctrl 之外的备用捕捉快捷键'),
         captureShortcut,
       )}
       <div className="border-t border-line" />
@@ -228,11 +228,11 @@ export default function ShortcutConfig() {
       {row(
         'search',
         t('搜索快捷键'),
-        t('在别的软件里也能按，直接叫出 Spool 的搜索。窗口在最前面时，按 ⌘F 就行。'),
+        t('在任何其他软件里都能用——按下即可唤出 Spool 并打开搜索。如果 Spool 窗口已经在最前面，按 ⌘F 就行。'),
         searchShortcut,
       )}
       {recording && !error && (
-        <p className="mt-2 text-xs italic text-muted">{t('按下新的组合键，或按 Esc 取消')}</p>
+        <p className="mt-2 text-xs italic text-muted">{t('请按新的组合键，或按 Esc 取消')}</p>
       )}
       {error && (
         <p className="mt-2 text-xs" style={{ color: 'var(--urgent)' }}>

@@ -19,7 +19,7 @@ export function useTargetSwitcher(): void {
         const payload = buildSwitcherPayload(
           useThreadsStore.getState().threadsByWorkspace,
           useWorkspacesStore.getState().workspaces,
-          t('未命名'),
+          t('无标题'),
         );
         void invoke(SHOW_SWITCHER_COMMAND, { payload }).catch((e) => console.error('[switcher] show failed', e));
       });

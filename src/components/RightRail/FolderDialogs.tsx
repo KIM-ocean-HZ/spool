@@ -124,7 +124,7 @@ function StateFilesPicker({
     <>
       <p>
         {t(
-          '勾 1 – 3 份写着「现在做什么、做到哪」的文件，比如计划、交接、README。AI 读这几份就知道现状；它们一改，Spool 就知道文件夹走到前面去了。',
+          '勾选 1–3 个能说明当前进展和做到哪一步的文件——比如计划表、交接文档或 README。AI 会通过它们了解现状；一旦其中有文件更新，Spool 也就知道文件夹里的工作往前推进了。',
         )}
       </p>
       <div className="space-y-1.5">
@@ -133,11 +133,11 @@ function StateFilesPicker({
           {picking ? t('正在选择…') : t('选择其他文件…')}
         </button>
         <p className="text-[11px] text-muted">
-          {t('可以选这个文件夹内的任意文件。Markdown、TXT 可读正文；PDF、DOCX 需启用文件文字提取，其他格式只追踪改动，不向 AI 提供正文。')}
+          {t('选择此文件夹内的任意文件。Markdown 和 TXT 可直接读取；PDF 和 DOCX 需要开启「自动提取附件文字」。其他格式只会追踪文件变动，不会把内容分享给 AI。')}
         </p>
       </div>
       {rows.length === 0 ? (
-        <p className="text-muted">{t('这个文件夹里没找到写给人看的文档。可以先不选，之后在卡片上再选。')}</p>
+        <p className="text-muted">{t('这个文件夹里没有找到写给人看的文档。你可以先跳过这一步，稍后再从卡片里选择。')}</p>
       ) : (
         <ul className="space-y-0.5">
           {rows.map((c) => {
@@ -159,11 +159,11 @@ function StateFilesPicker({
                     {c.recommended && <span className="ml-1.5 text-[11px] text-accent">{t('推荐')}</span>}
                     {c.spec.includes('*') && (
                       <span className="block text-[11px] text-muted">
-                        {t('带日期的一组，以后总读日期最新的那一份')}
+                        {t('按日期命名的系列文件：之后会自动读取日期最新的那一份')}
                       </span>
                     )}
                     {!/\.(?:md|markdown|txt|pdf|docx)$/i.test(c.path) && (
-                      <span className="block text-[11px] text-muted">{t('只追踪改动，不向 AI 提供正文。')}</span>
+                      <span className="block text-[11px] text-muted">{t('仅追踪变动，不会把内容分享给 AI。')}</span>
                     )}
                   </span>
                 </label>
@@ -172,12 +172,12 @@ function StateFilesPicker({
           })}
         </ul>
       )}
-      {full && <p className="text-[11px] text-muted">{t('最多 {n} 份。', { n: MAX_STATE_FILES })}</p>}
+      {full && <p className="text-[11px] text-muted">{t('最多选 {n} 个。', { n: MAX_STATE_FILES })}</p>}
     </>
   );
 }
 
-const COPY_LINE_KEY = '这个文件夹连着 Spool，开工前先读根目录的 SPOOL.md。';
+const COPY_LINE_KEY = '这个文件夹已关联到 Spool。开始前先读取根目录下的 SPOOL.md。';
 
 /** Step 4, and 「让 AI 读到它」 on the card. */
 function PointersForm({
@@ -215,37 +215,37 @@ function PointersForm({
   );
   return (
     <>
-      <p>{t('在这个文件夹里工作的 AI 不会自己去读 SPOOL.md。选一种或几种让它读到；都不选也行，之后在卡片上还能改。')}</p>
+      <p>{t('在这个文件夹里干活的 AI 不会主动去读 SPOOL.md。选一种或几种方式让它看到——也可以都不选，稍后随时能在卡片里改。')}</p>
       <div className="space-y-0.5">
         {row(
           claude,
           hasClaudeMd,
-          t('这个文件夹的 CLAUDE.md 加一行 @SPOOL.md'),
+          t('在这个文件夹的 CLAUDE.md 里加上一行 @SPOOL.md'),
           hasClaudeMd
-            ? t('Claude Code（VS Code、终端里的）开工时会把 SPOOL.md 一起读进去。')
-            : t('这个文件夹没有 CLAUDE.md，Spool 不会新建。'),
+            ? t('这样 Claude Code（在 VS Code 或终端里）启动时就会一并读取 SPOOL.md。')
+            : t('这个文件夹里没有 CLAUDE.md，Spool 也不会主动创建。'),
           () => onChange({ claude: !claude, agents, global }),
         )}
         {row(
           agents,
           hasAgentsMd,
-          t('这个文件夹的 AGENTS.md 加一句「开工前先读 SPOOL.md」'),
+          t('在这个文件夹的 AGENTS.md 中添加「开始前先读取 SPOOL.md」'),
           hasAgentsMd
-            ? t('Codex（命令行和桌面版）读 AGENTS.md。它没有导入的写法，只能靠这句话。')
-            : t('这个文件夹没有 AGENTS.md，Spool 不会新建。'),
+            ? t('Codex（命令行和桌面端）会读取 AGENTS.md。它没法直接引入其他文件，所以得靠这句话。')
+            : t('这个文件夹里没有 AGENTS.md，Spool 也不会自动创建。'),
           () => onChange({ claude, agents: !agents, global }),
         )}
         {row(
           global,
           true,
-          t('全局说明里加一句「工作目录里有 SPOOL.md 就先读它」'),
-          t('改「一键接入」写在 ~/.claude/CLAUDE.md、~/.codex/AGENTS.md 里的那一段。以后连的文件夹都算数；只对做过一键接入的客户端有用。'),
+          t('在全局指令中添加「如果工作文件夹里有 SPOOL.md，先读取它」'),
+          t('这会修改一键配置写入 ~/.claude/CLAUDE.md 和 ~/.codex/AGENTS.md 的段落。之后关联的所有文件夹都会生效；仅对通过一键配置设置好的客户端有效。'),
           () => onChange({ claude, agents, global: !global }),
         )}
       </div>
       <div className="rounded-md border border-line px-3 py-2">
         <p className="text-[11px] text-muted">
-          {t('不读这些文件的 AI（比如 Claude 桌面版的普通聊天、ChatGPT），开工时把这句贴给它：')}
+          {t('如果用的 AI 不读这些文件（比如 Claude 桌面端的普通对话或 ChatGPT），开始时粘贴这句话：')}
         </p>
         <div className="mt-1 flex items-start gap-2">
           <span className="min-w-0 flex-1 select-text text-ink">{line}</span>
@@ -259,7 +259,7 @@ function PointersForm({
             className="flex flex-none items-center gap-1 text-[11px] text-muted transition-colors hover:text-accent"
           >
             {copied ? <Check size={11} /> : <Copy size={11} />}
-            {copied ? t('复制好了') : t('复制')}
+            {copied ? t('已复制') : t('复制')}
           </button>
         </div>
       </div>
@@ -328,7 +328,7 @@ export function ConnectDialog({
       if (!joining) await applyGlobalHint(ptr.global);
       await reloadAll();
       await onConnected?.();
-      toast.notice(t('连好了：SPOOL.md 在「{name}」最外面', { name: inspect.name }));
+      toast.notice(t('已关联：SPOOL.md 已放在「{name}」的根目录', { name: inspect.name }));
       onClose();
     } catch (e) {
       toast.error(folderError(e));
@@ -344,20 +344,20 @@ export function ConnectDialog({
           <>
             <p className="select-text break-all font-mono text-[12px] text-muted">{inspect.short}</p>
             <p className="text-ink">
-              {t('把工作区「{title}」连到这个文件夹。工作区里没完成、不私密的项目都算它的，以后新建的也算；子工作区跟着它，除非另连一个。', { title })}
+              {t('将工作区「{title}」关联到此文件夹。其中所有未完成且非私密的项目都归属该文件夹，之后新增的也算；除非子工作区单独关联了其他文件夹，否则也会跟着关联到这里。', { title })}
             </p>
-            <p>{t('连上之后，Spool 会：')}</p>
+            <p>{t('关联后，Spool 会：')}</p>
             <ul className="list-disc space-y-1 pl-5">
-              <li>{t('列出里面的文件，看上次之后改了什么。只看文件名、大小和修改时间。')}</li>
-              <li>{t('读你下一步勾的几份现状文件。')}</li>
+              <li>{t('列出里面的文件，检查自上次以来有哪些变化——只看文件名、大小和修改时间。')}</li>
+              <li>{t('读取你在下一步中勾选的现状文件。')}</li>
               <li>
-                {t('在这个文件夹最外面放一份 SPOOL.md，告诉在这里工作的 AI：对应哪个 Spool 项目、冲突时谁说了算、什么时候写回。你可以打开看、自己改。')}
+                {t('在这个文件夹的根目录生成一份 SPOOL.md，告诉在此工作的 AI 它对应哪个 Spool 项目、两边不一致时以哪边为准，以及何时写回。你可以随时打开编辑。')}
               </li>
-              <li>{t('不读代码，不在后台盯着，不调用 git。')}</li>
+              <li>{t('它不会读取代码，不会在后台监控，也不会运行 git。')}</li>
             </ul>
             {joining && (
               <p className="text-ink">
-                {t('这个文件夹已经连着工作区{them}，「{title}」会加进同一份 SPOOL.md。', {
+                {t('这个文件夹已经关联到工作区 {them}；「{title}」也会一并写入同一份 SPOOL.md。', {
                   them: join(inspect.linkedTo),
                   title,
                 })}
@@ -365,26 +365,26 @@ export function ConnectDialog({
             )}
             {!joining && inspect.parent && (
               <p>
-                {t('上层的 {path} 已经连着 Spool。这里会再有一份 SPOOL.md，在这个子文件夹里工作的 AI 读近的那份。', {
+                {t('上层的 {path} 已经关联到 Spool 了。这个文件夹会生成自己的 SPOOL.md；在这个子文件夹里工作的 AI 会优先读取离它更近的这一份。', {
                   path: inspect.parent,
                 })}
               </p>
             )}
             {!joining && inspect.children.length > 0 && (
               <p>
-                {t('下面的 {path} 已经连着 Spool，它那份 SPOOL.md 不受影响。', { path: inspect.children.join(t('、')) })}
+                {t('下层的 {path} 已经关联到 Spool 了；它的 SPOOL.md 不会受影响。', { path: inspect.children.join(t('、')) })}
               </p>
             )}
             {!joining && inspect.hasProtocol && (
-              <p>{t('文件夹里已经有一份 SPOOL.md。Spool 先备份，再把自己那一段放在最上面，你的内容留在下面。')}</p>
+              <p>{t('这个文件夹里已经有 SPOOL.md 了。Spool 会先备份它，然后把自己的部分放在最前面，你原来写的内容保留在下面。')}</p>
             )}
             {inspect.notListed.length > 0 && (
               <p className="text-[11px] text-muted">
-                {t('{dirs} 被 .gitignore 忽略、里面文件太多，不列。', { dirs: inspect.notListed.join(t('、')) })}
+                {t('{dirs} 已被 .gitignore 忽略，而且里面文件太多，所以没有列出来。', { dirs: inspect.notListed.join(t('、')) })}
               </p>
             )}
             {inspect.truncated && (
-              <p className="text-[11px] text-muted">{t('文件太多，Spool 只看前 20,000 个。')}</p>
+              <p className="text-[11px] text-muted">{t('文件太多：Spool 只会检查前 20,000 个。')}</p>
             )}
           </>
         );
@@ -393,19 +393,19 @@ export function ConnectDialog({
       case 'git':
         return (
           <>
-            <p>{t('这是一个 git 仓库。SPOOL.md 要不要跟着提交？')}</p>
+            <p>{t('这是一个 git 仓库。要把 SPOOL.md 一起提交吗？')}</p>
             {[
               {
                 value: true,
-                label: t('只留在这台电脑（推荐）'),
-                good: t('仓库公开也不会把你的 Spool 项目名推上 GitHub；不动 .gitignore。'),
-                cost: t('换一台电脑 clone 下来没有这份文件，要在那台电脑的 Spool 里重新连一次。'),
+                label: t('仅保留在这台电脑上（推荐）'),
+                good: t('就算在公开仓库里，你的 Spool 项目名也绝不会传到 GitHub；同时不会改动 .gitignore。'),
+                cost: t('在另一台电脑上克隆仓库时不会有这个文件；到那台电脑的 Spool 里重新关联即可。'),
               },
               {
                 value: false,
-                label: t('跟着提交'),
-                good: t('别的电脑、合作者 clone 下来就有。'),
-                cost: t('项目名会进 git 历史；没装 Spool 的人看到这个文件没用。'),
+                label: t('一起提交'),
+                good: t('其他电脑和协作者在克隆仓库时会一并拿到这个文件。'),
+                cost: t('项目名会进入 git 历史记录，而且对没装 Spool 的人来说这个文件没什么用。'),
               },
             ].map((o) => (
               <label key={String(o.value)} className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 hover:bg-paper-2/60">
@@ -418,7 +418,7 @@ export function ConnectDialog({
               </label>
             ))}
             <p className="text-[11px] text-muted">
-              {t('「只留在这台电脑」是往 .git/info/exclude 加一行 SPOOL.md。那是 git 自带的、只对这台电脑生效的忽略清单。')}
+              {t('选择「仅保留在这台电脑上」会在 .git/info/exclude 中添加一行 SPOOL.md——这是 git 自带的本地忽略列表，只对当前电脑生效。')}
             </p>
           </>
         );
@@ -437,10 +437,10 @@ export function ConnectDialog({
   })();
 
   const heading: Record<Step, string> = {
-    what: t('把「{ws}」连到文件夹「{name}」', { ws: title, name: inspect.name }),
-    state: t('哪几份文件写着现状'),
-    git: t('SPOOL.md 跟不跟 git'),
-    ai: t('让 AI 读到它'),
+    what: t('将「{ws}」关联到文件夹「{name}」', { ws: title, name: inspect.name }),
+    state: t('哪些文件记录了当前进展'),
+    git: t('SPOOL.md 和 git'),
+    ai: t('让 AI 读取它'),
   };
 
   return (
@@ -450,7 +450,7 @@ export function ConnectDialog({
       footer={
         <>
           <span className="mr-auto text-[11px] text-muted">
-            {t('第 {i} / {n} 步', { i: at + 1, n: steps.length })}
+            {t('第 {i} 步，共 {n} 步', { i: at + 1, n: steps.length })}
           </span>
           <button type="button" onClick={at === 0 ? onClose : () => setStep(steps[at - 1]!)} className={quiet}>
             {at === 0 ? t('取消') : t('上一步')}
@@ -500,7 +500,7 @@ export function StateFilesDialog({
   };
   return (
     <Dialog
-      title={t('哪几份文件写着现状')}
+      title={t('哪些文件记录了当前进展')}
       onClose={onClose}
       footer={
         <>
@@ -536,7 +536,7 @@ export function PointersDialog({ view, onClose }: { view: FolderView; onClose: (
   };
   return (
     <Dialog
-      title={t('让 AI 读到它')}
+      title={t('让 AI 读取它')}
       onClose={onClose}
       footer={
         <>
@@ -587,7 +587,7 @@ export function DisconnectDialog({
   };
   return (
     <Dialog
-      title={replacing ? t('换一个文件夹') : t('断开工作区「{title}」和 {path}', { title: view.workspace, path: view.short })}
+      title={replacing ? t('更换文件夹') : t('断开工作区「{title}」与 {path} 的关联', { title: view.workspace, path: view.short })}
       onClose={onClose}
       footer={
         <>
@@ -595,26 +595,26 @@ export function DisconnectDialog({
             {t('取消')}
           </button>
           <button type="button" onClick={() => void go()} className={primary}>
-            {replacing ? t('断开，选新的') : t('断开')}
+            {replacing ? t('断开并重新选择') : t('断开连接')}
           </button>
         </>
       }
     >
-      {replacing && <p>{t('先断开现在这个（{path}），再选新的。', { path: view.short })}</p>}
+      {replacing && <p>{t('会先断开当前关联的文件夹（{path}），然后再让你选择新的。', { path: view.short })}</p>}
       <>
-          <p>{t('{path} 里的 SPOOL.md 怎么办？', { path: view.short })}</p>
+          <p>{t('{path} 里的 SPOOL.md 要怎么处理？', { path: view.short })}</p>
           {[
             {
               value: true,
-              label: t('删掉 Spool 那一段'),
+              label: t('移除 Spool 的部分'),
               what: t(
-                '只剩 Spool 放的那个标题时，整个文件一起删；CLAUDE.md、AGENTS.md、.git/info/exclude 里 Spool 加的那一行也拿掉（你改过的不动）。',
+                '如果文件里只剩下 Spool 放进去的标题，整个文件都会被删掉；Spool 添加到 CLAUDE.md、AGENTS.md 和 .git/info/exclude 里的行也会一并移除（你改过的部分会保留）。',
               ),
             },
             {
               value: false,
-              label: t('留着'),
-              what: t('文件夹里什么都不动。SPOOL.md 以后不再更新。'),
+              label: t('保留'),
+              what: t('文件夹里的任何东西都不会改动，只是不再更新 SPOOL.md。'),
             },
           ].map((o) => (
             <label key={String(o.value)} className="flex cursor-pointer items-start gap-2 rounded px-1 py-1 hover:bg-paper-2/60">
@@ -626,7 +626,7 @@ export function DisconnectDialog({
             </label>
           ))}
           <p className="text-[11px] text-muted">
-            {t('还有别的工作区连着这个文件夹的话，SPOOL.md 留着，只把这个工作区从里面拿掉。')}
+            {t('如果还有其他工作区也关联着这个文件夹，SPOOL.md 会保留，只会把当前工作区从中移除。')}
           </p>
       </>
     </Dialog>
@@ -654,21 +654,21 @@ export function DiffDialog({
   return (
     <Dialog
       wide
-      title={t('SPOOL.md 里 Spool 那一段')}
+      title={t('SPOOL.md 里的 Spool 部分')}
       onClose={onClose}
       footer={
         <>
           <button type="button" onClick={onClose} className={quiet}>
-            {t('留着我改的')}
+            {t('保留我的修改')}
           </button>
           <button type="button" onClick={onReplace} className={primary}>
-            {t('换成新的')}
+            {t('使用新内容')}
           </button>
         </>
       }
     >
       <p className="text-[11px] text-muted">
-        {t('带 − 的是文件里现在的样子（你改过的），带 + 的是 Spool 现在要写的。换成新的之前，旧的会先备份。')}
+        {t('带 − 的行是文件现在的样子（你的修改）；带 + 的行是 Spool 准备写入的内容。替换前会先备份旧版本。')}
       </p>
       <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap rounded-md border border-line p-2 font-mono text-[11px] leading-relaxed">
         {lines.map((l, i) => (

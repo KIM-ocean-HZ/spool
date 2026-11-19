@@ -31,9 +31,9 @@ describe('跟进 on the API road', () => {
  "suggest":[{"text":"奖学金呢","why":"…"}]}
 \`\`\``;
     expect(describeApiFollowUp(raw, t)).toBe(
-      '- 截止日期定了 https://x.edu/a\n- 收掉了一条：公布了\n- 提了一条新的跟进：奖学金呢',
+      '- 截止日期定了 https://x.edu/a\n- 关掉了一条：公布了\n- 建议新增一条：奖学金呢',
     );
-    expect(describeApiFollowUp('{"findings":[],"close":[],"suggest":[]}', t)).toBe('这次没有新进展。');
+    expect(describeApiFollowUp('{"findings":[],"close":[],"suggest":[]}', t)).toBe('这次没有新内容。');
     // ⚠️ item_ids never reach the card
     expect(describeApiFollowUp(raw, t)).not.toContain('q1');
   });

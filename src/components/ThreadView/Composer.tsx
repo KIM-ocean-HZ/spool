@@ -78,7 +78,7 @@ export const sendDraft = async (threadId: string): Promise<Block | null> => {
     return block;
   } catch (e) {
     console.error('[composer] send failed', e);
-    toast.error(t('没存上，字还在输入框里。'));
+    toast.error(t('未能保存，你输入的文字还在框里。'));
     return null;
   } finally {
     sending.delete(threadId);
@@ -248,8 +248,8 @@ export default function Composer({ threadId, onSubmitted }: Props) {
               <button
                 type="button"
                 onClick={() => useDraftStore.getState().removeDraftImage(threadId, img.id)}
-                title={t('不要这张')}
-                aria-label={t('不要这张')}
+                title={t('移除这一项')}
+                aria-label={t('移除这一项')}
                 className="absolute right-0.5 top-0.5 rounded bg-paper/90 p-0.5 text-muted hover:text-ink"
               >
                 <X size={10} />
@@ -264,7 +264,7 @@ export default function Composer({ threadId, onSubmitted }: Props) {
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
         onPaste={onPaste}
-        placeholder={t('写一条草稿…（Enter 发送，Shift+Enter 换行，@ 引用项目）')}
+        placeholder={t('写点草稿…（Enter 发送，Shift+Enter 换行，@ 引用项目）')}
         rows={2}
         className="w-full resize-none rounded-md border border-line bg-paper px-3 py-2 text-[15px] leading-[1.6] text-ink outline-none focus:border-line-strong"
         spellCheck={false}

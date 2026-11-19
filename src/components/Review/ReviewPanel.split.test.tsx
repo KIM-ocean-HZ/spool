@@ -67,18 +67,18 @@ describe('待审面的「拆分」卡 (P9G-3)', () => {
         { title: '方案', summary: '后来的方案。', blockIds: ['b3'] },
       ]),
     );
-    expect(html).toContain('Claude · MCP 提议把〈大项目〉拆成 2 个子项目');
+    expect(html).toContain('Claude · MCP 提议把〈大项目〉拆分为 2 个子项目');
     expect(html).toContain('项目太长了，调研和方案分开读。');
     expect(html).toContain('value="调研"'); // the names are inputs
-    expect(html).toContain('AI 写的一句：最早的调研。');
+    expect(html).toContain('AI 写的一句话摘要：最早的调研。');
     for (const text of ['第一轮调研笔记', '场地定在老礼堂。', '方案草稿', '更正：场地在新礼堂。']) expect(html).toContain(text);
     expect(html).toContain('留在〈大项目〉的块（1）'); // #4 is in no group
     expect(html).toContain('plan.pdf');
     expect(html).toContain('押金退不退');
-    expect(html).toContain('#4 和 #2 分开之后，#2 那句话上的底色记号会没（两块都还在）。');
+    expect(html).toContain('一旦 #4 和 #2 分开，#2 里被标出的那句话会失去更正标记（两个块都会保留）。');
     expect(html).toContain('拆分（2 个子项目）');
-    expect(html).toContain('不拆');
-    expect(html).not.toContain('不会建这个子项目');
+    expect(html).toContain('不拆分');
+    expect(html).not.toContain('不会创建这个子项目');
   });
 
   it('a group whose blocks are gone says it will not be created, and the button counts what will', () => {
@@ -88,9 +88,9 @@ describe('待审面的「拆分」卡 (P9G-3)', () => {
         { title: '方案', summary: '后来的方案。', blockIds: ['gone'] },
       ]),
     );
-    expect(html).toContain('这一组没有块，拆的时候不会建这个子项目。');
+    expect(html).toContain('这一组里没有块——不会创建这个子项目。');
     expect(html).toContain('拆分（1 个子项目）');
-    expect(html).not.toContain('底色记号'); // #4 and #2 are together
+    expect(html).not.toContain('更正标记'); // #4 and #2 are together
   });
 
   it('a finished project: the card says to reopen it first, and 「拆分」 cannot be pressed', () => {
@@ -99,7 +99,7 @@ describe('待审面的「拆分」卡 (P9G-3)', () => {
       { title: '方案', summary: '后来的方案。', blockIds: ['b3'] },
     ]);
     const html = render({ ...it0, thread: { ...it0.thread, status: 'done' } });
-    expect(html).toContain('〈大项目〉已经完成了。要拆，先打开它、点项目头上的「重新打开」，再回来点「拆分」。');
+    expect(html).toContain('〈大项目〉已完成。要拆分它，请先打开该项目，在项目顶部点击「重新打开」，然后再回来点击「拆分」。');
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*?拆分（2 个子项目）/);
   });
 

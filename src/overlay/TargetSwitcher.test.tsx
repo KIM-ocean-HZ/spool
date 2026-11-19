@@ -25,13 +25,13 @@ describe('切换捕捉目标的面板', () => {
   it('刚打开：当前目标在中间那一行，上面三格空着，下面三个是最近的', () => {
     expect(visibleRows({ payload, index: 0 }).map((r) => r.at)).toEqual([null, null, null, 0, 1, 2, 3]);
     const html = render(0);
-    expect(html).toContain('捕捉到哪个项目');
-    expect(html).toContain('滚轮换项目 · 点一行，或点外面完成');
+    expect(html).toContain('捕捉目标');
+    expect(html).toContain('滚动切换 · 点选一个，或点外部完成');
     expect(html.match(/<button/g)).toHaveLength(4);
     // The middle row carries the highlight and the 「现在」 tag.
     const middle = html.slice(html.indexOf('ring-1'), html.indexOf('</button>', html.indexOf('ring-1')));
     expect(middle).toContain('Flux');
-    expect(middle).toContain('现在');
+    expect(middle).toContain('当前');
   });
 
   it('往下滚了几格：中间换成那一个，上下各三个；私密的有锁', () => {
@@ -44,7 +44,7 @@ describe('切换捕捉目标的面板', () => {
   });
 
   it('没有项目：中间一行说清楚（中英）', () => {
-    expect(render(0, { items: [], currentId: null })).toContain('还没有没完成的项目');
+    expect(render(0, { items: [], currentId: null })).toContain('还没有未完成的项目');
     expect(render(0, { items: [], currentId: null }, 'en')).toContain('No unfinished projects yet');
   });
 });

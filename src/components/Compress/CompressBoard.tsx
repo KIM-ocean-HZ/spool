@@ -161,11 +161,11 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               onClick={() => thread && void openProject(thread)}
               className="rounded-md border border-line-strong bg-paper px-3 py-1.5 text-ink transition-colors hover:border-accent hover:text-accent"
             >
-              {t('再试一次')}
+              {t('重试')}
             </button>
           </div>
         ) : (
-          t('正在读这个项目…')
+          t('正在读取这个项目…')
         )}
       </div>
     );
@@ -227,22 +227,22 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
             ⚠️ 留着就是一句指向空处的话 —— 比不说更糟。 */}
         <div className="min-w-0 text-[11px] text-muted">
           {session.target.kind === 'project'
-            ? t('一块对一块地核对。你按「用这一份」之前，库里一个字都不动。')
-            : t('只压这一块（第 {n} 块）。库里一个字都不动。', { n: session.target.seq ?? '?' })}
+            ? t('已逐块核对完毕。在你点「使用这个版本」之前，资料库里的内容不会有任何改动。')
+            : t('仅压缩块 #{n}，不会改动资料库里的任何内容。', { n: session.target.seq ?? '?' })}
         </div>
         {session.outcome && !running && (
           <button
             onClick={() => clearSession(threadId)}
             className="flex-none rounded px-2 py-0.5 text-[11px] text-muted transition-colors hover:bg-paper-2 hover:text-ink"
           >
-            {t('不要这一份')}
+            {t('丢弃这份草稿')}
           </button>
         )}
       </header>
 
       {/* 档位。⚠️ 单块压缩时「只删重复」这一档基本无事可做 —— 见下面那句话。 */}
       <div className="flex flex-none flex-wrap items-center gap-2 border-b border-line bg-paper-2/30 px-5 py-2 text-[11px]">
-        <span className="text-muted">{t('压缩强度')}</span>
+        <span className="text-muted">{t('压缩力度')}</span>
         {(Object.keys(LEVEL_LABELS) as CompressLevel[]).map((k) => (
           <button
             key={k}
@@ -271,8 +271,8 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
       {session.target.kind === 'block' && (
         <p className="flex-none border-b border-line px-5 py-2 text-[11px] leading-relaxed text-muted">
           {level === 'conservative'
-            ? t('「只删重复」这一档在单块上基本无事可做：压缩干的主要活是合并重复，而重复是跨块的 —— 单独压一块，它看不见别的块。要删重复，压整个项目。')
-            : t('单独压一块，它只能把这一块自己的话说短，看不见别的块，也就删不掉跨块的重复。一块特别长（比如一整篇网页正文）的时候最划算。')}
+            ? t('「只删重复」在单个块上几乎派不上用场：合并重复才是主要工作，而重复内容是跨块存在的——单个块看不到其他块。想要去除重复，请压缩整个项目。')
+            : t('单独压缩一个块时，只能把表述改得更简短——它看不到其他块，所以无法跨块去除重复。当某个块特别长时（比如一整张网页），就值得单独压缩。')}
         </p>
       )}
 
@@ -295,11 +295,11 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               label={t('长度')}
               value={pct === null ? '—' : pct >= 100 ? `+${pct - 100}%` : `−${100 - pct}%`}
             />
-            {outcome?.ok && <Stat label={t('用时')} value={`${Math.round(outcome.ms / 1000)}s`} />}
+            {outcome?.ok && <Stat label={t('耗时')} value={`${Math.round(outcome.ms / 1000)}s`} />}
             {/* DISCOVERED-20261112-5：本机 CLI 走的是用户自己的订阅，不按次计费 —— 那一格不写。 */}
             {outcome?.ok && !outcome.viaCli && (
               <Stat
-                label={t('花费')}
+                label={t('费用')}
                 // ⚠️ 缓存命中没报的时候只知道上限，所以是「≤」，不是一个确数。
                 value={cost ? `${cost.cacheUnknown ? '≤ ' : ''}${formatYuan(cost.yuan, lang)}` : '—'}
               />
@@ -316,12 +316,12 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                 <AlertTriangle size={12} className="mt-0.5 flex-none" />
                 <div>
                   {byEntry.dropped > 0 &&
-                    t('有 {n} 块在压缩稿里找不到 —— 下面按块标了出来。', { n: byEntry.dropped })}
+                    t('有 {n} 个块在压缩版本里完全没出现——已在下方逐块标出。', { n: byEntry.dropped })}
                   {byEntry.invented > 0 &&
-                    t('有 {n} 块是它自己编出来的编号。', { n: byEntry.invented })}
+                    t('有 {n} 个块出现了原文里根本没有的数字。', { n: byEntry.invented })}
                   {/* ⚠️ 实测撞见过：它把整份 pack 原样写了两遍，压完剩 194%。 */}
                   {byEntry.duplicated.length > 0 &&
-                    t('有 {n} 块在压缩稿里出现了不止一次（#{s}）—— 它把同样的内容写了两遍。', {
+                    t('有 {n} 个块出现了不止一次（#{s}）——同样的内容写了两遍。', {
                       n: byEntry.duplicated.length,
                       s: byEntry.duplicated.join('、#'),
                     })}
@@ -333,27 +333,27 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               <div className="flex items-start gap-1.5">
                 <AlertTriangle size={12} className="mt-0.5 flex-none" />
                 <div className="space-y-0.5">
-                  <div>{t('有本来要求一字不改保留的东西不见了 —— 下面按块标了出来：')}</div>
+                  <div>{t('必须逐字保留的内容没能完整留下来——已在下方逐块标出：')}</div>
                   {audit.missingSections.length > 0 && (
-                    <div>{t('少了整节：{s}', { s: audit.missingSections.join('、') })}</div>
+                    <div>{t('整整一节都不见了：{s}', { s: audit.missingSections.join('、') })}</div>
                   )}
                   {audit.missingNotes.length > 0 && (
-                    <div>{t('少了 {n} 条批注', { n: audit.missingNotes.length })}</div>
+                    <div>{t('{n} 条批注丢失', { n: audit.missingNotes.length })}</div>
                   )}
                   {/* D4-b：改写单列一类。⛔ 别把它并回上面那一行去 ——
                       「丢了」和「改写了」要做的事不一样：丢了要找回来，改写了要对一眼改成了什么。 */}
                   {audit.rewrittenNotes.length > 0 && (
                     <div>
-                      {t('有 {n} 条批注被改写了 —— 下面按块列出了改之前和改之后。', {
+                      {t('改写了 {n} 条批注——下面逐块列出了改写前后的内容。', {
                         n: audit.rewrittenNotes.length,
                       })}
                     </div>
                   )}
                   {audit.missingPersonal.length > 0 && (
-                    <div>{t('少了 {n} 条你自己写的内容', { n: audit.missingPersonal.length })}</div>
+                    <div>{t('你自己写的 {n} 条内容不见了', { n: audit.missingPersonal.length })}</div>
                   )}
                   {audit.missingHighlights.length > 0 && (
-                    <div>{t('少了 {n} 处你划的重点', { n: audit.missingHighlights.length })}</div>
+                    <div>{t('你标的 {n} 处高亮不见了', { n: audit.missingHighlights.length })}</div>
                   )}
                   {/* ⚠️⚠️ 实测里最重的一条：它一旦真的开始压，就开始丢日期和数字 ——
                       而这一档的名字就叫「保留结论和数字」。所以这一行放在最前面，并且列出来。 */}
@@ -362,7 +362,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                       {/* ⭐ 具体是哪几句话丢了数字，**按块指在下面的卡片上**（Ocean 第 3 条：
                           「根本看不到丢掉的数字是哪一块的……需要指到文字内容上去」）。
                           这里只留一句结论和一个「全部加回去」。 */}
-                      {t('有 {n} 个数字/日期没了 —— 下面按块指出了是哪几句话。', {
+                      {t('丢了 {n} 个数字/日期——它们所在的句子已在下方逐块标出。', {
                         n: audit.missingNumbers.length,
                       })}
                       <button
@@ -370,20 +370,20 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                         onClick={() => addBack()}
                         className="ml-2 rounded border border-current px-1.5 py-0.5 font-normal hover:bg-paper-2"
                       >
-                        {t('全部加回去')}
+                        {t('全部补回')}
                       </button>
                     </div>
                   )}
                   {audit.missingRelations.length > 0 && (
                     <div>
-                      {t('少了 {n} 条引用/替代关系 —— 这一块引的是哪一条、替代了哪一条，没了', {
+                      {t('{n} 条引用/替换关联丢失——这一块引用或替换了哪一块，已经没有记录了。', {
                         n: audit.missingRelations.length,
                       })}
                     </div>
                   )}
                   {audit.fabricatedNotes.length > 0 && (
                     <div className="font-medium">
-                      {t('它凭空写了 {n} 条你没写过的批注：{s}', {
+                      {t('它凭空编造了 {n} 条你根本没写过的批注：{s}', {
                         n: audit.fabricatedNotes.length,
                         s: audit.fabricatedNotes.join('、'),
                       })}
@@ -396,7 +396,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               // 比不写更糟 —— 那句话会把上面那行红字抵消掉。
               structureOk && (
                 <div className="text-muted">
-                  {t('你的批注、你自己写的内容、你划的重点，一条都没少，也没有多。')}
+                  {t('你的批注、你自己写的内容，还有你标的高亮全都保留下来了——也没有凭空编造任何内容。')}
                 </div>
               )
             )}
@@ -410,17 +410,17 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                   <AlertTriangle size={12} className="mt-0.5 flex-none" />
                   <div>
                     {session.shield.orphaned > 0 &&
-                      t('有 {n} 条批注/关系行没能放回去 —— 它们原来那一块在压缩稿里找不到了。', {
+                      t('{n} 条批注/关联行无法放回——它们所属的块在压缩版里找不到了。', {
                         n: session.shield.orphaned,
                       })}
                     {lostHighlights > 0 &&
-                      t('有 {n} 处你划的重点没能放回去 —— 它所在那句话被改写了。', {
+                      t('{n} 处高亮无法放回——包含高亮的句子改写了。', {
                         n: lostHighlights,
                       })}
                     {/* P7 验收第一轮（图文混排）：图片行和重点走同一套占位符，但丢了的后果不同 ——
                         图还在这一块里，只是挪到了正文后面。 */}
                     {lostPictures > 0 &&
-                      t('有 {n} 张图片没能放回原来的位置 —— 图还在这一块里，排到了正文后面。', {
+                      t('{n} 张图片无法放回原位——仍留在块里，位于正文后面。', {
                         n: lostPictures,
                       })}
                   </div>
@@ -432,14 +432,14 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
             {session.retry && (
               <div className="text-muted">
                 {session.retry.secondOk
-                  ? t('第一次不合格，自动重压了一次；这是第二次的，钱是两次加起来的。')
-                  : t('第一次不合格，重压那次没跑成；这还是第一次的，钱是两次加起来的。')}
+                  ? t('第一次结果不可用，所以又跑了一次。这是第二次的结果，费用包含两次。')
+                  : t('第一次结果不可用，重试也失败了。当前显示的仍是第一次的结果，费用包含两次。')}
               </div>
             )}
             {/* ⚠️ 补过就必须说：稿子里从此有几行不是模型写的，而是从原文抄回来的原话。 */}
             {session.addedBack.length > 0 && (
               <div className="text-muted">
-                {t('你从原文加回去了 {n} 处数字/日期 —— 那几行是你原文里的原话。', {
+                {t('你已从原文补回 {n} 个数字/日期——这些行都是你自己的原话，一字未改。', {
                   n: session.addedBack.length,
                 })}
               </div>
@@ -448,14 +448,14 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                 真的编造出现时用户已经学会忽略它了。 */}
             {audit.quoteRewrites > 0 && (
               <div className="text-muted">
-                {t('有 {n} 处成对引号被换成了直引号 —— 内容没变，「一字不改」这条破了。', {
+                {t('有 {n} 处的弯引号变成了直引号——内容没变，但严格来说不再「逐字一致」。', {
                   n: audit.quoteRewrites,
                 })}
               </div>
             )}
             {/* ⚠️ 认不出价目的时候上面那格是「—」，这里才补一句为什么 —— ⛔ 不编一个价。 */}
             {outcome?.ok && !outcome.viaCli && !cost && (
-              <div className="text-muted">{t('认不出这个模型的价目，算不出这次花了多少钱。')}</div>
+              <div className="text-muted">{t('这里没有这个模型的价格表，所以算不出这次运行花了多少钱。')}</div>
             )}
 
             {/* ⭐ 模型自述**默认折起来**（Ocean:「报告在写简略一点」）。
@@ -464,7 +464,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
             {cutLines.length > 0 && (
               <details className="text-muted">
                 <summary className="cursor-pointer select-none">
-                  {t('它说它删的是（{n} 条）', { n: cutLines.length })}
+                  {t('声称删减的内容（{n}）', { n: cutLines.length })}
                 </summary>
                 <div className="mt-0.5 space-y-0.5 pl-3">
                   {cutLines.map((l, i) => (
@@ -508,7 +508,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
           <>
             {/* ⚠️ 退回整份对照，**并且说出来为什么** —— 解析失败必须是一个看得见的结果。 */}
             <p className="mb-2 text-[11px]" style={{ color: 'var(--urgent)' }}>
-              {t('这一份没法按块对照 —— 压缩稿里切不出 pack 的条目格式（模型没照 #编号 那一行写）。退回整份文本对照。')}
+              {t('这次无法逐块对比——压缩版里没有打包条目行（模型没有保留 #编号 格式），已退回全文对比。')}
             </p>
             <div className="grid grid-cols-2 gap-4">
               <pre className="whitespace-pre-wrap break-words font-mono text-[11.5px] leading-[1.55] text-ink-2">
@@ -546,16 +546,16 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                 {/* ⚠️ 这两个字数是「它还在正常干活」的唯一证据。 */}
                 <div className="text-ink-2">
                   {progress?.stage === 'writing'
-                    ? t('正在写压缩稿…已经写了 {n} 字', { n: (progress.written ?? 0).toLocaleString() })
+                    ? t('正在生成压缩稿… 已写 {n} 个字符', { n: (progress.written ?? 0).toLocaleString() })
                     : progress?.stage === 'thinking'
-                      ? t('模型在思考…已经想了 {n} 字，还没开始写', {
+                      ? t('思考中… 已推理 {n} 个字符，还没开始写', {
                           n: (progress.thinking ?? 0).toLocaleString(),
                         })
                       : progress?.stage === 'sending'
-                        ? t('请求已经发出去了，正在等它开口…')
-                        : t('正在启动联网的那个小程序…')}
+                        ? t('请求已发出——正在等它开始…')
+                        : t('正在启动联网程序…')}
                 </div>
-                <div>{t('已经等了 {n} 秒（最长等 {max} 秒）', { n: elapsed, max: timeoutSecs })}</div>
+                <div>{t('已等待 {n} 秒（超过 {max} 秒会放弃）', { n: elapsed, max: timeoutSecs })}</div>
               </div>
             ) : (
               <div className="space-y-1">
@@ -568,15 +568,15 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                       onClick={() => openResult(nightly)}
                       className="rounded-md border border-accent px-3 py-1.5 text-[12px] text-accent transition-colors hover:opacity-80"
                     >
-                      {t('这个项目有一份压好的，等你核对 —— 打开')}
+                      {t('这个项目有一份压缩草稿等待检查——打开查看')}
                     </button>
                   </div>
                 )}
-                <div>{t('点右下角开始。')}</div>
+                <div>{t('点右下角的按钮开始。')}</div>
                 {/* ⭐ R5：这句话说的是一件**结构上的事**，不是一句承诺 —— 那几行根本不进请求
                     （`shield.ts`）。⚠️ 值得让用户看见：他上一轮的原话是「禁止批注被 AI 修改」。 */}
                 <div>
-                  {t('你的批注、你划的重点、引用关系不会发给 AI —— 压完由 Spool 原样放回。')}
+                  {t('你的批注、高亮和引用链接绝不会发送给 AI——Spool 事后会把它们原封不动地放回原处。')}
                 </div>
                 {/* ⭐ D-a（2026-08-22）：**压之前**先在本地数一遍这个项目有多少重复。
                     实测四轮最要紧的一条是「压多少取决于这个项目里有多少重复，不取决于你选哪一档」——
@@ -588,8 +588,8 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                 {session.skippedCompressed > 0 && (
                   <div>
                     {session.blocks.length === 0
-                      ? t('这个项目里每一块都压过了，没有新的可压。')
-                      : t('这个项目里 {n} 块已经压过了，这一次跳过它们 —— 压过一次就不再花第二笔钱。', {
+                      ? t('这里的块都已经压缩过了，没有新内容需要压缩。')
+                      : t('这里有 {n} 个块之前已经压缩过，本次已跳过——同一个块不会重复计费。', {
                           n: session.skippedCompressed,
                         })}
                   </div>
@@ -597,11 +597,11 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
                 {session.probe &&
                   (session.probe.groups === 0 ? (
                     <div>
-                      {t('这个项目里没找到重复的内容。压缩干的主要活是合并重复 —— 这一次大概压不短多少，钱可以省下来。')}
+                      {t('这个项目里没有发现重复内容。压缩主要就是用来合并重复内容的——这次运行也精简不了多少，这笔钱你可以省下来。')}
                     </div>
                   ) : (
                     <div>
-                      {t('这个项目里有 {n} 组内容重复，{b} 块可以并掉 —— 压缩合并的就是这些。', {
+                      {t('这里有 {n} 组重复内容，共有 {b} 个块可以合并——压缩合并的就是这些内容。', {
                         n: session.probe.groups,
                         b: session.probe.extraBlocks,
                       })}
@@ -632,9 +632,9 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
             side by side, the buttons drop to their own row on the right and may wrap between buttons —
             never inside one (the first try kept them all on one row and squeezed the note to a word a line). */}
         <span className="min-w-[16rem] flex-1 basis-[20rem] text-muted">
-          {t('丢了数字或日期的压缩稿不许进库，以后开了写入这条也不放宽。')}
+          {t('漏掉数字或日期的压缩版本绝不能存入资料库——即使解锁了写入权限也一样。')}
           {audit && !numbersGateOpen(audit) && (
-            <> {t('这一份现在就卡在这条上 —— 先用上面那个「加回去」。')}</>
+            <> {t('这一条正是卡在这里——请先使用上方的「补回」。')}</>
           )}
           {' '}
           {/* ⭐ 2026-08-23（Ocean 第 5 条：「未压缩的 pack 默认保存，不留原文的开关放到
@@ -642,8 +642,8 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               ⚠️ 关掉那一句必须留在**按下按钮的那一刻**看得见的地方 —— 没人会为了压一次
               上下文先去翻一遍设置，而这一条关系到他的字还看不看得到。 */}
           {keepOriginal
-            ? t('压缩前的原文会留在每一块上：随时打开来看，也随时换得回去。')
-            : t('⚠️ 你在设置里关掉了「备份压缩前的原文」—— 这一次换过去，原来的字就没有了。')}
+            ? t('每个块都会保留压缩前的原文：你可以随时打开阅读，也能随时切回原文。')
+            : t('⚠️ 你在设置中关闭了「保留压缩前的原文」——一旦替换进来，原来的文字就没了。')}
         </span>
         <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 whitespace-nowrap">
           {/* ⭐ R1 · 「用这一份」。⛔ 三道闸都在 store 里（数字硬闸门 / 结构没坏 / 真的变了）——
@@ -655,7 +655,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               disabled={!audit || !numbersGateOpen(audit) || busy}
               className="rounded-md border border-line-strong bg-paper px-3 py-1.5 text-ink transition-colors enabled:hover:border-accent enabled:hover:text-accent disabled:opacity-50"
             >
-              {t('用这一份')}
+              {t('使用这个版本')}
             </button>
           )}
           {result !== null && (
@@ -668,7 +668,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
               }`}
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
-              <span>{copied ? t('已复制') : t('复制压缩稿')}</span>
+              <span>{copied ? t('已复制') : t('复制压缩版本')}</span>
             </button>
           )}
           {/* P9U-2（第 187 条）：这一次用哪条路。两条都连上才是开关。 */}
@@ -680,7 +680,7 @@ export default function CompressBoard({ threadId }: { threadId: string }) {
             className="flex items-center gap-1.5 rounded-md border border-line-strong bg-paper px-3 py-1.5 text-ink transition-colors hover:border-accent hover:text-accent"
           >
             {running && <Loader2 size={12} className="animate-spin" />}
-            <span>{running ? t('停下（{n}s）', { n: elapsed }) : outcome ? t('再压一次') : t('开始压缩')}</span>
+            <span>{running ? t('停止（{n} 秒）', { n: elapsed }) : outcome ? t('重新压缩') : t('压缩')}</span>
           </button>
         </div>
       </footer>
@@ -767,8 +767,8 @@ function NightlyQueue({ threadId }: { threadId: string }) {
         />
         <Moon size={11} className="flex-none" />
         {nightlyAt
-          ? t('今晚自动压缩 —— {at} 开始（现在排着 {n} 个）', { at: `${hh}:${mm}`, n: queue.length })
-          : t('排进今晚自动压缩（现在排着 {n} 个）', { n: queue.length })}
+          ? t('今晚 {at} 起自动压缩（已排队 {n} 个）', { at: `${hh}:${mm}`, n: queue.length })
+          : t('加入今晚自动压缩（已排队 {n} 个）', { n: queue.length })}
       </label>
 
       {/* ⭐ 2026-08-24（Ocean 第 3 条）：原来那句「今晚一起压」只说了会发生什么，没说**为什么
@@ -780,22 +780,22 @@ function NightlyQueue({ threadId }: { threadId: string }) {
       <p className="pl-[18px] text-[12px] leading-relaxed text-muted">
         {halfPriceAtNight
           ? t(
-              '夜里跑更便宜 —— DeepSeek 在北京时间 00:30 到 08:30 半价（换别家就看那家的价目表）。而且你不用守在电脑前，早上起来核对就行。',
+              '夜间运行更省钱——DeepSeek 在北京时间 00:30 至 08:30 期间半价计费（如使用其他服务商，请查看对应的价格表）。而且你不用干坐着等：早上起来再检查草稿就行。',
             )
-          : t('夜里跑，你不用守在电脑前，早上起来核对就行。')}
+          : t('它会在夜间自动运行——不用守在电脑前，明早来看草稿就行。')}
       </p>
 
       {queue.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
-          <span>{t('几点开始')}</span>
+          <span>{t('开始时间')}</span>
           <select
             value={hh}
-            aria-label={t('几点开始')}
+            aria-label={t('开始时间')}
             onChange={(e) => setAt(e.target.value, mm || '00')}
             className="rounded border border-line bg-paper px-1.5 py-0.5 text-[12px] text-ink outline-none focus:border-accent"
           >
             <option value="" disabled>
-              {t('未定')}
+              {t('未设置')}
             </option>
             {HOURS.map((h) => (
               <option key={h} value={h}>
@@ -807,12 +807,12 @@ function NightlyQueue({ threadId }: { threadId: string }) {
           <select
             value={mm}
             disabled={!hh}
-            aria-label={t('几分开始')}
+            aria-label={t('开始时间（分钟）')}
             onChange={(e) => setAt(hh, e.target.value)}
             className="rounded border border-line bg-paper px-1.5 py-0.5 text-[12px] text-ink outline-none focus:border-accent disabled:opacity-50"
           >
             <option value="" disabled>
-              {t('未定')}
+              {t('未设置')}
             </option>
             {minutes.map((x) => (
               <option key={x} value={x}>
@@ -836,7 +836,7 @@ function NightlyQueue({ threadId }: { threadId: string }) {
             onClick={() => void runQueue()}
             className="transition-colors enabled:hover:text-accent disabled:opacity-50"
           >
-            {t('现在就跑')}
+            {t('立即运行')}
           </button>
         </div>
       )}
@@ -848,15 +848,15 @@ function NightlyQueue({ threadId }: { threadId: string }) {
               <span className="min-w-0 flex-1 truncate">{titles.get(id) ?? id}</span>
               <span className="flex-none">
                 {sizes[id] === undefined
-                  ? t('量一下…')
-                  : t('{k} 千字', { k: Math.round(sizes[id]! / 100) / 10 })}
+                  ? t('统计中…')
+                  : t('{k}k 字符', { k: Math.round(sizes[id]! / 100) / 10 })}
               </span>
             </li>
           ))}
           <li className="flex items-baseline gap-1.5 border-t border-line pt-0.5">
-            <span className="min-w-0 flex-1 truncate">{t('合计')}</span>
+            <span className="min-w-0 flex-1 truncate">{t('总计')}</span>
             <span className="flex-none">
-              {totalChars === null ? '—' : t('{k} 千字', { k: Math.round(totalChars / 100) / 10 })}
+              {totalChars === null ? '—' : t('{k}k 字符', { k: Math.round(totalChars / 100) / 10 })}
             </span>
           </li>
         </ul>
@@ -864,7 +864,7 @@ function NightlyQueue({ threadId }: { threadId: string }) {
 
       {batchRunning && (
         <p className="text-[12px] leading-relaxed text-muted">
-          {t('正在按队列一个一个压…压完的会在各自项目的「压缩」页签上等你核对。')}
+          {t('正在按队列逐个压缩项目——每份完成的草稿都会留在对应项目的「压缩」标签页里。')}
         </p>
       )}
     </div>

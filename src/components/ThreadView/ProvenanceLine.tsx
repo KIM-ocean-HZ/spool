@@ -48,7 +48,7 @@ export default function ProvenanceLine({ block, incoming }: Props) {
         className="flex items-baseline gap-1.5 text-muted transition-colors hover:text-accent"
       >
         <span aria-hidden="true">↪</span>
-        <span>{t('{n} 处引用了这一块', { n: incoming.length })}</span>
+        <span>{t('有 {n} 个块引用了这一块', { n: incoming.length })}</span>
         <span aria-hidden="true" className="opacity-60">
           {open ? '⌄' : '›'}
         </span>
@@ -70,7 +70,7 @@ export default function ProvenanceLine({ block, incoming }: Props) {
                     select(e.threadId);
                     highlight(e.id);
                   }}
-                  title={t('点一下跳到那一块')}
+                  title={t('点击跳转到该块')}
                   className="flex min-w-0 items-baseline gap-1.5 text-left text-muted transition-colors hover:text-accent"
                 >
                   {e.seq != null && <SeqBadge seq={e.seq} />}
@@ -91,7 +91,7 @@ export default function ProvenanceLine({ block, incoming }: Props) {
                 {reason ? (
                   <span
                     className="min-w-0 truncate text-ink-2"
-                    title={reason.isWhy ? t('AI 写的：为什么引这一块') : undefined}
+                    title={reason.isWhy ? t('AI 写的：为什么引用这一块') : undefined}
                   >
                     {reason.isWhy && (
                       <span aria-hidden="true" className="mr-1 opacity-50">
@@ -104,12 +104,12 @@ export default function ProvenanceLine({ block, incoming }: Props) {
                   // ⛔ 施工单原话：「没有就明确写『未记录为什么引用』」。留白读不出
                   // 「是没人写」还是「界面没显示」，而真库 58 条边 `ref_note` **一条都没有**。
                   <span className="shrink-0 italic text-muted opacity-70">
-                    {t('未记录为什么引用')}
+                    {t('未记录原因')}
                   </span>
                 )}
                 {elsewhere !== null && (
                   <span className="max-w-[45%] shrink-0 truncate text-muted">
-                    {elsewhere ? t('在〈{title}〉', { title: elsewhere }) : t('在别的项目里')}
+                    {elsewhere ? t('在「{title}」中', { title: elsewhere }) : t('在另一个项目中')}
                   </span>
                 )}
               </li>

@@ -29,7 +29,7 @@ export default function ApiBalance({ className = '' }: { className?: string }) {
       {state.at === 'known' && (
         <span
           className="font-mono text-ink-2"
-          title={t('这是端点自己报的余额，{time} 查的。', {
+          title={t('接口返回的余额，查询于 {time}。', {
             time: new Date(state.checkedAt).toLocaleTimeString(),
           })}
         >
@@ -39,21 +39,21 @@ export default function ApiBalance({ className = '' }: { className?: string }) {
         </span>
       )}
       {/* ⛔ 「不报」不是 0，也不是一次失败。说清楚是哪一种，用户才知道要不要去管它。 */}
-      {state.at === 'unsupported' && <span>{t('这家不报余额')}</span>}
+      {state.at === 'unsupported' && <span>{t('该服务商未提供余额信息')}</span>}
       {state.at === 'failed' && (
         <span title={state.message} style={{ color: 'var(--urgent)' }}>
-          {t('查不到余额')}
+          {t('无法读取余额')}
         </span>
       )}
       <button
         type="button"
         onClick={() => void refresh()}
         disabled={state.at === 'checking'}
-        title={t('去问一下端点还剩多少（查余额本身不花钱）')}
+        title={t('向接口查询剩余额度（查询余额本身不产生费用）')}
         className="flex items-center gap-1 rounded px-1 py-0.5 transition-colors enabled:hover:bg-paper-2 enabled:hover:text-ink-2 disabled:opacity-50"
       >
         <RefreshCw size={10} className={state.at === 'checking' ? 'animate-spin' : ''} />
-        {state.at === 'idle' ? t('查一下余额') : null}
+        {state.at === 'idle' ? t('查询余额') : null}
       </button>
     </span>
   );

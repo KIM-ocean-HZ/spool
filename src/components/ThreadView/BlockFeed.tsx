@@ -484,7 +484,7 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
         {overEmpty ? (
           <p className="rounded-md border-2 border-dashed border-accent bg-accent/5 px-8 py-10 text-center text-sm font-ui text-accent">
             {/* 同上：空项目里松手一样是「加文件」，⛔ 不是「新建第一个块」。 */}
-            {t('松开，把文件加进这个项目')}
+            {t('松开即可将文件添加到此项目')}
           </p>
         ) : (
           <div className="text-center">
@@ -502,25 +502,25 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
             {inputMonitoring === false || (!IS_MAC && !captureShortcut) ? (
               <>
                 <p className="text-sm italic text-muted">
-                  {t('先在下面写一条试试——打字、按 Enter 就存下来了，不需要任何权限。')}
+                  {t('在下面试一条——输入文字，按 Enter 就能保存，无需任何权限。')}
                 </p>
                 <p className="mt-2 text-xs italic text-muted/70">
                   {IS_MAC
-                    ? t('想在别的 app 里复制就能存？那一步需要打开输入监控权限。')
-                    : t('想在别的 app 里复制就能存？在设置里给捕捉定一个快捷键。')}
+                    ? t('想在任意软件里复制都能直接存到这里？这一步需要开启「输入监控」权限。')
+                    : t('想把在其他软件里复制的内容存进来？去「设置」里选一个捕捉快捷键。')}
                 </p>
               </>
             ) : (
               <>
                 <p className="text-sm italic text-muted">
-                  {IS_MAC ? t('⌘C 复制后双击') : t('复制之后按')}{' '}
+                  {IS_MAC ? t('按 ⌘C 复制，然后连按两下') : t('先复制，再按')}{' '}
                   <kbd className="rounded border border-line-strong bg-paper px-1 font-mono text-[10px] not-italic">
                     {IS_MAC ? '⌥' : formatAccelerator(captureShortcut!)}
                   </kbd>{' '}
-                  {t('捕捉第一条信息')}
+                  {t('即可捕捉第一条内容')}
                 </p>
                 <p className="mt-2 text-xs italic text-muted/70">
-                  {t('捕捉后可以顺手留一句想法；或在下方直接写。')}
+                  {t('每次捕捉后都可以顺手写一句批注；也可以直接在下方输入。')}
                 </p>
               </>
             )}
@@ -559,7 +559,7 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
           already installed Spool. */}
       {blockNavHint && (
         <div className="mb-2 flex items-start gap-2 px-3 text-xs italic text-muted">
-          <p className="flex-1">{t('块是整条展开的。按 ↓ / ↑ 可以一块一块地看,右边那列刻度是你在第几块。')}</p>
+          <p className="flex-1">{t('所有块均已完整展开。按 ↓ / ↑ 可逐条浏览；右侧的刻度显示你当前所在的位置。')}</p>
           <button
             type="button"
             onClick={() => void useSettingsStore.getState().update({ blockNavHintPending: false })}
@@ -577,7 +577,7 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
             onClick={() => setWindowSize((n) => n + WINDOW_SIZE)}
             className="rounded-full border border-line bg-paper px-3 py-1 text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
           >
-            {t('查看更早的 {n} 条', { n: hiddenCount })}
+            {t('显示更早的 {n} 个块', { n: hiddenCount })}
           </button>
         </div>
       )}
@@ -615,7 +615,7 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
                   they can do now rather than remember for later. */}
               {b.id === packHintBlockId && (
                 <p className="px-3 pb-1 pt-0.5 text-xs italic text-muted">
-                  {t('现在够打一个包了 —— 按 ⌘⇧P 打包，粘给任何 AI 试试。')}
+                  {t('现在内容够打包了——按 ⌘⇧P 打包，然后粘贴给任意 AI。')}
                 </p>
               )}
             </>
@@ -668,7 +668,7 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
             （「改成说实话」）。 */}
         {overEmpty && (
           <div className="flex items-center justify-center rounded-md border-2 border-dashed border-accent bg-accent/5 px-3.5 py-5 font-ui text-[12px] text-accent">
-            {t('松开，把文件加进这个项目')}
+            {t('松开即可将文件添加到此项目')}
           </div>
         )}
       </div>

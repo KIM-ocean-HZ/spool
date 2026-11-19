@@ -282,7 +282,7 @@ export const applySplit = async (
   const created = [
     row(0, {
       kind: 'text',
-      content: t('这个项目在 {date} 拆成了 {n} 个子项目：{list}', {
+      content: t('本项目已于 {date} 拆分为 {n} 个子项目：{list}', {
         date: localDate(now),
         n: payload.children.length,
         list,

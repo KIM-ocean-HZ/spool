@@ -281,11 +281,11 @@ export const useBlocksStore = create<BlocksState>((set, get) => {
       }));
       if (!result.ok && !result.reason.startsWith('unsupported extension')) {
         console.error('[extract] failed for', a.target, '—', result.reason);
-        if (notify) toast.error(t('文件文字提取失败：{msg}', { msg: result.reason }));
+        if (notify) toast.error(t('文本提取失败：{msg}', { msg: result.reason }));
       }
     } catch (e) {
       console.error('[extract] failed for attachment', a.id, e);
-      if (notify) toast.error(t('文件文字提取失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      if (notify) toast.error(t('文本提取失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     }
   };
 
@@ -519,12 +519,12 @@ export const useBlocksStore = create<BlocksState>((set, get) => {
         .find((b) => b.id === id);
       if (!before?.originalContent) {
         // ⛔ 不静默：按钮本来就只在原文还在的时候出现，走到这儿说明状态和库对不上了。
-        toast.error(t('这一块压缩时没有留原文，还原不了。'));
+        toast.error(t('压缩这个块时没有保留原文，无法恢复。'));
         return;
       }
       const ok = await db.restoreBlockOriginal(id);
       if (!ok) {
-        toast.error(t('这一块压缩时没有留原文，还原不了。'));
+        toast.error(t('压缩这个块时没有保留原文，无法恢复。'));
         return;
       }
       patchBlock(set, get, id, {
@@ -532,7 +532,7 @@ export const useBlocksStore = create<BlocksState>((set, get) => {
         originalContent: null,
         compressedAt: null,
       });
-      toast.notice(t('已还原成压缩前的原文'));
+      toast.notice(t('已恢复为压缩前的原文'));
     },
 
     setSupersession: async (id, targetBlockId, kind) => {
@@ -869,7 +869,7 @@ export const useBlocksStore = create<BlocksState>((set, get) => {
       const threadIds = new Set(found.map((x) => x.threadId));
       if (threadIds.size > 1) {
         console.warn('[merge] refusing cross-thread merge', { threadIds: [...threadIds] });
-        toast.error(t('合并失败：所选 block 跨项目'));
+        toast.error(t('合并失败：所选内容跨了多个项目'));
         return;
       }
       const threadId = found[0]!.threadId;

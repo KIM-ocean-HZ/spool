@@ -90,14 +90,14 @@ export function PictureThumb({
           timer.current = window.setTimeout(onOpen, CLICK_WAIT_MS);
         }}
         onDoubleClick={() => window.clearTimeout(timer.current)}
-        title={t('点一下看大图，双击编辑')}
+        title={t('单击查看，双击编辑')}
         style={{ width: w, height: h }}
         className="flex max-w-full items-center justify-center overflow-hidden rounded border border-line bg-paper-2 transition-colors hover:border-line-strong"
       >
         {src ? (
           <img src={src} alt="" draggable={false} className="h-full w-full object-contain" />
         ) : failed ? (
-          <span className="px-2 font-ui text-[11px] text-muted">{t('这张图读不出来')}</span>
+          <span className="px-2 font-ui text-[11px] text-muted">{t('无法读取这张图片')}</span>
         ) : null}
       </button>
       {caption && (
@@ -218,7 +218,7 @@ export function PictureViewer({
             className="max-h-[80vh] max-w-[80vw] rounded object-contain"
           />
         ) : (
-          <span className="font-ui text-xs text-paper">{failed ? t('这张图读不出来') : t('加载中…')}</span>
+          <span className="font-ui text-xs text-paper">{failed ? t('无法读取这张图片') : t('加载中…')}</span>
         )}
         {many && (
           <button

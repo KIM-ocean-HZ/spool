@@ -296,7 +296,7 @@ export default function ThreadHeader({
               className="text-xs italic text-muted/60 transition-colors hover:text-muted"
               title={t('写一句话摘要')}
             >
-              {t('＋ 写一句话摘要')}
+              {t('+ 写一句话摘要')}
             </button>
           )}
         </div>
@@ -313,7 +313,7 @@ export default function ThreadHeader({
                 viewMode === 'digest' ? 'text-ink' : 'text-muted hover:text-ink-2'
               }`}
             >
-              {t('摘要')}
+              {t('概览')}
             </button>
             <span className="text-muted/40">/</span>
             <button
@@ -373,16 +373,16 @@ export default function ThreadHeader({
               onClick={onPack}
               className="font-mono text-[11px] transition-opacity hover:opacity-80"
               style={{ color: 'var(--status-parked)' }}
-              title={t('内容过多可能导致打包不准确 — 点击打包，可选择范围')}
+              title={t('内容太多可能会影响打包的准确度——点击按范围打包')}
             >
-              {t('{n} 字 · 内容较多', { n: charCount.toLocaleString('en-US') })}
+              {t('{n} 个字符 · 内容偏长', { n: charCount.toLocaleString('en-US') })}
             </button>
           ) : (
             <span
               className="font-mono text-[11px] text-muted"
-              title={t('全部块内容 + 批注 + 已加入 Pack 的附件文本')}
+              title={t('打包时会包含所有块正文 + 批注 + 附件文本')}
             >
-              {t('{n} 字', { n: charCount.toLocaleString('en-US') })}
+              {t('{n} 个字符', { n: charCount.toLocaleString('en-US') })}
             </span>
           ))}
       </div>

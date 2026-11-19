@@ -25,7 +25,7 @@ const startOfDay = (ts: number): number => {
 // Pure — exported so callers (and tests) can format a deadline without a live tick.
 export const computeCountdown = (deadline: number, now: number): Countdown => {
   const days = Math.round((startOfDay(deadline) - startOfDay(now)) / DAY);
-  const label = days > 0 ? t('{n}天后', { n: days }) : days === 0 ? t('今天') : t('逾期{n}天', { n: -days });
+  const label = days > 0 ? t('{n} 天后', { n: days }) : days === 0 ? t('今天') : t('已逾期 {n} 天', { n: -days });
   const urgency: Urgency =
     deadline < now ? 'overdue' : deadline - now < SOON_MS ? 'soon' : 'none';
   return { label, urgency };

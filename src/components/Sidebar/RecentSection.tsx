@@ -93,7 +93,7 @@ export default function RecentSection() {
                 }}
                 className="invisible flex-none rounded border border-line bg-paper px-1.5 py-0.5 text-[12px] text-muted transition-colors hover:border-accent hover:text-accent group-hover:visible"
               >
-                {t('设为捕捉')}
+                {t('设为捕捉目标@short')}
               </button>
             )}
           </li>

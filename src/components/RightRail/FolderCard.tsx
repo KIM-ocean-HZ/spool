@@ -37,10 +37,10 @@ import { toast } from '@/stores/toastStore';
 const ATTENTION = { color: 'var(--status-parked)' } as const;
 
 const LOST: Partial<Record<FolderLocation, string>> = {
-  offline: '这个文件夹在一块没接上的磁盘上',
+  offline: '这个文件夹所在的磁盘未连接',
   trash: '这个文件夹在废纸篓里',
-  deleted: '这个文件夹已经删掉了',
-  unknown: '找不到这个文件夹了',
+  deleted: '这个文件夹已删除',
+  unknown: 'Spool 找不到这个文件夹',
 };
 
 const pickFolder = async (): Promise<string | null> => {
@@ -58,10 +58,10 @@ const useSyncLine = () => {
   return (v: FolderView): string => {
     const changed = v.state.filter((s) => stateTag(s) !== null).length;
     return v.state.length === 0
-      ? t('上次同步 {day} · 还没选现状文件', { day: day(v.syncedAt) })
+      ? t('上次同步于 {day} · 尚未选择现状文件', { day: day(v.syncedAt) })
       : changed > 0
-        ? t('上次同步 {day} · 之后改了 {n} 份现状文件', { day: day(v.syncedAt), n: changed })
-        : t('上次同步 {day} · 现状文件没变', { day: day(v.syncedAt) });
+        ? t('上次同步于 {day} · 此后有 {n} 份现状文件发生变化', { day: day(v.syncedAt), n: changed })
+        : t('上次同步于 {day} · 现状文件无变化', { day: day(v.syncedAt) });
   };
 };
 
@@ -78,7 +78,7 @@ function StateList({ v }: { v: FolderView }) {
               {shortRel(s.path ?? s.spec)}
             </span>
             <span className="ml-auto flex-none" style={tag ? ATTENTION : undefined}>
-              {tag === 'changed' ? t('改过') : tag === 'gone' ? t('没了') : <span className="text-muted">{t('现状')}</span>}
+              {tag === 'changed' ? t('已修改') : tag === 'gone' ? t('已缺失') : <span className="text-muted">{t('现状')}</span>}
             </span>
           </li>
         );
@@ -126,12 +126,12 @@ function RepoCheckButton({ v, threadId }: { v: FolderView; threadId: string }) {
           setTab(threadId, 'stale');
           void run(threadId);
         }}
-        title={t('打开「过期检测」，连着仓库查一遍；结果在那一页，点了才生效')}
+        title={t('打开「过期检测」并对照仓库检查；结果会显示在那个页面上，在你点击确认前不会改动任何内容')}
         className={`flex flex-none items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-[11px] transition-colors disabled:opacity-40 ${
           v.ahead ? 'border-accent text-accent hover:bg-accent/10' : 'border-line text-muted hover:border-line-strong hover:text-ink'
         }`}
       >
-        {running ? t('正在查…') : t('拿仓库对一遍')}
+        {running ? t('正在检查…') : t('对照仓库检查')}
       </button>
     </div>
   );
@@ -225,14 +225,14 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
       <div className="space-y-2 text-[12px] leading-relaxed">
         {view ? (
           <p className="text-ink-2">
-            {t('上层工作区「{ws}」连着 {path}，这个工作区的项目都写在那里的 SPOOL.md 里。', { ws: view.workspace, path: view.short })}
+            {t('上层工作区「{ws}」已关联到 {path}；这里的项目都列在那里的 SPOOL.md 中。', { ws: view.workspace, path: view.short })}
           </p>
         ) : (
           <p className="text-muted">
-            {t('把这个工作区连到电脑上的一个文件夹（代码仓库、论文文件夹都行）。Spool 会看那里的计划改了没有，并放一份 SPOOL.md 告诉在那里工作的 AI 这些项目是怎么回事。')}
+            {t('将这个工作区关联到电脑上的某个文件夹（比如代码仓库或论文文件夹）。Spool 会留意那里的计划有没有变化，并在里面放一份 SPOOL.md，告诉在此工作的 AI 这些项目是什么。')}
           </p>
         )}
-        {connectButton(view ? t('给这个工作区另连一个文件夹…') : t('连接文件夹…'))}
+        {connectButton(view ? t('为这个工作区单独关联一个文件夹…') : t('关联文件夹…'))}
         {dialogs}
       </div>
     );
@@ -276,7 +276,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
           <MoreHorizontal size={13} />
         </button>
       </div>
-      {!lost && v.location === 'moved' && <p className="pt-1.5 text-[11px] text-muted">{t('文件夹挪了位置，Spool 跟过去了。')}</p>}
+      {!lost && v.location === 'moved' && <p className="pt-1.5 text-[11px] text-muted">{t('文件夹换了位置，Spool 已经找到它。')}</p>}
 
       <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-2.5 pt-2.5">
         {lost ? (
@@ -299,10 +299,10 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                     })
                   }
                 >
-                  {t('重新选位置')}
+                  {t('选择所在位置')}
                 </button>
                 <button type="button" className={link} onClick={() => setDialog({ kind: 'disconnect', replacing: false })}>
-                  {t('断开')}
+                  {t('断开连接')}
                 </button>
               </div>
             </>,
@@ -322,7 +322,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
             {row(
               t('现状文件'),
               v.state.length === 0 ? (
-                <p className="text-[11px] text-muted">{t('还没选')}</p>
+                <p className="text-[11px] text-muted">{t('尚未选择')}</p>
               ) : (
                 <ul className="space-y-0.5">
                   {v.state.map((s) => {
@@ -333,7 +333,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                           {shortRel(s.path ?? s.spec)}
                         </span>
                         <span className="ml-auto flex-none" style={tag ? ATTENTION : undefined}>
-                          {tag === 'changed' ? t('改过') : tag === 'gone' ? t('没了') : <span className="text-muted">{t('没变')}</span>}
+                          {tag === 'changed' ? t('已修改') : tag === 'gone' ? t('已缺失') : <span className="text-muted">{t('无变化')}</span>}
                         </span>
                       </li>
                     );
@@ -343,7 +343,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
             )}
 
             {row(
-              t('其他改动'),
+              t('其他变化'),
               extra > 0 || v.commits.length > 0 ? (
                 <>
                   <button
@@ -353,7 +353,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                   >
                     <span>
                       {[
-                        extra > 0 ? t('另外 {n} 个文件有改动', { n: extra }) : null,
+                        extra > 0 ? t('另有 {n} 个文件发生变化', { n: extra }) : null,
                         v.commits.length > 0 ? t('{n} 次提交', { n: v.commits.length }) : null,
                       ]
                         .filter(Boolean)
@@ -378,19 +378,19 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                           {v.changes.slice(0, 50).map((c) => (
                             <li key={c.path} className="flex gap-2">
                               <span className="w-8 flex-none text-muted">
-                                {c.kind === 'added' ? t('新增') : c.kind === 'deleted' ? t('删了') : t('改过')}
+                                {c.kind === 'added' ? t('新增') : c.kind === 'deleted' ? t('已缺失') : t('已修改')}
                               </span>
                               <span className="min-w-0 break-all font-mono text-ink-2">{c.path}</span>
                             </li>
                           ))}
-                          {extra > 50 && <li className="text-muted">{t('还有 {n} 个', { n: extra - 50 })}</li>}
+                          {extra > 50 && <li className="text-muted">{t('还有 {n} 项', { n: extra - 50 })}</li>}
                         </ul>
                       )}
                     </div>
                   )}
                 </>
               ) : (
-                <p className="text-[11px] text-muted">{t('没有别的改动')}</p>
+                <p className="text-[11px] text-muted">{t('无')}</p>
               ),
             )}
 
@@ -407,20 +407,20 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                   </button>
                   <span className="text-muted">·</span>
                   <button type="button" className={link} onClick={() => setDialog({ kind: 'pointers' })}>
-                    {t('让 AI 读到它')}
+                    {t('让 AI 读取它')}
                   </button>
                 </div>
                 {v.protocol === 'edited' && (
                   <p className="text-[11px]" style={ATTENTION}>
-                    {t('SPOOL.md 里 Spool 那一段你改过，项目有变化时 Spool 先不覆盖。')}{' '}
+                    {t('你手动改过 SPOOL.md 里属于 Spool 的部分，因此项目有变动时，Spool 不会覆盖它。')}{' '}
                     <button type="button" className="text-accent hover:underline" onClick={() => setDialog({ kind: 'diff' })}>
-                      {t('看差别')}
+                      {t('查看差异')}
                     </button>
                   </p>
                 )}
                 {(v.protocol === 'removed' || v.protocol === 'missing') && (
                   <p className="text-[11px] text-muted">
-                    {v.protocol === 'missing' ? t('文件夹里没有 SPOOL.md 了。') : t('SPOOL.md 里没有 Spool 那一段了。')}{' '}
+                    {v.protocol === 'missing' ? t('文件夹里已找不到 SPOOL.md。') : t('SPOOL.md 里已找不到属于 Spool 的部分。')}{' '}
                     <button
                       type="button"
                       className="text-accent hover:underline"
@@ -430,7 +430,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                           .catch((e) => toast.error(folderError(e)))
                       }
                     >
-                      {t('重新写一份')}
+                      {t('重新写入')}
                     </button>
                   </p>
                 )}
@@ -440,7 +440,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
             {v.primaryTitle &&
               row(
                 t('主项目'),
-                <p className="truncate text-ink-2" title={t('在这个文件夹里工作的 AI 默认写回这个项目')}>
+                <p className="truncate text-ink-2" title={t('在此文件夹中工作的 AI 默认会写回到这个项目')}>
                   {v.primaryTitle}
                 </p>,
               )}
@@ -461,7 +461,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
                   .catch((e) => toast.error(folderError(e)));
               }}
             >
-              {t('改现状文件')}
+              {t('更改现状文件')}
             </button>
           )}
           <button
@@ -472,7 +472,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
               setDialog({ kind: 'disconnect', replacing: true });
             }}
           >
-            {t('换文件夹')}
+            {t('更改文件夹')}
           </button>
           <button
             type="button"
@@ -482,7 +482,7 @@ export function FolderPanel({ workspaceId, title, view }: { workspaceId: string;
               setDialog({ kind: 'disconnect', replacing: false });
             }}
           >
-            {t('断开')}
+            {t('断开连接')}
           </button>
         </div>
       )}
@@ -522,8 +522,8 @@ export default function FolderCard({ thread }: { thread: Thread }) {
 
   if (view === null) {
     return (
-      <RailSection title={t('连接的文件夹')}>
-        <div className="px-3 text-[12px]">{toWorkspace(thread.workspaceId, t('所在工作区还没连文件夹 · 去连接'))}</div>
+      <RailSection title={t('关联文件夹')}>
+        <div className="px-3 text-[12px]">{toWorkspace(thread.workspaceId, t('所属工作区尚未关联文件夹 · 去关联'))}</div>
       </RailSection>
     );
   }
@@ -531,7 +531,7 @@ export default function FolderCard({ thread }: { thread: Thread }) {
   const v = view;
   const lost = LOST[v.location];
   return (
-    <RailSection title={t('连接的文件夹')}>
+    <RailSection title={t('关联文件夹')}>
       <div className="space-y-1 px-3 text-[12px] leading-relaxed">
         <button
           type="button"
@@ -542,9 +542,9 @@ export default function FolderCard({ thread }: { thread: Thread }) {
           <span className="min-w-0 truncate text-ink">{v.name}</span>
           <span className="ml-auto min-w-0 truncate font-mono text-[11px] text-muted">{v.short}</span>
         </button>
-        <p className="text-[11px] text-muted">{t('工作区「{ws}」连着', { ws: v.workspace })}</p>
+        <p className="text-[11px] text-muted">{t('通过工作区「{ws}」关联', { ws: v.workspace })}</p>
         {thread.isPrivate && (
-          <p className="text-[11px] text-muted">{t('私密项目不写进 SPOOL.md，连这个文件夹的 AI 不知道它。')}</p>
+          <p className="text-[11px] text-muted">{t('私密项目不会写入 SPOOL.md；在这个文件夹里工作的 AI 不会知道它的存在。')}</p>
         )}
         {lost ? (
           <p className="text-[11px]" style={ATTENTION}>
@@ -560,7 +560,7 @@ export default function FolderCard({ thread }: { thread: Thread }) {
             <RepoCheckButton v={v} threadId={thread.id} />
           </>
         )}
-        {toWorkspace(v.workspaceId, t('在工作区里管理'))}
+        {toWorkspace(v.workspaceId, t('在工作区中管理'))}
       </div>
     </RailSection>
   );

@@ -50,13 +50,13 @@ export default function McpBar({
   const newest = rows[0];
 
   const line = !mcpEnabled
-    ? { text: t('MCP 没开'), dim: true }
+    ? { text: t('MCP 未开启'), dim: true }
     : newest
       ? {
           text: `${newest[1].label || newest[0]} · ${formatRelative(newest[1].last_seen)}`,
           dim: false,
         }
-      : { text: t('还没有 AI 连过'), dim: true };
+      : { text: t('还没有 AI 连上'), dim: true };
 
   return (
     <div className="flex-none border-b border-line">

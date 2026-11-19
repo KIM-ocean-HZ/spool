@@ -34,15 +34,15 @@ import { useLanguage, useT } from '@/lib/i18n';
 const RANGE_LABELS: Record<PackRange, string> = {
   all: '全部',
   pinned: '仅置顶',
-  last7: '近 7 天',
-  last30: '近 30 天',
+  last7: '最近 7 天',
+  last30: '最近 30 天',
 };
 
 const RANGE_HINTS: Record<PackRange, string> = {
   all: '打包整个项目',
-  pinned: '只打包标了置顶的信息块',
-  last7: '只打包最近 7 天捕捉的内容',
-  last30: '只打包最近 30 天捕捉的内容',
+  pinned: '只打包置顶的块',
+  last7: '只打包最近 7 天的内容',
+  last30: '只打包最近 30 天的内容',
 };
 
 interface Props {
@@ -156,12 +156,12 @@ export default function PackDialog({
   const gaps = useMemo(() => packFileGaps(attachments), [attachments]);
   const gapLine = (g: FileGap): string =>
     g.reason === 'notInPack'
-      ? t('{name}：没开「打包可读」', { name: g.name })
+      ? t('{name}：未开启「纳入打包」', { name: g.name })
       : g.reason === 'cut'
-        ? t('{name}：只带了前 {n} 字', { name: g.name, n: EXTRACT_CHAR_CAP })
+        ? t('{name}：仅包含前 {n} 个字符', { name: g.name, n: EXTRACT_CHAR_CAP })
         : g.reason === 'failed'
-          ? t('{name}：读不出文字', { name: g.name })
-          : t('{name}：Spool 没有它的文字', { name: g.name });
+          ? t('{name}：Spool 无法读取其中的文字', { name: g.name })
+          : t('{name}：Spool 没有它的文本', { name: g.name });
   // P8 验收第一轮 (Ocean 2026-10-10: 「打包项目不能给项目文件夹命名，只能选择默认名字」) — the same box the
   // workspace export has. null = 「还没改过」: the box shows the suggested name, and an emptied box
   // falls back to it rather than exporting a folder called nothing.
@@ -224,7 +224,7 @@ export default function PackDialog({
         flashExported();
       } catch (e) {
         console.error('[pack] export failed', e);
-        setExportError(t('没导出成，换个位置再试一次'));
+        setExportError(t('无法导出——换个位置保存试试'));
       }
       return;
     }
@@ -242,7 +242,7 @@ export default function PackDialog({
       });
       setExportedTo(
         done.skipped > 0
-          ? t('已导出到 {path}（文件夹里的 {n} 个替身没有拷）', { path: done.root, n: done.skipped })
+          ? t('已导出到 {path}（文件夹内的 {n} 个替身未复制）', { path: done.root, n: done.skipped })
           : t('已导出到 {path}', { path: done.root }),
       );
       flashExported();
@@ -268,7 +268,7 @@ export default function PackDialog({
           <div>
             <div className="font-serif text-lg text-ink">{t('打包上下文')}</div>
             <div className="mt-0.5 text-[11px] text-muted">
-              {t('纯本地组装 · 直接粘贴给 AI 即可')}
+              {t('本地生成 · 可直接粘贴给 AI')}
             </div>
           </div>
           <button
@@ -283,7 +283,7 @@ export default function PackDialog({
         {/* §17 range picker (pulled forward from v1.5): same quiet pill pattern. 全部 is
             the default and keeps output byte-identical to pre-range packs. */}
         <div className="flex flex-none items-center gap-2 border-b border-line bg-paper-2/30 px-5 py-2 text-[11px]">
-          <span className="text-muted">{t('打包范围?')}</span>
+          <span className="text-muted">{t('打包范围？')}</span>
           <div className="flex flex-wrap items-center gap-1">
             {PACK_RANGE_KEYS.map((k) => {
               const active = range === k;
@@ -319,10 +319,10 @@ export default function PackDialog({
               onChange={(e) => void updateSettings({ packInstructions: e.target.checked })}
               className="h-3 w-3 accent-[var(--accent)]"
             />
-            <span>{t('带上「怎么读这份上下文」的说明')}</span>
+            <span>{t('附上「阅读说明」')}</span>
           </label>
           <span className="text-muted/70">
-            {t('告诉对方哪些是权威资料、哪些只是别的 AI 写的。会长 {n} 字符', {
+            {t('告诉另一个 AI 哪些内容可以当作依据、哪些只是别的 AI 写的。增加 {n} 个字符', {
               n: INSTRUCTION_HEADER.length.toLocaleString(),
             })}
           </span>
@@ -350,7 +350,7 @@ export default function PackDialog({
 
         {toFolder && (
           <div className="flex flex-none items-center gap-2 border-t border-line bg-paper-2/30 px-5 py-2 text-[11px]">
-            <span className="flex-none text-muted">{t('文件夹名')}</span>
+            <span className="flex-none text-muted">{t('文件夹名称')}</span>
             <input
               value={nameEdit ?? defaultName}
               onChange={(e) => setNameEdit(e.target.value)}
@@ -367,7 +367,7 @@ export default function PackDialog({
             title={gaps.map(gapLine).join('\n')}
             className="flex-none border-t border-line bg-paper-2/30 px-5 py-2 text-[11px] text-muted"
           >
-            {t('有 {n} 个文件的文字没全在这份里 —— 复制给别的 AI 时把文件本身也发过去，或者用「导出文件夹」', {
+            {t('有 {n} 个文件的正文未完整包含在此次打包中——复制时请把它们一并发送，或直接使用「导出文件夹」', {
               n: gaps.length,
             })}
           </div>
@@ -377,7 +377,7 @@ export default function PackDialog({
           <span className="min-w-0 truncate text-muted" title={exportError ?? exportedTo ?? undefined}>
             {exportError ??
               exportedTo ??
-              t('{packed} / {total} 块 · {chars} 字符', { packed: packedCount, total: blocks.length, chars: text.length.toLocaleString() })}
+              t('{packed} / {total} 个块 · {chars} 个字符', { packed: packedCount, total: blocks.length, chars: text.length.toLocaleString() })}
           </span>
           <div className="flex flex-none items-center gap-2">
           <button

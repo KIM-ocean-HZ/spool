@@ -70,10 +70,10 @@ export default function StaleReview({ threadId }: { threadId: string }) {
       {available && (
         <div className="flex flex-none items-center gap-1 border-b border-line px-5 py-1.5 text-[11px]">
           <ScopeButton active={scope === 'workspace'} onClick={() => setScope(threadId, 'workspace')}>
-            {t('整个〈{ws}〉（{n} 个项目）', { ws: plan?.workspace.title ?? '', n: plan?.threads.length ?? 0 })}
+            {t('整个「{ws}」（{n} 个项目）', { ws: plan?.workspace.title ?? '', n: plan?.threads.length ?? 0 })}
           </ScopeButton>
           <ScopeButton active={scope === 'project'} onClick={() => setScope(threadId, 'project')}>
-            {t('只查这个项目')}
+            {t('仅当前项目')}
           </ScopeButton>
         </div>
       )}
@@ -167,7 +167,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
       {/* ① 顶上一句说明 —— 和压缩那一页同一个位置、同一个字号。 */}
       <header className="flex flex-none items-center justify-between gap-3 border-b border-line px-5 py-2">
         <div className="min-w-0 text-[11px] text-muted">
-          {t('查这个项目里有没有旧块已经被后面的块整条取代了。你不点那三个按钮，库里一个字都不动。')}
+          {t('检查这里有没有哪个旧块已经被后面的新块整条替换了。在你点下面三个按钮里的任意一个之前，资料库里的内容不会有任何改动。')}
         </div>
       </header>
 
@@ -176,15 +176,15 @@ function ProjectStale({ threadId }: { threadId: string }) {
           用量算的，不是估算（估算那一条被红线禁掉的是「跑之前预测多少钱」）。 */}
       {session?.outcome?.ok && (
         <div className="flex flex-none flex-wrap items-center gap-x-5 gap-y-1 border-b border-line px-5 py-2 text-[11px]">
-          <Stat label={t('找到')} value={t('{n} 条', { n: session.proposals.length })} />
+          <Stat label={t('已找到')} value={t('{n} 条', { n: session.proposals.length })} />
           {session.proposals.length > 0 && (
-            <Stat label={t('还没决定')} value={t('{n} 条', { n: left })} />
+            <Stat label={t('待决定')} value={t('{n} 条', { n: left })} />
           )}
-          <Stat label={t('用时')} value={`${Math.round(session.outcome.ms / 1000)}s`} />
+          <Stat label={t('耗时')} value={`${Math.round(session.outcome.ms / 1000)}s`} />
           {/* DISCOVERED-20261112-5：本机 CLI 不按次计费，那一格不写。 */}
           {!session.outcome.viaCli && (
             <Stat
-              label={t('花费')}
+              label={t('费用')}
               value={cost ? `${cost.cacheUnknown ? '≤ ' : ''}${formatYuan(cost.yuan, lang)}` : '—'}
             />
           )}
@@ -215,7 +215,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
             {/* ⭐ T2：库里已经有这条关系、于是没拿出来问的，也要说出来。 */}
             {session.already > 0 && (
               <div className="mb-2 text-[11px] text-muted">
-                {t('另有 {n} 条你已经处理过了 —— 库里记着，这里不再问一遍。', { n: session.already })}
+                {t('还有 {n} 处已经处理过了——你的资料库里已经有记录，所以这里不再重复询问。', { n: session.already })}
               </div>
             )}
             <ul className="space-y-2">
@@ -224,7 +224,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
                 // ⭐ P2 · B3（DISCOVERED-20260829-14）：库里已经是 `corrects` 的这一对，「更正一处」
                 // 几乎是空操作 —— 说出来，⛔ 不藏按钮（原文：这是措辞问题，不是要不要显示的问题）。
                 const correctedNote = alreadyCorrects(blockBySeq.get(p.staleSeq), blockBySeq.get(p.bySeq))
-                  ? t('库里已经记着 #{n} 更正了 #{m}。再点「更正一处」只会把引文重写一遍；想让 #{m} 不再进打包，点「整条取代」。', {
+                  ? t('资料库里已经记录了 #{n} 更正 #{m}。再点一次「更正一处」只会重写引文；如果想在打包时排除 #{m}，请点「整条替换」。', {
                       n: p.bySeq,
                       m: p.staleSeq,
                     })
@@ -243,7 +243,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
                       <span className="min-w-0 flex-1 text-ink-2">{p.why}</span>
                       {/* ⚠️ 重打了标点要说出来：它确实破了「逐字」，只是没改内容。 */}
                       {p.retyped && (
-                        <span className="flex-none text-muted/70">{t('（引文的标点被重打过）')}</span>
+                        <span className="flex-none text-muted/70">{t('（引文里的标点符号重新输入过）')}</span>
                       )}
                     </div>
 
@@ -251,11 +251,11 @@ function ProjectStale({ threadId }: { threadId: string }) {
                         ⚠️ 这两句都过了逐字闸，所以它们**确实**出现在那两块里。 */}
                     <div className="mt-1.5 space-y-1 text-ink-2">
                       <div>
-                        <span className="text-muted">{t('旧的 #{n} 里：', { n: p.staleSeq })}</span>
+                        <span className="text-muted">{t('在较旧的 #{n} 中：', { n: p.staleSeq })}</span>
                         {q(p.quoteStale)}
                       </div>
                       <div>
-                        <span className="text-muted">{t('新的 #{n} 里：', { n: p.bySeq })}</span>
+                        <span className="text-muted">{t('在较新的 #{n} 中：', { n: p.bySeq })}</span>
                         {q(p.quoteNew)}
                       </div>
                     </div>
@@ -264,16 +264,16 @@ function ProjectStale({ threadId }: { threadId: string }) {
                     {done ? (
                       <div className="mt-1.5 text-muted">
                         {done === 'merge'
-                          ? t('已更正一处：两块都留着，#{n} 上记了一句「它更正了 #{m}」。', {
+                          ? t('已更正一处：两个块都保留，#{n} 现在多了一行说明：它更正了 #{m}。', {
                               n: p.bySeq,
                               m: p.staleSeq,
                             })
                           : done === 'retire'
-                            ? t('已换：以后打包只带 #{n}，#{m} 不再放进去。', {
+                            ? t('已整条替换：现在打包结果里只保留 #{n}，不再带上 #{m}。', {
                                 n: p.bySeq,
                                 m: p.staleSeq,
                               })
-                            : t('这一条没动。')}
+                            : t('已保持原样。')}
                       </div>
                     ) : (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -281,7 +281,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
                           label={t('更正一处')}
                           hint={
                             correctedNote ??
-                            t('两块都留着，只在 #{n} 上记一句「它更正了 #{m}」。打包的时候两块还是都在，不会因此变短。', {
+                            t('两个块都会保留。#{n} 只会多一行说明：它更正了 #{m}。打包结果里依然同时带着这两块，所以内容不会变短。', {
                               n: p.bySeq,
                               m: p.staleSeq,
                             })
@@ -289,17 +289,17 @@ function ProjectStale({ threadId }: { threadId: string }) {
                           onClick={() => void decide(threadId, i, 'merge')}
                         />
                         <Choice
-                          label={t('整条取代')}
+                          label={t('整条替换')}
                           hint={
                             // ⭐ T6（2026-08-23 实测）：退掉一个**短**块，给 AI 看的内容反而更多 ——
                             // 「这一块不再有效」那两行是固定开销（实测净 +92 字符）。
                             // ⛔ 不写成建议（「不建议换」是替用户决定），写成事实。
                             retireGrowsPack(session, p.staleSeq)
                               ? t(
-                                  '以后打包只带 #{n}，#{m} 不再放进去（它没被删，还在项目里，也搜得到）。⚠️ #{m} 很短：拿掉它之后打包出来反而会多几个字 —— 顶上去的那句「这一块已经被整条取代」比它本身还长。',
+                                  '从今往后，打包结果里只保留 #{n}，不再带上 #{m}（并没有删除——它还留在项目里，照样能搜到）。⚠️ #{m} 本身很短：把它排除掉反而会让打包结果变长一点，因为用来占位的那行「已替换」说明比这个块本身还要长。',
                                   { n: p.bySeq, m: p.staleSeq },
                                 )
-                              : t('以后打包只带 #{n}，#{m} 不再放进去（它没被删，还在项目里，也搜得到）。', {
+                              : t('从今往后，打包结果里只保留 #{n}，不再带上 #{m}（并没有删除——它还留在项目里，照样能搜到）。', {
                                   n: p.bySeq,
                                   m: p.staleSeq,
                                 })
@@ -307,8 +307,8 @@ function ProjectStale({ threadId }: { threadId: string }) {
                           onClick={() => void decide(threadId, i, 'retire')}
                         />
                         <Choice
-                          label={t('不动')}
-                          hint={t('这两块保持原样，库里一个字都不改，这一条从单子上划掉。')}
+                          label={t('保持原样')}
+                          hint={t('两个块都保持原样，资料库里不会有任何改动，这一行会划掉。')}
                           onClick={() => void decide(threadId, i, 'keep')}
                         />
                       </div>
@@ -325,33 +325,33 @@ function ProjectStale({ threadId }: { threadId: string }) {
           <div className="flex min-h-full items-center justify-center px-6 py-4 text-center text-[12px] leading-relaxed text-muted">
             {running ? (
               <div className="space-y-1">
-                <div className="text-ink-2">{t('正在查…')}</div>
-                <div>{t('已经等了 {n} 秒（最长等 {max} 秒）', { n: elapsed, max: timeoutSecs })}</div>
+                <div className="text-ink-2">{t('正在检查…')}</div>
+                <div>{t('已等待 {n} 秒（超过 {max} 秒会放弃）', { n: elapsed, max: timeoutSecs })}</div>
               </div>
             ) : cleanRun ? (
               // ⭐ Ocean 第 2 条：**查完没找到是一个结果**，它得占住这一格，⛔ 不是一片空白。
               <div className="space-y-1">
-                <div className="text-ink-2">{t('查完了，这个项目里没有旧块被后面的块整条取代。')}</div>
+                <div className="text-ink-2">{t('检查完成——这里没有哪个块被后面的新块整条替换。')}</div>
                 {session!.already > 0 && (
                   <div>
-                    {t('另有 {n} 条你已经处理过了 —— 库里记着，这里不再问一遍。', {
+                    {t('还有 {n} 处已经处理过了——你的资料库里已经有记录，所以这里不再重复询问。', {
                       n: session!.already,
                     })}
                   </div>
                 )}
-                <div>{t('库里一个字都没动。')}</div>
+                <div>{t('资料库里的内容没有任何改动。')}</div>
               </div>
             ) : scanned ? (
               // 提议全被闸挡下了：一条都没剩，但**确实有东西可说**。
               <div className="space-y-2">
-                <div className="text-ink-2">{t('查完了，没有能拿给你的结果。')}</div>
+                <div className="text-ink-2">{t('检查完成——没有返回任何可以展示的结果。')}</div>
                 <DroppedNote session={session!} />
               </div>
             ) : (
               <div className="space-y-1">
-                <div>{t('点右下角开始。')}</div>
-                <div>{t('它会把这个项目的上下文发给 AI 看一遍，问「有没有哪一块已经被后面的块整条取代了」。这一步要花钱。')}</div>
-                <div>{t('AI 说的每一条都要能在你的块里逐字对上，对不上的 Spool 不拿它去改库。')}</div>
+                <div>{t('点右下角的按钮开始。')}</div>
+                <div>{t('它会把这个项目的上下文发给 AI 一次，让 AI 判断有没有哪个块已经被后面的新块整条替换了。这一步会产生费用。')}</div>
+                <div>{t('AI 给出的每一条判断都必须和你的块一字不差地对上；对不上的，Spool 绝不会动你的资料库。')}</div>
               </div>
             )}
           </div>
@@ -362,7 +362,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
       <footer className="flex flex-none flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line bg-paper-2/40 px-5 py-3 text-xs">
         {/* DISCOVERED-20261112-15: no control breaks inside itself; when the note and the controls do not fit side by side, the controls take their own row on the right (CompressBoard footer, same rule). */}
         <span className="min-w-[16rem] flex-1 basis-[20rem] text-muted">
-          {t('这一页只连线，不改任何一块的正文。')}
+          {t('这个页面只会把块关联起来——绝不会改动任何一个块的正文。')}
         </span>
         {/* ⛔ 2026-08-23（Ocean:「过期检测跑起来无法取消」）：这一页原来**没有停下**。
             ⚠️ 它和压缩共用同一条 sidecar 的路，`cancel()` 本来就管得住它 ——
@@ -380,7 +380,7 @@ function ProjectStale({ threadId }: { threadId: string }) {
         >
           {running ? <Loader2 size={12} className="animate-spin" /> : <ScanSearch size={12} />}
           <span>
-            {running ? t('停下（{n}s）', { n: elapsed }) : scanned ? t('再查一遍') : t('查一遍')}
+            {running ? t('停止（{n} 秒）', { n: elapsed }) : scanned ? t('重新检查') : t('检查')}
           </span>
         </button>
         </span>
@@ -406,7 +406,7 @@ function DroppedNote({ session }: { session: StaleSession }) {
       <div className="flex items-start gap-1.5 text-ink-2">
         <AlertTriangle size={12} className="mt-0.5 flex-none" />
         <div>
-          {t('AI 还说了 {n} 条，但它引的原话在你的块里对不上，所以 Spool 没敢照着做。这是 AI 记错了，不是你的项目有问题。下面是它的原话，你自己看一眼：', {
+          {t('AI 还提到了另外 {n} 处，但引用的原文和你的块对不上，所以 Spool 没有采纳。这是 AI 记串了——你的项目本身没有任何问题。下面是它的原话，你可以自己判断：', {
             n: session.dropped.length,
           })}
         </div>
@@ -415,7 +415,7 @@ function DroppedNote({ session }: { session: StaleSession }) {
         {session.dropped.map((d, i) => (
           <li key={i}>
             <div>{droppedSentence(t, d)}</div>
-            {d.why && <div className="text-muted/70">{t('它给的理由：{s}', { s: d.why })}</div>}
+            {d.why && <div className="text-muted/70">{t('它的理由：{s}', { s: d.why })}</div>}
           </li>
         ))}
       </ul>
@@ -431,21 +431,21 @@ function droppedSentence(
 ): string {
   switch (d.reason) {
     case 'no_seq':
-      return t('它没说清是哪两块。');
+      return t('它没说具体指的是哪两个块。');
     case 'no_block':
-      return t('它说的是第 {m} 块和第 {n} 块，而这个项目里没有这个编号。', {
+      return t('它提到了 #{m} 和 #{n} 这两个块，但这个项目里根本没有这个编号。', {
         m: d.staleSeq ?? '?',
         n: d.bySeq ?? '?',
       });
     case 'same_block':
-      return t('它说第 {n} 块取代了它自己。', { n: d.bySeq ?? '?' });
+      return t('它说 #{n} 这个块替换了它自己。', { n: d.bySeq ?? '?' });
     case 'quote_stale':
-      return t('它说第 {n} 块里有这么一句：「{s}」—— 那一块里没有这句话。', {
+      return t('它说 #{n} 这个块里有这句话：「{s}」——但那个块里并没有这句话。', {
         n: d.staleSeq ?? '?',
         s: d.quoteStale,
       });
     case 'quote_new':
-      return t('它说第 {n} 块里有这么一句：「{s}」—— 那一块里没有这句话。', {
+      return t('它说 #{n} 这个块里有这句话：「{s}」——但那个块里并没有这句话。', {
         n: d.bySeq ?? '?',
         s: d.quoteNew,
       });

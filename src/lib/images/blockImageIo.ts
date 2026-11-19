@@ -19,11 +19,11 @@ export const imageErrorMessage = (e: unknown): string => {
   const code = e instanceof Error ? e.message : String(e);
   if (code.startsWith('too_large:')) {
     const mb = Number(code.slice('too_large:'.length)) / 1024 / 1024;
-    return t('这张图太大了（{n} MB），一张最多 {max} MB。', { n: mb.toFixed(1), max: MAX_IMAGE_MB });
+    return t('这张图片太大了（{n} MB），单张图片不能超过 {max} MB。', { n: mb.toFixed(1), max: MAX_IMAGE_MB });
   }
-  if (code === 'unsupported') return t('这不是能放进块里的图片（认 PNG、JPEG、GIF、WebP、TIFF）。');
-  if (code === 'no_block') return t('那一块已经不在了，图片没有放进去。');
-  return t('图片没能存进去：{msg}', { msg: code });
+  if (code === 'unsupported') return t('块不支持这种图片格式（支持 PNG、JPEG、GIF、WebP 或 TIFF）。');
+  if (code === 'no_block') return t('那个块已经没了，所以图片未添加。');
+  return t('无法保存图片：{msg}', { msg: code });
 };
 
 // Previews are scaled in Rust once and kept here for the session — a block scrolled past

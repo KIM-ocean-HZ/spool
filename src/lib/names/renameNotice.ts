@@ -13,7 +13,7 @@ export const noticeRenamed = (
   const vars = { name: asked.trim(), renamed: stored };
   toast.notice(
     kind === 'project'
-      ? t('同一个工作区里已经有叫「{name}」的项目了，这个改叫「{renamed}」', vars)
-      : t('同一层已经有叫「{name}」的工作区了，这个改叫「{renamed}」', vars),
+      ? t('这个工作区里已经有叫「{name}」的项目了，所以这个已改名为「{renamed}」。', vars)
+      : t('这里已经有叫「{name}」的工作区了，所以这个已改名为「{renamed}」。', vars),
   );
 };

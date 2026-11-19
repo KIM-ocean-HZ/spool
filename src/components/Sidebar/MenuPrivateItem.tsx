@@ -31,21 +31,21 @@ export function PrivateConfirm({
     <div className="w-[260px] space-y-1.5 px-3 py-2 text-[11px] leading-relaxed text-ink-2">
       {turnOn ? (
         <>
-          <p>{t('通过 Spool 连接的 AI（Claude、Codex……）读不到私密项目，也不知道它存在，但还能往里写。')}</p>
-          <p>{t('Spool 自带的 AI 功能（周回顾、压缩、过期检测、跟进）也不碰它。你自己用起来和平常一样。')}</p>
+          <p>{t('通过 Spool 连接的 AI（Claude、Codex…）读不到私密项目，也不知道它存在——但依然可以往里写入。')}</p>
+          <p>{t('Spool 自带的 AI 功能（周回顾、压缩、过期检测、跟进）也不会动它。对你来说，一切照常。')}</p>
           <p className="text-muted">
-            {t('管不了的一种：能直接读你电脑上文件的 AI，绕开 Spool 去读，还是读得到。')}
+            {t('有一点防不住：能直接读你电脑文件的 AI，依然可以绕过 Spool 读到它。')}
           </p>
           {linkedFolders.length > 0 && (
             <p style={{ color: 'var(--status-parked)' }}>
-              {t('它所在的工作区连着 {path}。设成私密会把它从那里的 SPOOL.md 里拿掉。', {
+              {t('它所属的工作区已关联到 {path}。设为私密后，它会从那里的 SPOOL.md 中移除。', {
                 path: linkedFolders.join(t('、')),
               })}
             </p>
           )}
         </>
       ) : (
-        <p>{t('取消私密之后，通过 Spool 连接的 AI 又能读到它，Spool 自带的 AI 功能也能用了。')}</p>
+        <p>{t('取消私密后，通过 Spool 连接的 AI 就能重新读取它，Spool 自带的 AI 功能也会重新对它生效。')}</p>
       )}
       <div className="flex items-center gap-3 pt-0.5">
         <button type="button" role="menuitem" onClick={onConfirm} className="text-xs font-medium text-accent">

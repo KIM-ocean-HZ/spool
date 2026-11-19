@@ -62,22 +62,22 @@ const render = (runs: EngineRun[], reviews: Record<string, FollowUpReviewItem[]>
 describe('跟进跑完：要你定的那几条在右栏', () => {
   it('有要你定的：卡片出现，每条带理由和按钮；AI 的话先折着', () => {
     const html = render([run('r1')], { r1: [needsUser] });
-    expect(html).toContain('有 1 条要你定');
-    expect(html).toContain('这条要你自己答：Shaily 改完的推荐信终稿是否发回');
+    expect(html).toContain('1 项待你决定');
+    expect(html).toContain('这一条只有你能回答：Shaily 改完的推荐信终稿是否发回');
     expect(html).toContain('需查看 Shaily 的邮件或 Teams 回复。');
-    expect(html).toContain('留着');
+    expect(html).toContain('保留');
     expect(html).not.toContain('这次没有查到可提回 Spool 的新外部进展。');
   });
 
   it('没有要你定的（或者都点完了）：跟进照旧不占右栏', () => {
     for (const reviews of [{}, { r1: [] }] as Record<string, FollowUpReviewItem[]>[]) {
       const html = render([run('r1')], reviews);
-      expect(html).not.toContain('要你定');
-      expect(html).not.toContain('从这里去掉（记录和花费仍然留着）');
+      expect(html).not.toContain('待你决定');
+      expect(html).not.toContain('从这里移除（运行记录和费用仍会保留）');
     }
   });
 
   it('点过 ✕ 的卡不再出来', () => {
-    expect(render([run('r1', { reviewedAt: 3 })], { r1: [needsUser] })).not.toContain('这条要你自己答');
+    expect(render([run('r1', { reviewedAt: 3 })], { r1: [needsUser] })).not.toContain('这一条只有你能回答');
   });
 });

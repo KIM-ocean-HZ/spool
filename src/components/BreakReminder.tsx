@@ -146,7 +146,7 @@ export default function BreakReminder({ until, onDismiss }: Props) {
         <div className="flex max-w-[420px] flex-col items-center gap-2 text-center">
           <h2 className="font-serif text-2xl text-ink">{t('歇一会儿')}</h2>
           <p className="text-sm leading-relaxed text-ink-2">
-            {t('你已经连着专注 {n} 分钟了。站起来活动一下——走两步，喝口水，看看窗外。', {
+            {t('你已经连续专注了 {n} 分钟。起来活动一下——走两步、倒杯水、看看窗外。', {
               n: workMinutes,
             })}
           </p>
@@ -156,10 +156,10 @@ export default function BreakReminder({ until, onDismiss }: Props) {
               true at all three intervals — the 「每 60 分钟」 half of the finding belongs beside
               the picker in Settings, not here, where the user may have chosen 30 or 120. */}
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            {t('「活动 5 分钟，心情会变好、疲劳会减轻，而工作效率并不会因此下降。」')}
+            {t('「活动 5 分钟能改善心情、缓解疲劳——而且产出不会因此下降。」')}
           </p>
           <p className="text-[11px] text-muted">
-            {t('——《英国运动医学杂志》2026 年，近两万人的真实世界研究')}
+            {t('——《英国运动医学杂志》，2026 年；一项近 2 万名成年人参与的真实场景研究')}
           </p>
         </div>
 
@@ -171,7 +171,7 @@ export default function BreakReminder({ until, onDismiss }: Props) {
           >
             {t('结束休息，继续工作')}
           </button>
-          <span className="text-[11px] text-muted">{t('倒计时走完，它会自己解开')}</span>
+          <span className="text-[11px] text-muted">{t('倒计时结束会自动解锁')}</span>
         </div>
       </div>
     </div>

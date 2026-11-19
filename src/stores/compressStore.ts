@@ -634,7 +634,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       //    （不再由右栏那个按钮开），一条只闪一下的 toast 会让那一页永远停在「正在读…」。
       const msg = e instanceof Error ? e.message : String(e);
       set((st) => ({ startErrors: { ...st.startErrors, [thread.id]: msg } }));
-      toast.error(t('这个项目的上下文组不出来：{msg}', { msg }));
+      toast.error(t('无法整理这个项目的上下文：{msg}', { msg }));
     }
   },
 
@@ -738,7 +738,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       // ⚠️ 这里干脆什么都不落：桌子回到「还没跑」，和他按之前一模一样。
       if (outcome.kind === 'cancelled') {
         // ⚠️ ⛔ 不说「没花钱」：已经吐出来的那一段，厂商那边照样算。⛔ 也不编一个数。
-        toast.notice(t('已经停下了。已经跑出去的那一段，模型厂商那边可能照样算钱。'));
+        toast.notice(t('已停止。模型已经生成的部分，服务商可能仍会计费。'));
         return;
       }
       set((st) =>
@@ -781,12 +781,12 @@ export const useCompressStore = create<CompressState>((set, get) => ({
     // 那句话是真的会出现的：点了同一行两次、或者那几个数字刚才已经跟着别的行补回去了。
     // ⚠️ 两件事要分开说 —— 「没什么可补的」和「有东西补不回去」不是同一件事。
     if (r.added.length === 0 && r.failed.length === 0) {
-      toast.notice(t('这几处已经在压缩稿里了，不用再加。'));
+      toast.notice(t('这些内容已经包含在压缩版本中——无需补回。'));
       return;
     }
     if (r.added.length === 0) {
       toast.error(
-        t('这 {n} 个补不回去：在压缩稿里找不到该把它们插在哪儿。重压一次吧。', {
+        t('这 {n} 项无法补回：压缩版本里没有合适的位置可放。请重新运行压缩。', {
           n: r.failed.length,
         }),
       );
@@ -808,11 +808,11 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       r.outsideBlocks > 0
         ? // ⚠️ 这几行不在任何一张块卡片上（附件正文、或者整块不见了的那几行），
           // 右栏那个「你加回去的」标不到它们 —— ⛔ 所以这里必须点名说清楚它们去哪儿了。
-          t('从原文加回去了 {n} 处数字/日期，其中 {m} 行接在了它原来所在的那一节末尾（不在块里）', {
+          t('已从原文补回 {n} 个数字/日期；其中 {m} 行放到了原本所在小节的末尾，未放入块内', {
             n: r.added.length,
             m: r.outsideBlocks,
           })
-        : t('从原文加回去了 {n} 处数字/日期', { n: r.added.length }),
+        : t('已从原文补回 {n} 个数字/日期', { n: r.added.length }),
       t('撤销'),
       () => {
         const cur = get().sessions[threadId];
@@ -854,17 +854,17 @@ export const useCompressStore = create<CompressState>((set, get) => ({
     if (!s?.outcome?.ok || get().running) return;
     const text = s.patched ?? s.outcome.text;
     if (!numbersGateOpen(auditCompression(s.source, text))) {
-      toast.error(t('这一份丢了数字或日期，不能进库 —— 先用上面那个「加回去」。'));
+      toast.error(t('这一版漏掉了数字或日期，不能存入资料库——请先使用上方的「补回」。'));
       return;
     }
     const cmp = compareByEntry(s.source, text);
     if (!cmp || cmp.dropped > 0 || cmp.invented > 0 || cmp.duplicated.length > 0) {
-      toast.error(t('这一份的块对不上（有块不见了、或者多了编号），不能进库。重压一次吧。'));
+      toast.error(t('块的对应关系对不上（有的块漏掉了，或者编出了不存在的编号），所以不能写入资料库。请重新运行一次压缩。'));
       return;
     }
     const draft = draftWrites(s, text);
     if (!draft || draft.writes.length === 0) {
-      toast.notice(t('没有哪一块真的变短了 —— 库里什么都没改。'));
+      toast.notice(t('没有任何一个块真的变短——资料库里的内容没有改动。'));
       return;
     }
     const keep = useSettingsStore.getState().compressKeepOriginal;
@@ -876,13 +876,13 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       set((st) => ({ sessions: omit(st.sessions, threadId), tabs: { ...st.tabs, [threadId]: 'content' } }));
       toast.notice(
         keep
-          ? t('{n} 块换成了压缩稿。压缩前的原文留在每一块上，块的工具条上有个入口能打开看，也能换回去。', { n })
-          : t('{n} 块换成了压缩稿。⚠️ 你关掉了「备份压缩前的原文」，原来的字没有了。', { n }),
+          ? t('已将 {n} 个块替换为压缩版本。每个块都保留了压缩前的原文：在块的工具栏里可以打开查看，也可以切回原文。', { n })
+          : t('已将 {n} 个块替换为压缩版本。⚠️ 你关闭了「保留压缩前的原文」，因此原来的文字已经没了。', { n }),
       );
       // S7①：剔掉了 Spool 自己的骨架行。⚠️ 说一句就够了 —— 它没进库，不用用户做什么。
       if (draft.skeletonLines.length > 0) {
         toast.notice(
-          t('压缩稿里有 {n} 行是 Spool 自己印的说明，不是你的字 —— 没有写进库。', {
+          t('压缩版本中有 {n} 行是 Spool 自带的说明，不是你写的内容——未写入资料库。', {
             n: draft.skeletonLines.length,
           }),
         );
@@ -893,11 +893,11 @@ export const useCompressStore = create<CompressState>((set, get) => ({
         const one = quotesLost[0];
         toast.error(
           quotesLost.length === 1
-            ? t('#{c} 更正的是 #{b} 里的一句话 —— #{b} 压完之后那句话找不回来了。更正还留着，只是不再划出是哪一句。', {
+            ? t('#{c} 更正了 #{b} 中的一句话——压缩 #{b} 后，已经找不到那句话了。这条更正仍会保留，只是不再标出具体针对哪一句。', {
                 c: one.correctionSeq ?? '?',
                 b: one.targetSeq ?? '?',
               })
-            : t('有 {n} 条更正指的那句话，压完之后找不回来了。更正都还留着，只是不再划出是哪一句。', {
+            : t('有 {n} 条更正所指的句子在压缩后已找不到。更正仍会保留，只是不再标出具体针对哪一句。', {
                 n: quotesLost.length,
               }),
         );
@@ -905,7 +905,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
     } catch (e) {
       // ⛔ 写库失败必须说出来。一个点了没反应的按钮，在这条路上意味着用户不知道
       //    自己的库到底改没改。
-      toast.error(t('写不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('写入失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     }
   },
 
@@ -924,13 +924,13 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       const thread = byId.get(id);
       if (!thread) {
         // ⛔ 也要报出来。早上看到一张空桌子然后自己猜，正是这一条要防的。
-        set((st) => ({ failures: [...st.failures, { title: id, why: t('这个项目已经不在了') }] }));
+        set((st) => ({ failures: [...st.failures, { title: id, why: t('那个项目已不存在') }] }));
         continue;
       }
       // P9E-3：排进队之后才设成私密的，也不发 —— 早上的单子上说一声为什么没压。
       if (thread.isPrivate) {
         set((st) => ({
-          failures: [...st.failures, { title: thread.title, why: t('私密项目，没有发给 AI') }],
+          failures: [...st.failures, { title: thread.title, why: t('私密项目，不会发送给 AI') }],
         }));
         continue;
       }
@@ -1066,7 +1066,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
         relationAlreadySettled(bySeq.get(p.staleSeq), bySeq.get(p.bySeq));
       // ⛔ 和压缩那一条同一个道理：按了停下就当没跑过，⛔ 不在这一页立一张红牌。
       if (scan.outcome.kind === 'cancelled') {
-        toast.notice(t('已经停下了。已经跑出去的那一段，模型厂商那边可能照样算钱。'));
+        toast.notice(t('已停止。模型已经生成的部分，服务商可能仍会计费。'));
         return;
       }
       const fresh: StaleEntry[] = scan.proposals.filter((p) => !settled(p));
@@ -1104,7 +1104,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
     const newBlock = bySeq.get(p.bySeq);
     if (action !== 'keep' && (!oldBlock || !newBlock)) {
       // ⛔ 不静默：块在这中间被删了，用户点了没反应会以为库改了。
-      toast.error(t('这两块里有一块已经不在了，这一条做不了。'));
+      toast.error(t('这两个块里有一个已经不见了，所以没法执行这个操作。'));
       return;
     }
     // ⛔⛔ T2（2026-08-23）：`setBlockSupersession` 是**覆盖式**写入 —— 一块只存得下
@@ -1115,7 +1115,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
     // Flux #20（已经在更正 #3）就是这么连「取代 #4 / #14」都点不动的。
     if (action === 'merge' && wouldOverwriteRelation(oldBlock, newBlock)) {
       toast.error(
-        t('第 {n} 块已经指着另一块了，一块只记得住一条这样的关系。要改的话先在那一块上撤掉原来那条。', {
+        t('#{n} 这个块已经指向了另一个块，而每个块只能有一条这样的关联。如果要改，请先清除那个块上现有的关联。', {
           n: p.bySeq,
         }),
       );
@@ -1148,7 +1148,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
         };
       });
     } catch (e) {
-      toast.error(t('写不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('写入失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     }
   },
 
@@ -1248,7 +1248,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
               });
             })();
       if (scan.outcome.kind === 'cancelled') {
-        toast.notice(t('已经停下了。已经跑出去的那一段，模型厂商那边可能照样算钱。'));
+        toast.notice(t('已停止。模型已经生成的部分，服务商可能仍会计费。'));
         return;
       }
       const items = wsItemsFromScan(scan, built);
@@ -1310,7 +1310,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
               });
             })();
       if (scan.outcome.kind === 'cancelled') {
-        toast.notice(t('已经停下了。已经跑出去的那一段，模型厂商那边可能照样算钱。'));
+        toast.notice(t('已停止。模型已经生成的部分，服务商可能仍会计费。'));
         return;
       }
       const sess: RepoCheckSession = {
@@ -1355,7 +1355,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
         const item = sess.scan.followUps[Number(key.slice(1))];
         if (!item) return;
         await decideRepoLine(threadId, title, item);
-        toast.notice(t('关掉了这条跟进，按 ⌘Z 撤回'));
+        toast.notice(t('已关掉那条跟进。按 ⌘Z 撤销'));
       } else if (key === 's' && action === 'apply' && sess.scan.summary) {
         await applyRepoSummary(threadId, sess.scan.summary.text);
         await useThreadsStore.getState().loadAll();
@@ -1369,7 +1369,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       }
       set((st) => ({ repoCheck: { ...st.repoCheck, [threadId]: next } }));
     } catch (e) {
-      toast.error(t('写不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('写入失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     }
   },
 
@@ -1419,7 +1419,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
           const it = repo.followUps[i];
           if (!it) return;
           await decideRepoLine(it.threadId, titleOf(it.threadId), { itemId: it.itemId, line: it.line, standing: it.standing, why: it.why, from: it.from ?? '', quoteNew: it.quoteNew });
-          toast.notice(t('关掉了这条跟进，按 ⌘Z 撤回'));
+          toast.notice(t('已关掉那条跟进。按 ⌘Z 撤销'));
         } else if (key[0] === 's' && action === 'apply') {
           const it = repo.summaries[i];
           if (!it) return;
@@ -1430,7 +1430,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
         }
         mark();
       } catch (e) {
-        toast.error(t('写不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+        toast.error(t('写入失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
       }
       return;
     }
@@ -1450,13 +1450,13 @@ export const useCompressStore = create<CompressState>((set, get) => ({
     const oldBlock = rows.find((b) => b.id === p.stale.blockId);
     const newBlock = rows.find((b) => b.id === p.by.blockId);
     if (!oldBlock || !newBlock) {
-      toast.error(t('这两块里有一块已经不在了，这一条做不了。'));
+      toast.error(t('这两个块里有一个已经不见了，所以没法执行这个操作。'));
       return;
     }
     // ⛔ 和 `decideStale` 同两道闸（T2）。跨项目也一样：一块只记得住一条这样的关系。
     if (action === 'merge' && wouldOverwriteRelation(oldBlock, newBlock)) {
       toast.error(
-        t('第 {n} 块已经指着另一块了，一块只记得住一条这样的关系。要改的话先在那一块上撤掉原来那条。', {
+        t('#{n} 这个块已经指向了另一个块，而每个块只能有一条这样的关联。如果要改，请先清除那个块上现有的关联。', {
           n: p.by.seq,
         }),
       );
@@ -1474,7 +1474,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
       mark();
       await get().refreshStaleWsBlocks(workspaceId);
     } catch (e) {
-      toast.error(t('写不进去：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
+      toast.error(t('写入失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }));
     }
   },
 }));

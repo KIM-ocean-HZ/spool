@@ -28,15 +28,15 @@ import { useLanguage, useT } from '@/lib/i18n';
 const RANGE_LABELS: Record<PackRange, string> = {
   all: '全部',
   pinned: '仅置顶',
-  last7: '近 7 天',
-  last30: '近 30 天',
+  last7: '最近 7 天',
+  last30: '最近 30 天',
 };
 
 const RANGE_HINTS: Record<PackRange, string> = {
   all: '打包整个项目',
-  pinned: '只打包标了置顶的信息块',
-  last7: '只打包最近 7 天捕捉的内容',
-  last30: '只打包最近 30 天捕捉的内容',
+  pinned: '只打包置顶的块',
+  last7: '只打包最近 7 天的内容',
+  last30: '只打包最近 30 天的内容',
 };
 
 /** The workspace subtree, with every project in it — ticked or not. */
@@ -265,7 +265,7 @@ export default function WorkspacePackDialog({
             className="h-3 w-3 accent-[var(--accent)]"
           />
           <span className="truncate">
-            {node.title.trim() || t('未命名')}
+            {node.title.trim() || t('无标题')}
             <span className="ml-1 text-muted">{t('（子工作区）')}</span>
           </span>
         </label>
@@ -284,7 +284,7 @@ export default function WorkspacePackDialog({
           />
           <span className="min-w-0 flex-1 truncate">{p.thread.title.trim() || t('无标题')}</span>
           <span className="flex-none text-[11px] text-muted">
-            {t('{n} 块', { n: p.blocks.filter((b) => b.staleAt == null).length })}
+            {t('{n} 个块', { n: p.blocks.filter((b) => b.staleAt == null).length })}
             {selected.has(p.thread.id) && charsByThread.has(p.thread.id)
               ? ` · ${charsByThread.get(p.thread.id)!.toLocaleString()}`
               : ''}
@@ -305,13 +305,13 @@ export default function WorkspacePackDialog({
         <header className="flex flex-none items-start justify-between border-b border-line px-5 py-3">
           <div>
             <div className="font-serif text-lg text-ink">
-              {t('打包「{name}」', { name: tree.title.trim() || t('未命名') })}
+              {t('打包「{name}」', { name: tree.title.trim() || t('无标题') })}
             </div>
             {/* ⚠️ Not 「直接粘贴给 AI 即可」 any more: this one produces a FOLDER, and §2.3
                 says out loud that handing the AI one .md out of it walks straight past the
                 rules in INDEX.md. The half of that bet we control is this sentence. */}
             <div className="mt-0.5 text-[11px] text-muted">
-              {t('纯本地组装 · 导出成一个文件夹，整个交给 AI')}
+              {t('本地生成 · 导出为文件夹——把整个文件夹交给 AI 即可')}
             </div>
           </div>
           <button
@@ -343,7 +343,7 @@ export default function WorkspacePackDialog({
             suggested name so doing nothing behaves exactly as before, and cleared-to-empty
             falls back to it — the box offers a name, it does not demand one. */}
         <div className="flex flex-none items-center gap-2 border-t border-line bg-paper-2/30 px-5 py-2 text-[11px]">
-          <span className="flex-none text-muted">{t('文件夹名')}</span>
+          <span className="flex-none text-muted">{t('文件夹名称')}</span>
           <input
             value={nameEdit ?? built?.folderName ?? ''}
             onChange={(e) => setNameEdit(e.target.value)}
@@ -353,7 +353,7 @@ export default function WorkspacePackDialog({
         </div>
 
         <div className="flex flex-none items-center gap-2 border-t border-line bg-paper-2/30 px-5 py-2 text-[11px]">
-          <span className="text-muted">{t('打包范围?')}</span>
+          <span className="text-muted">{t('打包范围？')}</span>
           <div className="flex flex-wrap items-center gap-1">
             {PACK_RANGE_KEYS.map((k) => (
               <button
@@ -377,7 +377,7 @@ export default function WorkspacePackDialog({
           <span className="text-muted">
             {error
               ? error
-              : t('{projects} 个项目 / {files} 个文件 · {chars} 字符', {
+              : t('{projects} 个项目 / {files} 个文件 · {chars} 个字符', {
                   projects: totals.projects,
                   files: totals.files,
                   chars: totals.chars.toLocaleString(),

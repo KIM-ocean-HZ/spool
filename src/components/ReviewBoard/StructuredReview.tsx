@@ -78,14 +78,14 @@ export default function StructuredReview({ review, client }: { review: WeeklyRev
               )}
               {/* The deadline is Spool's own fact, not something the model was asked to repeat. */}
               {thread?.deadline != null && (
-                <span className="text-[11px] text-muted">{t('截止 {date}', { date: dayOf(thread.deadline) })}</span>
+                <span className="text-[11px] text-muted">{t('截止于 {date}', { date: dayOf(thread.deadline) })}</span>
               )}
             </header>
             <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px] leading-relaxed">
-              {p.did && <Row label={t('做了什么')}>{p.did}</Row>}
-              {p.stuck && <Row label={t('卡在哪')}>{p.stuck}</Row>}
+              {p.did && <Row label={t('新进展')}>{p.did}</Row>}
+              {p.stuck && <Row label={t('卡点')}>{p.stuck}</Row>}
               {p.signals.length > 0 && (
-                <Row label={t('看到的信号')}>
+                <Row label={t('信号')}>
                   <ul className="space-y-1">
                     {p.signals.map((s, j) => (
                       <li key={j}>
@@ -99,16 +99,16 @@ export default function StructuredReview({ review, client }: { review: WeeklyRev
               )}
               {/* 任务书 §3 P10-3: a finished or private project gets no buttons. */}
               {p.actions.length > 0 && !thread?.isPrivate && (
-                <Row label={t('建议动作')}>
+                <Row label={t('建议')}>
                   {thread?.status === 'done' ? (
                     <span className="text-[12px] text-muted">
-                      {t('这个项目已标完成，不再出建议动作。')}
+                      {t('这个项目已标为完成，因此不会生成建议操作。')}
                       {p.actions.some((a, j) => a.kind === 'mark_done' && clicked.has(`${i}:${j}`)) && <UndoHint />}
                     </span>
                   ) : (
                     <ul className="space-y-2">
                       {/* Gone since the review: what it suggested stays readable, with no button. */}
-                      {!thread && <li className="text-[12px] text-muted">{t('这个项目已经不在了。')}</li>}
+                      {!thread && <li className="text-[12px] text-muted">{t('那个项目已不存在。')}</li>}
                       {p.actions.map((a, j) => (
                         <li key={j}>
                           <ActionItem
@@ -151,15 +151,15 @@ function DroppedNote({ dropped }: { dropped: WeeklyDropped[] }) {
   const q = useQuote();
   if (dropped.length === 0) return null;
   const why: Record<string, string> = {
-    quote: t('它引的原话在发过去的材料里找不到。'),
-    no_project: t('它写的项目名对不上 Spool 里的项目（或者对上了不止一个）。'),
-    finished: t('这个项目已经标完成了，周回顾不碰它。'),
-    no_line: t('它说的那条跟进在这个项目里找不到（或者已经关了）。'),
-    standing: t('那是一条永久跟进，周回顾不关它。'),
-    no_block: t('两句原话在那个项目里找不到对应的块。'),
-    same_block: t('两句原话落在同一块里。'),
-    unknown_kind: t('这不是 Spool 有的那几种动作。'),
-    bad_date: t('日期写得不对。'),
+    quote: t('它引用的这句话并不在发送给它的材料里。'),
+    no_project: t('它写的项目名在 Spool 里找不到匹配项（或者匹配到了多个）。'),
+    finished: t('这个项目已标为完成，周回顾不会动它。'),
+    no_line: t('它提到的这条跟进在该项目中并未开启（或者已经关掉了）。'),
+    standing: t('这是一条永久跟进，周回顾不会关掉它。'),
+    no_block: t('这两处引用与该项目里的块对不上。'),
+    same_block: t('这两处引用都在同一个块里。'),
+    unknown_kind: t('Spool 没有这个操作。'),
+    bad_date: t('这个日期不存在。'),
   };
   const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null);
   return (
@@ -167,7 +167,7 @@ function DroppedNote({ dropped }: { dropped: WeeklyDropped[] }) {
       <div className="flex items-start gap-1.5 text-ink-2">
         <AlertTriangle size={12} className="mt-0.5 flex-none" />
         <div>
-          {t('AI 还说了 {n} 条，没放上来。这是 AI 没说对，不是你的项目有问题。下面是它的原话：', { n: dropped.length })}
+          {t('AI 还多说了 {n} 条，上面没有显示。这是 AI 搞错了，不是你项目的问题。以下是它的原话：', { n: dropped.length })}
         </div>
       </div>
       <ul className="mt-1.5 space-y-1.5 pl-5 text-muted">
@@ -180,12 +180,12 @@ function DroppedNote({ dropped }: { dropped: WeeklyDropped[] }) {
             <li key={i} className="whitespace-pre-wrap">
               <div>
                 {d.project && <span className="text-ink-2">〈{d.project}〉</span>}
-                {why[d.reason] ?? t('少了要填的内容。')}
+                {why[d.reason] ?? t('漏掉了它本该填写的内容。')}
               </div>
               {said.map((s, j) => (
                 <div key={j}>{q(s)}</div>
               ))}
-              {str(it.why) && <div className="text-muted/70">{t('它给的理由：{s}', { s: str(it.why)! })}</div>}
+              {str(it.why) && <div className="text-muted/70">{t('它的理由：{s}', { s: str(it.why)! })}</div>}
             </li>
           );
         })}
@@ -196,7 +196,7 @@ function DroppedNote({ dropped }: { dropped: WeeklyDropped[] }) {
 
 function Retyped() {
   const t = useT();
-  return <span className="text-[11px] text-muted/70"> {t('（引文的标点被重打过）')}</span>;
+  return <span className="text-[11px] text-muted/70"> {t('（引文里的标点符号重新输入过）')}</span>;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -236,37 +236,37 @@ function ActionItem({
   const state = ctx && thread ? actionState(a, thread, ctx) : null;
   const what =
     a.kind === 'mark_done'
-      ? t('标完成')
+      ? t('标为完成')
       : a.kind === 'set_deadline'
         ? thread && thread.deadline !== null && dayOf(thread.deadline) !== a.date
-          ? t('截止日期从 {a} 改成 {b}', { a: dayOf(thread.deadline), b: a.date ?? '' })
-          : t('截止日期设成 {date}', { date: a.date ?? '' })
+          ? t('将截止日期从 {a} 改到 {b}', { a: dayOf(thread.deadline), b: a.date ?? '' })
+          : t('将截止日期设为 {date}', { date: a.date ?? '' })
         : a.kind === 'add_follow_up'
-          ? t('加一条跟进：{text}', { text: a.text ?? '' })
+          ? t('添加跟进：{text}', { text: a.text ?? '' })
           : a.kind === 'close_follow_up'
             ? t('关掉这条跟进：{line}', { line: a.line ?? '' })
             : a.kind === 'propose_supersede'
-              ? t('提一次整条取代（进待审）')
-              : t('提一次更正（进待审）');
+              ? t('提议替换旧块（将进入待确认）')
+              : t('提议更正（将进入待确认）');
   // Clicked here just now reads as done; found that way in the library reads as already so.
   const after: Record<string, string> = {
     applied:
       a.kind === 'set_deadline'
         ? mine
-          ? t('已改好。')
-          : t('截止日期已经是这一天。')
+          ? t('已完成。')
+          : t('截止日期已经是这一天了。')
         : a.kind === 'add_follow_up'
           ? mine
-            ? t('已加进跟进。')
-            : t('跟进里已经有这一条。')
+            ? t('已添加到跟进。')
+            : t('已经在跟进列表里了。')
           : a.kind === 'close_follow_up'
             ? mine
               ? t('已关掉。')
               : t('这条跟进已经关掉了。')
-            : t('已标完成。'),
-    queued: t('在待审里等你。'),
-    settled: t('这两块已经处理过了。'),
-    gone: a.kind === 'close_follow_up' ? t('这条跟进已经不在了。') : t('那两块已经不在了。'),
+            : t('已标为完成。'),
+    queued: t('已放入待确认，等你处理。'),
+    settled: t('那两个块已经处理过了。'),
+    gone: a.kind === 'close_follow_up' ? t('这条跟进已经不在了。') : t('那两个块已经不在了。'),
   };
   const click = async (): Promise<void> => {
     if (!thread) return;
@@ -275,7 +275,7 @@ function ActionItem({
       await applyWeeklyAction(a, thread.id, client);
       onDone();
     } catch (e) {
-      toast.error(t('这一步没做成'), e instanceof Error ? e.message : String(e));
+      toast.error(t('这一步没成功'), e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -312,13 +312,13 @@ function ActionItem({
       )}
       {a.oldQuote !== null && (
         <div className="text-[12px] text-muted">
-          {t('旧的：')}
+          {t('原内容：')}
           <Quote text={a.oldQuote} />
         </div>
       )}
       {a.newQuote !== null && (
         <div className="text-[12px] text-muted">
-          {t('新的：')}
+          {t('新内容：')}
           <Quote text={a.newQuote} />
         </div>
       )}
@@ -328,5 +328,5 @@ function ActionItem({
 
 function UndoHint() {
   const t = useT();
-  return <span> {t('{key} 可以撤销。', { key: IS_MAC ? '⌘Z' : 'Ctrl+Z' })}</span>;
+  return <span> {t('按 {key} 可撤销。', { key: IS_MAC ? '⌘Z' : 'Ctrl+Z' })}</span>;
 }

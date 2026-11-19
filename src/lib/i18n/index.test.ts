@@ -8,9 +8,9 @@ afterEach(() => useSettingsStore.setState({ language: 'zh' }));
 describe('English singular / plural', () => {
   it('reads singular at 1 and plural otherwise', () => {
     useSettingsStore.setState({ language: 'en' });
-    expect(t('{n} 块', { n: 1 })).toBe('1 block');
-    expect(t('{n} 块', { n: 2 })).toBe('2 blocks');
-    expect(t('{n} 块', { n: 0 })).toBe('0 blocks');
+    expect(t('{n} 个块', { n: 1 })).toBe('1 block');
+    expect(t('{n} 个块', { n: 2 })).toBe('2 blocks');
+    expect(t('{n} 个块', { n: 0 })).toBe('0 blocks');
     expect(t('{n} 次提交', { n: 1 })).toBe('1 commit');
     expect(t('{n} 次提交', { n: 3 })).toBe('3 commits');
   });
@@ -19,12 +19,12 @@ describe('English singular / plural', () => {
     useSettingsStore.setState({ language: 'en' });
     expect(t('删除这 {n} 个项目', { n: 1 })).toBe('Delete this project');
     expect(t('删除这 {n} 个项目', { n: 4 })).toBe('Delete these 4 projects');
-    expect(t('私密项目 {n} 个不发。', { n: 1 })).toBe('1 private project is not sent.');
-    expect(t('私密项目 {n} 个不发。', { n: 2 })).toBe('2 private projects are not sent.');
+    expect(t('有 {n} 个私密项目未发送。', { n: 1 })).toBe('1 private project is not sent.');
+    expect(t('有 {n} 个私密项目未发送。', { n: 2 })).toBe('2 private projects are not sent.');
   });
 
   it('leaves Chinese alone', () => {
-    expect(t('{n} 块', { n: 1 })).toBe('1 块');
+    expect(t('{n} 个块', { n: 1 })).toBe('1 个块');
   });
 });
 
@@ -44,6 +44,6 @@ describe('a key with an @context', () => {
     expect(t('关掉@followup')).toBe('关掉');
     useSettingsStore.setState({ language: 'en' });
     expect(t('关掉@followup')).toBe('Close it');
-    expect(t('关掉')).toBe('Off');
+    expect(t('关闭@off')).toBe('Off');
   });
 });

@@ -22,8 +22,8 @@ describe('入向边', () => {
   it('动词是从被引方看的', () => {
     expect(incomingVerbKey(null)).toBe('引用了这一块');
     expect(incomingVerbKey('cites')).toBe('引用了这一块');
-    expect(incomingVerbKey('corrects')).toBe('更正了这里的一处');
-    expect(incomingVerbKey('supersedes')).toBe('整条取代了这一块');
+    expect(incomingVerbKey('corrects')).toBe('更正了这里的一处内容');
+    expect(incomingVerbKey('supersedes')).toBe('整条替换了这个块');
   });
 
   it('理由的梯子：refNote 在最上面，且分得出主语', () => {

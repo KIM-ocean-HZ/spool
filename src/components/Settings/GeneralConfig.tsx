@@ -65,7 +65,7 @@ export default function GeneralConfig() {
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
           <div className="text-sm text-ink">语言 / Language</div>
-          <div className="mt-0.5 text-xs text-muted">{t('界面语言。切换立即生效。')}</div>
+          <div className="mt-0.5 text-xs text-muted">{t('界面语言，更改后立即生效。')}</div>
         </div>
         <div className="flex flex-none items-center gap-1">
           {(['zh', 'en'] as const).map((lang) => (
@@ -97,7 +97,7 @@ export default function GeneralConfig() {
         <div className="min-w-0">
           <div className="text-sm text-ink">{t('外观')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('配色、标题字体和背景。切换立即生效，不影响你存的东西。')}
+            {t('配色、标题字体和背景样式，立即生效，不会影响你保存的任何内容。')}
           </div>
         </div>
         <div className="flex flex-none items-center gap-1">
@@ -126,9 +126,9 @@ export default function GeneralConfig() {
           row is live under both themes (it used to go grey there, 第 60 条). */}
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('深浅')}</div>
+          <div className="text-sm text-ink">{t('浅色或深色')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('跟着电脑的深浅色走，或者固定一种。切换立即生效。')}
+            {t('跟随系统设置，或手动选一种，立即生效。')}
           </div>
         </div>
         <div className="flex flex-none items-center gap-1">
@@ -157,9 +157,9 @@ export default function GeneralConfig() {
           侧边栏、刻度、菜单都不跟着变 —— 要全窗放大，那是另一件事（webview 缩放）。 */}
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('正文字号')}</div>
+          <div className="text-sm text-ink">{t('块内文字大小')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('只改块里的正文和批注，侧边栏和菜单不变。切换立即生效。')}
+            {t('仅调整块内正文和批注的字号，侧边栏和菜单保持不变，立即生效。')}
           </div>
         </div>
         <div className="flex flex-none items-center gap-1">
@@ -191,7 +191,7 @@ export default function GeneralConfig() {
         <div className="min-w-0">
           <div className="text-sm text-ink">{t('休息提醒')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('连续工作到点，窗口会锁上 5 分钟，提醒你站起来活动一下。两种外观都有。')}
+            {t('连续工作一段时间后，窗口会锁定 5 分钟，提醒你起来活动一下。两种外观下均可用。')}
           </div>
         </div>
         <Toggle
@@ -203,9 +203,9 @@ export default function GeneralConfig() {
       {breakReminderEnabled && (
         <div className="flex items-center justify-between gap-4 pb-2.5">
           <div className="min-w-0">
-            <div className="text-xs text-ink-2">{t('连续工作多久提醒一次')}</div>
+            <div className="text-xs text-ink-2">{t('连续工作多久后提醒')}</div>
             <div className="mt-0.5 text-xs text-muted">
-              {t('休息固定 5 分钟——研究里三种节奏都是 5 分钟，变的只有工作时长。')}
+              {t('每次休息固定为 5 分钟——研究里的三种节奏都是休息 5 分钟，变的只是工作间隔。')}
             </div>
           </div>
           <select
@@ -236,15 +236,15 @@ export default function GeneralConfig() {
           className="text-xs text-muted transition-colors hover:text-accent"
         >
           {studyOpen ? '▾ ' : '▸ '}
-          {t('为什么是 60 分钟：近两万人的研究怎么说')}
+          {t('为什么是 60 分钟：一项近 2 万人的研究发现')}
         </button>
         {studyOpen && (
           <div className="mt-1.5 rounded-md border border-line bg-paper-2/40 px-3 py-2">
             <p className="text-xs leading-relaxed text-ink-2">
-              {t('发表于 2026 年最新一期《英国运动医学杂志》上的一项研究，让近两万名成年人在真实的工作环境里试了三种节奏：每 30、60 或 120 分钟起来活动 5 分钟。')}
+              {t('《英国运动医学杂志》2026 年最新一期发表了一项研究，让近 2 万名成年人在真实工作环境中尝试了三种节奏：每隔 30、60 或 120 分钟起身活动 5 分钟。')}
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
-              {t('结果是：30 分钟一次在减轻疲劳上效果最强，但在实际工作中往往让人觉得太频繁、难以长年坚持。综合「提升心情、缓解疲劳」与「保持工作效率不下降」这两个维度，每 60 分钟活动 5 分钟被证明是最能被大众接受、也最能长期做下去的「黄金频率」。')}
+              {t('研究发现：每 30 分钟休息一次缓解疲劳的效果最明显，但在实际工作中太频繁，很难常年坚持。综合考量「心情更好、疲劳更少」和「效率不降」，每 60 分钟活动 5 分钟是「黄金频率」——大多数人既能接受，也能长期坚持。')}
             </p>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">
               Diaz, K. M., et al. (2026). Evaluating movement breaks as a public health strategy
@@ -259,8 +259,8 @@ export default function GeneralConfig() {
 
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('开机启动')}</div>
-          <div className="mt-0.5 text-xs text-muted">{t('登录时自动运行,捕捉快捷键随时可用')}</div>
+          <div className="text-sm text-ink">{t('登录时启动')}</div>
+          <div className="mt-0.5 text-xs text-muted">{t('登录系统时自动运行，确保捕捉快捷键随时可用')}</div>
         </div>
         <Toggle checked={launchAtLogin} onChange={(v) => void setLaunchAtLogin(v)} />
       </div>
@@ -271,9 +271,9 @@ export default function GeneralConfig() {
 
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('载入示例项目')}</div>
+          <div className="text-sm text-ink">{t('加载示例项目')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('一个已经攒了几周的项目，用来看打包出来是什么样。不需要了整条删掉即可。')}
+            {t('一个已经积累了几周内容的项目，方便你看看打包结果长什么样。看完后整个删掉就行。')}
           </div>
         </div>
         <button
@@ -295,7 +295,7 @@ export default function GeneralConfig() {
           }}
           className="flex-none rounded-md border border-line bg-paper px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
         >
-          {demoState === 'done' ? t('已载入') : t('载入')}
+          {demoState === 'done' ? t('已加载') : t('加载')}
         </button>
       </div>
 
@@ -303,9 +303,9 @@ export default function GeneralConfig() {
 
       <div className="flex items-center justify-between gap-4 py-2.5">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('自动提取附件文字内容')}</div>
+          <div className="text-sm text-ink">{t('自动提取附件文字')}</div>
           <div className="mt-0.5 text-xs text-muted">
-            {t('PDF / Word / 纯文本文件被附加时自动读取内容,用于 Pack 输出。完全本地操作,不上传任何数据。')}
+            {t('读取 PDF / Word / 纯文本附件中的文字，用于打包输出。全程本地处理，不会上传。')}
           </div>
         </div>
         <Toggle
