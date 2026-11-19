@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spool 图文教程——从安装到项目归档</title>
-<meta name="description" content="一步一步配截图讲 Spool：安装、项目和文件夹、捕捉、接上你的 AI、跟进、压缩、过期检测、代码仓库、周回顾、完成归档。">
+<title>Spool 使用指南——从安装到项目归档</title>
+<meta name="description" content="附截图的 Spool 分步使用教程：涵盖安装、项目与文件夹、捕捉、连接 AI、跟进、压缩、过期检测、代码仓库、周回顾以及归档。">
 <link rel="canonical" href="https://spoolapp.org/zh/guide.html">
 <link rel="alternate" hreflang="en" href="https://spoolapp.org/guide.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://spoolapp.org/zh/guide.html">
@@ -45,82 +45,82 @@
   <nav aria-label="教程目录">
     <div class="toc-title">目录</div>
     <a href="#start">开始之前</a>
-    <a href="#install">1. 安装和第一次打开</a>
-    <a href="#projects">2. 工作区和项目</a>
-    <a href="#folders">3. 连文件夹、加文件</a>
-    <a href="#capture">4. 捕捉：文字、截图、随手记</a>
-    <a href="#ai">5. 接上你的 AI（MCP）</a>
-    <a href="#writeback">6. AI 写回来的时候</a>
+    <a href="#install">1. 安装与首次启动</a>
+    <a href="#projects">2. 工作区与项目</a>
+    <a href="#folders">3. 关联文件夹与添加文件</a>
+    <a href="#capture">4. 捕捉：文字、截图与随手记</a>
+    <a href="#ai">5. 连接你的 AI（MCP）</a>
+    <a href="#writeback">6. 当 AI 往项目里写回内容</a>
     <a href="#engine">7. 让 Spool 替你调用 AI</a>
-    <a href="#upkeep">8. 压缩，以及检查过期的笔记</a>
-    <a href="#repo">9. 在代码仓库里用</a>
+    <a href="#upkeep">8. 压缩与排查过期内容</a>
+    <a href="#repo">9. 在代码仓库中使用</a>
     <a href="#weekly">10. 周回顾</a>
-    <a href="#finish">11. 完成和归档</a>
-    <a href="#recap">12. 一句话总结</a>
+    <a href="#finish">11. 完成与归档</a>
+    <a href="#recap">12. 小结</a>
   </nav>
 </aside>
 
 <main id="guide" class="article guide" tabindex="-1">
 
-<h1>Spool 图文教程</h1>
-<p class="lede">跟着一个例子从头走到尾——一次求职：从装好 Spool，到项目做完、归档。每张图都是 Spool 0.8.1 的真截图，用的是示例数据。点图可以看原图。</p>
+<h1>Spool 使用指南</h1>
+<p class="lede">以求职为例，从安装 Spool 到完成项目并归档，带你从头到尾走一遍完整流程。文中所有配图均为 Spool 0.8.1 搭配示例数据的实际截图，点击图片可查看大图。</p>
 
 <details class="guide-mtoc">
   <summary>章节</summary>
   <nav aria-label="教程目录">
     <a href="#start">开始之前</a>
-    <a href="#install">1. 安装和第一次打开</a>
-    <a href="#projects">2. 工作区和项目</a>
-    <a href="#folders">3. 连文件夹、加文件</a>
-    <a href="#capture">4. 捕捉：文字、截图、随手记</a>
-    <a href="#ai">5. 接上你的 AI（MCP）</a>
-    <a href="#writeback">6. AI 写回来的时候</a>
+    <a href="#install">1. 安装与首次启动</a>
+    <a href="#projects">2. 工作区与项目</a>
+    <a href="#folders">3. 关联文件夹与添加文件</a>
+    <a href="#capture">4. 捕捉：文字、截图与随手记</a>
+    <a href="#ai">5. 连接你的 AI（MCP）</a>
+    <a href="#writeback">6. 当 AI 往项目里写回内容</a>
     <a href="#engine">7. 让 Spool 替你调用 AI</a>
-    <a href="#upkeep">8. 压缩，以及检查过期的笔记</a>
-    <a href="#repo">9. 在代码仓库里用</a>
+    <a href="#upkeep">8. 压缩与排查过期内容</a>
+    <a href="#repo">9. 在代码仓库中使用</a>
     <a href="#weekly">10. 周回顾</a>
-    <a href="#finish">11. 完成和归档</a>
-    <a href="#recap">12. 一句话总结</a>
+    <a href="#finish">11. 完成与归档</a>
+    <a href="#recap">12. 小结</a>
   </nav>
 </details>
 
 <section id="start" class="guide-chapter">
 <h2>开始之前</h2>
-<p class="guide-lead">Spool 是 Mac 和 Windows 上的一个小软件，替你把每个项目要用的东西放在一起：从网页、邮件、文档里复制下来的内容，你自己写的笔记，文件，还有你的 AI 得出的结论。你已经在用的 AI——Claude、Codex、Cursor 等——都能直接读这个项目，也能把结论写回来。</p>
+<p class="guide-lead">Spool 是一款适用于 Mac 和 Windows 的小软件，把需要做上好几周的事情都收在一处：你找到的资料、你自己的看法，以及 AI 后来补充的内容。你先想明白，AI 再来帮忙；哪怕过了好几周，哪句是谁说的依然一清二楚。你已经在用的 AI 客户端——Claude、Codex、Cursor 等——可以直接读取项目内容；如果你允许，它们还能把结论写回项目里。</p>
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c00-main.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c00-main.webp" width="1180" height="760" alt="主窗口：左边是工作区和项目，中间是这个项目的笔记，右边是它连着的文件夹、跟进和文件。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">主窗口：左边是工作区和项目，中间是这个项目的笔记，右边是它连着的文件夹、跟进和文件。</figcaption>
+  <a href="../assets/guide/zh/c00-main.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c00-main.webp" width="1180" height="760" alt="主窗口：左侧是工作区和项目，中间是项目里存下的内容，右侧是关联文件夹、跟进事项和项目文件。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">主窗口：左侧是工作区和项目，中间是项目里存下的内容，右侧是关联文件夹、跟进事项和项目文件。</figcaption>
 </figure>
-<p>这篇教程从头到尾跟着一个例子走：一次求职，从建项目一直到做完、归档。第 9 章是写给在代码仓库里干活的朋友的。你只需要一台 Mac 或 Windows 电脑；AI 不是必须的，但接上以后才是 Spool 最好用的时候。</p>
+<p>这份教程从头到尾围绕一个求职的例子展开，带你走完从新建项目到最后归档的全过程。第 9 章专门写给在代码仓库里工作的人。你只需要一台 Mac 或 Windows 电脑就能开始；连不连 AI 都可以，不过连上之后，Spool 才最能派上用场。</p>
 </section>
 
 <section id="install" class="guide-chapter">
-<h2>1. 安装和第一次打开</h2>
-<p class="guide-lead">这一章：装好 Spool，给它开捕捉要用的两个权限，认识第一次打开时的样子。</p>
+<h2>1. 安装与首次启动</h2>
+<p class="guide-lead">这一章你会：安装 Spool，开启捕捉所需的两项权限，并熟悉主界面布局。</p>
 <ol class="guide-steps">
-<li>到 <a href="https://spoolapp.org/zh/">spoolapp.org</a> 下载，免费。Mac 版经过苹果公证，打开时不会弹「来自身份不明的开发者」。
+<li>前往 <a href="https://spoolapp.org">spoolapp.org</a> 下载 Spool，软件免费。Mac 版已通过 Apple 公证，打开时不会弹出「来自身份不明的开发者」的警告。
 <figure class="guide-shot">
   <a href="../assets/guide/zh/c01-site.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c01-site.webp" width="800" height="250" alt="spoolapp.org 上的下载按钮。" loading="lazy" decoding="async"></a>
   <figcaption class="shot-caption">spoolapp.org 上的下载按钮。</figcaption>
 </figure>
 </li>
-<li>打开下载的文件，把 Spool 拖到「Applications（应用程序）」上，再从「应用程序」里打开它。
+<li>打开下载的安装包，将 Spool 拖进「应用程序」文件夹，然后从「应用程序」中打开它。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c01-dmg.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c01-dmg.webp" width="380" height="135" alt="Mac 版下载下来是这样：把 Spool 拖到 Applications 上。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Mac 版下载下来是这样：把 Spool 拖到 Applications 上。</figcaption>
+  <a href="../assets/guide/zh/c01-dmg.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c01-dmg.webp" width="380" height="135" alt="Mac 版下载：将 Spool 拖进「应用程序」。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Mac 版下载：将 Spool 拖进「应用程序」。</figcaption>
 </figure>
 </li>
-<li>第一次打开，左边有一个「默认工作区」，里面是三个新手项目——「欢迎使用 Spool」「让 AI 用上你的 Spool」「示例项目：机器学习课」——还有一个「未分类」：没选项目之前，捕捉的东西先放这儿。新手项目读完随时可以删。
+<li>首次启动时，左侧边栏里有一个<strong>默认工作区</strong>，里面自带三个入门项目——<strong>欢迎使用 Spool</strong>、<strong>让 AI 在 Spool 里替你干活</strong>和<strong>示例项目：机器学习课程</strong>——此外还有<strong>未分类</strong>，在你选定具体项目之前，捕捉的内容都会暂存在这里。这些入门项目看完随时可以删掉。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c01-first.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c01-first.webp" width="1180" height="420" alt="第一次打开：几个新手项目，上面一条讲两个权限的横幅。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">第一次打开：几个新手项目，上面一条讲两个权限的横幅。</figcaption>
+  <a href="../assets/guide/zh/c01-first.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c01-first.webp" width="1180" height="420" alt="首次启动：内置的入门项目，以及提示开启两项权限的横幅。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">首次启动：内置的入门项目，以及提示开启两项权限的横幅。</figcaption>
 </figure>
 </li>
-<li>要在别的软件里捕捉，Spool 需要在系统设置里开两个开关。点横幅上的「打开「输入监控」」。第一次会先弹一张卡片，说明这两个开关是干什么的，点「继续」。系统设置会打开到那一页：把 Spool 旁边的开关打开（macOS 可能还会自己弹一个框问你）。再用「打开「辅助功能」」照做一遍。
+<li>要在其他软件里捕捉内容，需要在系统设置中打开两个开关。点击横幅中的<strong>打开「输入监控」</strong>。首次点击时会弹出一张说明卡片，介绍这两个开关的作用，点击<strong>继续</strong>即可。系统设置会自动跳转到对应页面：打开 Spool 旁边的开关（macOS 可能还会单独弹出一个确认框）。接着用同样的方法点击<strong>打开「辅助功能」</strong>并开启开关。
 </li>
-<li>两个都打开之后，横幅会写「已授权 — 重启 Spool 后生效」。点「立即重启 Spool」。
+<li>两个开关都打开后，横幅会显示<strong>已授权——重启 Spool 后生效</strong>。点击<strong>立即重启 Spool</strong>。
 </li>
-<li>打开「设置」（⌘,）。「通用」里可以切换中文 / English、外观、深浅色、块里的正文字号、休息提醒，以及开机时要不要自动打开 Spool。
+<li>打开<strong>设置</strong>（⌘,）。在<strong>通用</strong>里，你可以选择界面语言（中文或 English）、外观主题（浅色或深色）、块内字号、休息提醒，以及是否开机自动启动 Spool。
 <figure class="guide-shot">
   <a href="../assets/guide/zh/c01-general.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c01-general.webp" width="472" height="522" alt="设置 → 通用。" loading="lazy" decoding="async"></a>
   <figcaption class="shot-caption">设置 → 通用。</figcaption>
@@ -129,36 +129,36 @@
 </ol>
 <aside class="guide-note"><h3>注意</h3>
 <ul>
-<li>「输入监控」让 Spool 认出你连按了两下 ⌥，以及按 ⌥ 之前是不是刚按了 ⌘C。你打的字一个都不存。
+<li>输入监控让 Spool 能识别你连按两下 ⌥ 的动作，以及你前一秒是否刚按过 ⌘C。你平时输入的任何内容都不会被记录。
 </li>
-<li>「辅助功能」让捕捉卡一弹出来就能直接打字；别的软件如果也用双击 ⌥，也不会跟着一起弹出来。
+<li>辅助功能让你在捕捉卡片一弹出时就能直接打字，同时防止其他同样监听双击 ⌥ 的软件一起弹出来。
 </li>
-<li>第一次从别的软件捕捉时，macOS 会问 Spool 能不能控制「System Events」。点同意，块上才记得是从哪个软件来的。
+<li>第一次从其他软件里捕捉内容时，macOS 会询问是否允许 Spool 控制「System Events」。请点允许，否则捕捉到的块无法记录内容来自哪个软件。
 </li>
-<li>两个开关都没开也能用：在 Spool 里写笔记，或者在 Spool 里复制后双击 ⌥。
+<li>即使不打开这两个开关，你依然可以在 Spool 里直接写内容，也可以在 Spool 内部复制后连按两下 ⌥ 捕捉。
 </li>
-<li>Spool 不联网。你存的东西都在自己电脑上，只有你打开会往外发的功能——接上 AI（第 5 章），或者让 Spool 替你调用 AI（第 7 章）——内容才会出去。
+<li>Spool 不会主动联网。你存下的所有内容都留在本地电脑上，只有在你主动开启相关功能时才会发出去：比如连接 AI（第 5 章）或让 Spool 替你调用 AI（第 7 章）。
 </li>
 </ul>
 </aside>
 <aside class="guide-win"><h3>Windows 上</h3>
 <ul>
-<li>安装包目前没有代码签名，第一次运行会弹 SmartScreen 提示：点「更多信息」，再点「仍要运行」。
+<li>安装程序还没有代码签名，所以首次运行 Windows 会弹出 SmartScreen 警告：点击<strong>更多信息</strong>，再点击<strong>仍要运行</strong>。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/w01-smartscreen.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w01-smartscreen.webp" width="534" height="500" alt="Windows：第一次运行安装包，点了「更多信息」之后（这台是英文系统，按钮是 More info / Run anyway）。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Windows：第一次运行安装包，点了「更多信息」之后（这台是英文系统，按钮是 More info / Run anyway）。</figcaption>
+  <a href="../assets/guide/zh/w01-smartscreen.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w01-smartscreen.webp" width="534" height="500" alt="Windows 上：首次运行安装程序，点击「更多信息」后的界面。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Windows 上：首次运行安装程序，点击「更多信息」后的界面。</figcaption>
 </figure>
 </li>
-<li>不需要任何授权，所以也没有那条横幅。捕捉是双击 Ctrl，不是 ⌥。
+<li>Windows 上不需要额外授权，因此不会出现权限横幅。捕捉时的快捷键是连按两下 Ctrl，而不是 ⌥。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/w01-first.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w01-first.webp" width="1000" height="558" alt="Windows：第一次打开。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Windows：第一次打开。</figcaption>
+  <a href="../assets/guide/zh/w01-first.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w01-first.webp" width="1000" height="558" alt="Windows 上：首次启动界面。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Windows 上：首次启动界面。</figcaption>
 </figure>
 </li>
-<li>关掉窗口不等于退出：Spool 还在后台跑着，因为捕捉快捷键要它活着才能用。第一次关的时候会弹一张卡片，告诉你图标在屏幕右下角的 ∧ 里面（把它拖到任务栏上，以后就一直看得见）。单击图标让它回来；右键图标 →「退出」才是真退出。
+<li>关闭窗口并不会退出 Spool：它会在后台继续运行，这样捕捉快捷键才能随时响应。首次关闭窗口时，会有卡片提示图标的位置——就在屏幕右下角 ∧ 图标展开的托盘里（可以把它拖到任务栏上方便随时看到）。点击图标即可重新打开 Spool 窗口；右键点击图标 → <strong>退出</strong>，才是真正退出程序。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/w01-tray.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w01-tray.webp" width="378" height="216" alt="Windows：第一次关掉窗口时看到的。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Windows：第一次关掉窗口时看到的。</figcaption>
+  <a href="../assets/guide/zh/w01-tray.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w01-tray.webp" width="378" height="216" alt="Windows 上：首次关闭窗口时看到的提示。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Windows 上：首次关闭窗口时看到的提示。</figcaption>
 </figure>
 </li>
 </ul>
@@ -166,153 +166,153 @@
 </section>
 
 <section id="projects" class="guide-chapter">
-<h2>2. 工作区和项目</h2>
-<p class="guide-lead">这一章：建一个工作区和一个项目，给项目写摘要、设截止日期，告诉 Spool 捕捉的东西放哪儿。</p>
-<p><strong>工作区</strong>是生活里的一大块——学习、工作、找工作。<strong>项目</strong>是其中具体的一件事——一门课、一次团建、一次求职。工作区里可以再分小工作区，项目下面不再分层。这是故意的：层越多越难找。</p>
+<h2>2. 工作区与项目</h2>
+<p class="guide-lead">这一章你会：创建一个工作区和项目，为项目写好摘要并设置截止日期，然后指定捕捉内容的默认去向。</p>
+<p><strong>工作区</strong>对应你生活或工作中的一大块领域——比如学习、工作、求职。<strong>项目</strong>则是其中的一件具体事项——比如一门课程、一次团建、一轮求职。工作区里面可以再建子工作区，但项目不能嵌套。这是刻意设计的：层级越多，找起东西来就越费劲。</p>
 <ol class="guide-steps">
-<li>点左边最下面的「＋ 工作区」，输入名字——这里叫「找工作」。
+<li>点击左侧边栏底部的<strong>+ 工作区</strong>，输入名称——这里我们填「找工作」。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c02-workspace.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c02-workspace.webp" width="600" height="430" alt="新建的工作区「找工作」。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">新建的工作区「找工作」。</figcaption>
+  <a href="../assets/guide/zh/c02-workspace.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c02-workspace.webp" width="600" height="430" alt="新建的工作区「找工作」，显示在左侧边栏和独立页面中。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">新建的工作区「找工作」，显示在左侧边栏和独立页面中。</figcaption>
 </figure>
 </li>
-<li>点它下面的「+ 创建第一个项目」（或者按 ⌘N），起名「求职」。
+<li>点击它下方的<strong>+ 创建第一个项目</strong>（或按 ⌘N），命名为「求职」。
 </li>
-<li>点顶上的「写一句话摘要…」，写这个项目现在在做什么。AI 列出你的项目时，最先看到的就是这一句。
+<li>点击顶部的<strong>+ 写一句话摘要</strong>，写下这个项目眼下正在推进什么。当 AI 列出你的所有项目时，第一眼看到的就是这句话。
 </li>
-<li>点摘要下面的「截止日期」，选一个日子。左边的「聚焦」会把快到期的排在最前面。
+<li>点击摘要下方的<strong>截止日期</strong>并选定一个日期。左侧的<strong>聚焦</strong>列表会按截止日期先后排列，最急的排在最前面。
 </li>
-<li>点「捕捉到此」，它会变成「捕捉中」：以后捕捉的东西都进这个项目。每一张捕捉卡上也随时能改投到别的项目（第 4 章）。
+<li>点击<strong>捕捉到此</strong>，按钮会变成<strong>捕捉中</strong>：从现在起，你捕捉的所有内容都会自动存进这个项目。如果想把某一条单独存到别处，依然可以在捕捉卡片上操作（第 4 章）。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c02-header.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c02-header.webp" width="590" height="150" alt="摘要、截止日期和「捕捉中」。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">摘要、截止日期和「捕捉中」。</figcaption>
+  <a href="../assets/guide/zh/c02-header.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c02-header.webp" width="590" height="150" alt="一句话摘要、截止日期以及「捕捉中」状态。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">一句话摘要、截止日期以及「捕捉中」状态。</figcaption>
 </figure>
 </li>
-<li>左上角的「项目管理」把所有项目排成一张表——属于哪个工作区、多少块、还剩几天——可以按截止日期或按新建时间排。
+<li>点击左上角的<strong>项目</strong>，可以在一张总表里查看所有项目——包括所属工作区、内容体量和剩余时间——支持按截止日期或创建时间排序。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c02-projects.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c02-projects.webp" width="915" height="445" alt="项目管理。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">项目管理。</figcaption>
+  <a href="../assets/guide/zh/c02-projects.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c02-projects.webp" width="915" height="445" alt="「项目」页面。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">「项目」页面。</figcaption>
 </figure>
 </li>
 </ol>
-<aside class="guide-win guide-inline"><p><strong>Windows 上</strong>：用 Ctrl+N，不是 ⌘N。</p>
+<aside class="guide-win guide-inline"><p><strong>Windows 上</strong>：按 Ctrl+N 代替 ⌘N。</p>
 </aside>
 </section>
 
 <section id="folders" class="guide-chapter">
-<h2>3. 连文件夹、加文件</h2>
-<p class="guide-lead">这一章：把工作区连到电脑上的一个文件夹，把文件放进项目，看看文件挪了位置 Spool 会怎么做。</p>
+<h2>3. 关联文件夹与添加文件</h2>
+<p class="guide-lead">这一章你会：将工作区关联到电脑上的某个文件夹，把文件放进项目中，并了解文件移动后 Spool 会如何处理。</p>
 <ol class="guide-steps">
-<li>点左边工作区的名字「找工作」，打开它自己的页面。
+<li>在左侧边栏点击工作区名称（「找工作」），打开该工作区的专属页面。
 </li>
-<li>在「连接的文件夹」下面点「连接文件夹…」，选那个文件夹——这里是放简历和计划的那个。
+<li>在<strong>关联文件夹</strong>下，点击<strong>关联文件夹…</strong>，选中电脑上的目标文件夹——这里选的是存放简历和求职计划的文件夹。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c03-connect.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-connect.webp" width="915" height="305" alt="还没连文件夹的工作区页面。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">还没连文件夹的工作区页面。</figcaption>
+  <a href="../assets/guide/zh/c03-connect.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-connect.webp" width="915" height="305" alt="关联文件夹前的工作区页面。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">关联文件夹前的工作区页面。</figcaption>
 </figure>
 </li>
-<li>看一遍 Spool 会在那儿做什么，点「下一步」，然后勾一到三份「写着现状」的文件——计划、交接记录、README 都算。它们一改，Spool 就知道文件夹那边往前走了。
+<li>阅读 Spool 将在该文件夹中执行的操作，点击<strong>下一步</strong>，然后勾选 1 到 3 个能说明「目前进展到哪一步」的文件——比如计划表、交接说明或 README。只要其中任一文件发生改动，Spool 就知道这个文件夹有了新进展。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c03-statefiles.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-statefiles.webp" width="458" height="310" alt="勾选写着现状的文件。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">勾选写着现状的文件。</figcaption>
+  <a href="../assets/guide/zh/c03-statefiles.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-statefiles.webp" width="458" height="310" alt="勾选能反映当前进展的文件。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">勾选能反映当前进展的文件。</figcaption>
 </figure>
 </li>
-<li>最后一步是让在这个文件夹里干活的 AI 找得到 Spool，对代码仓库最有用（第 9 章）。点「连接」。文件夹卡片上会写：上次什么时候同步、那几份现状文件、别的改动，以及从这个文件夹写回来的东西默认进哪个项目（「主项目」）。
+<li>最后一步是让在该文件夹里工作的 AI 能找到 Spool，这对代码仓库尤为重要（第 9 章）。点击<strong>连接</strong>。随后文件夹卡片上会显示上次同步时间、你勾选的那些文件、其他文件变动，以及来自该文件夹的 AI 写回默认存入哪个项目（<strong>主项目</strong>）。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c03-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-card.webp" width="615" height="230" alt="工作区页面上连好的文件夹。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">工作区页面上连好的文件夹。</figcaption>
+  <a href="../assets/guide/zh/c03-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-card.webp" width="615" height="230" alt="工作区页面上的已关联文件夹卡片。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">工作区页面上的已关联文件夹卡片。</figcaption>
 </figure>
 </li>
-<li>打开项目。在右边「项目文件」那里点「加文件 +」，或者直接从访达里把文件拖进来。
+<li>打开项目。在右侧<strong>项目文件</strong>下，点击<strong>添加文件 +</strong>，或直接从 Finder 中把文件拖进来。
 </li>
-<li>鼠标移到文件上，会看到两个开关：「AI 可读」（默认开）决定接上的 AI 能不能读到它的文字；「打包可读」（默认关）决定打包（第 5 章）时带不带上它的文字。
+<li>将鼠标悬停在文件上，可以看到两个开关：<strong>允许 AI 读取</strong>（默认开启）决定已连接的 AI 能否读取该文件的文本；<strong>纳入打包</strong>（默认关闭）决定生成打包结果（第 5 章）时是否一并带上它的文本。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c03-files.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-files.webp" width="330" height="230" alt="项目文件和它的两个开关。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">项目文件和它的两个开关。</figcaption>
+  <a href="../assets/guide/zh/c03-files.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-files.webp" width="330" height="230" alt="项目文件及其两个开关。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">项目文件及其两个开关。</figcaption>
 </figure>
 </li>
-<li>在访达里把文件挪个地方或者改个名：Spool 会跟过去，标上「已跟到新位置」。连着的文件夹里，现状文件在上次同步之后改过的话，右边也会告诉你。
+<li>在 Finder 中移动或重命名该文件：Spool 会自动追踪到它，并标上<strong>新位置</strong>。此外，当已关联文件夹中的某个现状文件自上次同步后发生改动时，右侧边栏也会提醒你。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c03-moved.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-moved.webp" width="330" height="230" alt="文件跟到了新位置；计划.md 在上次同步之后改过。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">文件跟到了新位置；计划.md 在上次同步之后改过。</figcaption>
+  <a href="../assets/guide/zh/c03-moved.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c03-moved.webp" width="330" height="230" alt="文件移动后被自动追踪到新位置；PLAN.md 自上次同步后发生了改动。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">文件移动后被自动追踪到新位置；PLAN.md 自上次同步后发生了改动。</figcaption>
 </figure>
 </li>
 </ol>
 <aside class="guide-note"><h3>注意</h3>
 <ul>
-<li>连文件夹会在那里放一个文件 <strong>SPOOL.md</strong>，告诉在这个文件夹里干活的 AI：这里对应 Spool 里的哪些项目。代码仓库里，Spool 还可以在 <code>.git/info/exclude</code>、<code>CLAUDE.md</code>、<code>AGENTS.md</code> 里各加一行——你勾了哪个才加哪个（第 9 章）。
+<li>关联文件夹后，Spool 会在里面生成一个 <strong>SPOOL.md</strong> 文件，用来告诉在该文件夹里工作的 AI 它对应哪些 Spool 项目。如果是代码仓库，Spool 还可以往 <code>.git/info/exclude</code>、<code>CLAUDE.md</code> 和 <code>AGENTS.md</code> 里添加一行指引——只会修改你勾选的那几项（第 9 章）。
 </li>
-<li>Spool 只读你勾的那几份现状文件，其余的只看文件名、大小和修改时间。它不读你别的文件，也不在后台一直盯着文件夹。
+<li>Spool 只会读取你勾选的现状文件内容，对其余文件则只记录文件名、大小和修改日期。它不会读取你的其他文件，也不会在后台持续监控该文件夹。
 </li>
 </ul>
 </aside>
 </section>
 
 <section id="capture" class="guide-chapter">
-<h2>4. 捕捉：文字、截图、随手记</h2>
-<p class="guide-lead">这一章：在任何软件里把东西存下来，不用离开那个软件；认识捕捉卡上每个部分是干什么的。</p>
+<h2>4. 捕捉：文字、截图与随手记</h2>
+<p class="guide-lead">这一章你会：不用离开当前软件，随时保存看到的内容，并熟悉捕捉卡片上每个按钮的用法。</p>
 <ol class="guide-steps">
-<li>在网页上选中一段，按 ⌘C，然后快速连按两下 ⌥。
+<li>在网页上选中一段文字，按 ⌘C 复制，紧接着快速连按两下 ⌥。
 </li>
-<li>屏幕右上角弹出<strong>捕捉卡</strong>：你复制的内容、它要进的项目、它从哪儿来——浏览器的话就是那个网页。光标已经在框里了。
+<li>屏幕右上角会弹出<strong>捕捉卡片</strong>：上面显示你复制的内容、它将存入哪个项目，以及它的来源——如果是浏览器，会精确到当前网页。光标已经自动停在输入框里了。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c04-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-card.webp" width="340" height="197" alt="捕捉卡。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">捕捉卡。</figcaption>
+  <a href="../assets/guide/zh/c04-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-card.webp" width="340" height="197" alt="捕捉卡片。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">捕捉卡片。</figcaption>
 </figure>
 </li>
-<li>打一句你为什么存它，按回车。这一句会变成这一块的标题；接上的 AI 会把你自己写的话当成最重要的那一句。
+<li>顺手写一句你为什么要留下它，然后按 Return。这句话会成为该块的标题，已连接的 AI 也会把你自己写的这句话当作最核心的信息。
 </li>
-<li>回到 Spool，新的一块里有时间、来源、你写的那句和原文。整个过程你都没离开网页。
+<li>回到 Spool 中，新建的块里完整保存了时间、来源、你写的那句话以及原文。整个过程你完全不用离开原来的网页。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c04-block.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-block.webp" width="590" height="395" alt="项目里新存的一块。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">项目里新存的一块。</figcaption>
+  <a href="../assets/guide/zh/c04-block.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-block.webp" width="590" height="395" alt="项目中捕捉到的块。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">项目中捕捉到的块。</figcaption>
 </figure>
 </li>
-<li>不想写？按 Esc，或者点别处——照样存下来。存错了？点卡片上的「撤销」。
+<li>不想写任何话？按 Esc 或点击页面其他地方即可——内容同样会保存下来。要是复制错了，点击卡片上的<strong>撤销</strong>就行。
 </li>
-<li>想把这一条单独放到别的项目，点「改投」，选一个。
+<li>想把单条捕捉存到其他项目，点击<strong>转存</strong>再另选一个项目即可。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c04-retarget.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-retarget.webp" width="340" height="478" alt="改投：把这一条放到别的项目。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">改投：把这一条放到别的项目。</figcaption>
+  <a href="../assets/guide/zh/c04-retarget.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-retarget.webp" width="340" height="478" alt="转存：将单条捕捉发送到其他项目。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">转存：将单条捕捉发送到其他项目。</figcaption>
 </figure>
 </li>
-<li>卡片右上角三个小按钮：图钉是把这一块钉在项目最上面；锁是让卡片在你点别处时也不收起；× 是关掉。点「完成」也会关。
+<li>卡片右上角有三个小按钮：图钉按钮可以把这个块置顶到项目顶部；锁定按钮可以让卡片在你点击别处时依然保持打开；× 按钮用来关闭卡片。点击<strong>完成</strong>同样会关闭卡片。
 </li>
 </ol>
 <h3>截图</h3>
 <ol class="guide-steps">
-<li>先把截图后的浮动缩略图关掉：按 ⌘⇧5，点「选项」，取消勾选「显示浮动缩略图」。那个缩略图挂着的时候，截图还没真的存下来，Spool 也就捕捉不到。
+<li>首先关闭系统的浮动缩略图：按 ⌘⇧5，打开<strong>选项</strong>，取消勾选<strong>显示浮动缩略图</strong>。因为缩略图浮在屏幕上时，截图还没有真正保存，此时无法捕捉。
 </li>
-<li>截一张图（比如 ⌘⇧4），然后连按两下 ⌥。卡片上会显示这张图；写一句你的话，想说明图上是什么就点「+ 图片注释」。
+<li>截一张图（比如按 ⌘⇧4），然后连按两下 ⌥。卡片上会显示这张图片；写下你的看法，如果想描述图里的内容，可以点击<strong>+ 图片说明</strong>。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c04-image.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-image.webp" width="340" height="273" alt="捕捉一张截图。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">捕捉一张截图。</figcaption>
+  <a href="../assets/guide/zh/c04-image.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-image.webp" width="340" height="273" alt="捕捉截图。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">捕捉截图。</figcaption>
 </figure>
 </li>
-<li>直接截到剪贴板的截图、复制的图片、在访达里复制的图片文件，都一样能捕捉。
+<li>直接截到剪贴板的截图、复制的图片，以及在 Finder 里复制的图片文件，都可以用同样的方式捕捉。
 </li>
 </ol>
 <h3>随手记，以及在 Spool 里写</h3>
 <ol class="guide-steps">
-<li>在任何软件里按住 ⌥，就能直接往当前项目写一条笔记。如果两秒之内刚按过 ⌘C，复制的内容已经在框里了。不想要了点「放弃」。
+<li>在任何软件里按住 ⌥ 不放，就能直接往当前项目写一条随手记。如果你在按住前 2 秒内刚按过 ⌘C，复制的内容会自动填进输入框里。点击<strong>丢弃</strong>会直接删掉这条内容。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c04-hold.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-hold.webp" width="340" height="259" alt="按住 ⌥：在别的软件里直接写一条。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">按住 ⌥：在别的软件里直接写一条。</figcaption>
+  <a href="../assets/guide/zh/c04-hold.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c04-hold.webp" width="340" height="259" alt="按住 ⌥：从其他软件里写一条随手记。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">按住 ⌥：从其他软件里写一条随手记。</figcaption>
 </figure>
 </li>
-<li>在 Spool 里，就写在项目底部的输入框：回车发送，Shift+回车换行，@ 可以引用别的项目，图片能直接粘贴或拖进来。
+<li>在 Spool 内部，可以直接在项目底部的输入框里写。按 Return 发送，按 Shift-Return 换行，输入 @ 可以引用其他项目，也支持直接粘贴或拖入图片。
 </li>
 </ol>
 <aside class="guide-win"><h3>Windows 上</h3>
 <ul>
-<li>复制，然后连按两下 Ctrl。截图是 Win+Shift+S，再连按两下 Ctrl。
+<li>复制后，连按两下 Ctrl。如果要捕捉截图，先按 Win+Shift+S 截图，再连按两下 Ctrl。
 </li>
-<li>来源记的是你复制时那个窗口的标题（Windows 不告诉 Spool 是哪个网页）。
+<li>来源会记录你复制时所在窗口的标题（Windows 不会向 Spool 提供具体网页信息）。
 </li>
-<li>按住一个键写随手记，只有 Mac 上有。
+<li>长按按键写随手记目前仅支持 Mac。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/w02-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w02-card.webp" width="340" height="188" alt="Windows：在记事本里复制、双击 Ctrl 之后的捕捉卡。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Windows：在记事本里复制、双击 Ctrl 之后的捕捉卡。</figcaption>
+  <a href="../assets/guide/zh/w02-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w02-card.webp" width="340" height="188" alt="Windows 上：在记事本中复制并连按两下 Ctrl 后弹出的捕捉卡片。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Windows 上：在记事本中复制并连按两下 Ctrl 后弹出的捕捉卡片。</figcaption>
 </figure>
 </li>
 </ul>
@@ -320,227 +320,227 @@
 </section>
 
 <section id="ai" class="guide-chapter">
-<h2>5. 接上你的 AI（MCP）</h2>
-<p class="guide-lead">这一章：让你已经在用的 AI 软件能读你的项目——你愿意的话，也能写回来。</p>
-<p>Spool 用 <strong>MCP</strong> 来接，这是 AI 软件接外部工具的一种通用方式。接上以后你只管跟 AI 说话，它会自己去 Spool 里查，不用再复制粘贴。</p>
+<h2>5. 连接你的 AI（MCP）</h2>
+<p class="guide-lead">这一章你会：让你平时在用的 AI 客户端读取你的项目——如果你愿意，也可以让它把内容写回项目。</p>
+<p>Spool 通过 <strong>MCP</strong> 连接，这是 AI 客户端接入外部工具的通用方式。连好之后，你直接跟 AI 对话就行：它会自己去 Spool 里查资料，不用你来回复制粘贴。</p>
 <ol class="guide-steps">
-<li>打开「设置 → MCP」。
+<li>打开<strong>设置 → MCP</strong>。
 </li>
-<li>打开「MCP 服务」：AI 软件能读你的项目。
+<li>打开 <strong>MCP 服务器</strong>：AI 客户端就能读取你的项目了。
 </li>
-<li>如果也允许它往 Spool 里写，再打开「允许 AI 写入」。两个开关是分开的，可以只让它读。
+<li>如果也允许它们往 Spool 里写内容，就打开<strong>允许 AI 写入</strong>。这两个开关是分开的，你可以只开读取权限。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c05-mcp.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-mcp.webp" width="472" height="522" alt="设置 → MCP：两个开关，和这台电脑上的 AI 软件。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">设置 → MCP：两个开关，和这台电脑上的 AI 软件。</figcaption>
+  <a href="../assets/guide/zh/c05-mcp.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-mcp.webp" width="472" height="522" alt="设置 → MCP：两个开关，以及这台电脑上的 AI 客户端。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">设置 → MCP：两个开关，以及这台电脑上的 AI 客户端。</figcaption>
 </figure>
 </li>
-<li>在列表里找到你的 AI 软件，点「一键接入」。Spool 会替你改好那个软件的设置，改之前先备份。把那个 AI 软件完全退出再打开；这一行就会显示「已接入」和它上次来问的时间。
-<p>列表里有 Claude Desktop、Claude Code、Cursor、Visual Studio Code、Windsurf 和 Codex（Codex 命令行、编辑器插件和 ChatGPT 软件里的 Codex 共用一份设置）。其他支持 MCP 的软件可以手动配。</p>
+<li>在列表里找到你的 AI 客户端，点击<strong>连接</strong>。Spool 会自动改好它的配置，并留一份备份。完全退出那个 AI 客户端再重新打开，这一行就会显示<strong>已连接</strong>，旁边还会标出它上次访问的时间。
+<p>列表支持 Claude Desktop、Claude Code、Cursor、Visual Studio Code、Windsurf 和 Codex（Codex 命令行、编辑器插件和 ChatGPT 应用里的 Codex 共用同一套配置）。其他支持 MCP 的客户端也可以手动配置。</p>
 </li>
-<li>现在不用回 Spool，直接问你的 AI。比如：「帮我梳理一下 Spool 里的〈求职〉项目，再给我两个汐木电话里可以问的问题。」第一次它会问能不能用 Spool 的工具——允许。
+<li>现在不用切回 Spool，直接问你的 AI 就行。比如：「帮我过一遍 Spool 里的〈求职〉项目，然后问我两个面试问题。」第一次使用时，客户端会弹窗问你允不允许它调用 Spool 的工具——点允许即可。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c05-claude.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-claude.webp" width="860" height="820" alt="Claude 桌面版先读了项目，再回答。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Claude 桌面版先读了项目，再回答。</figcaption>
+  <a href="../assets/guide/zh/c05-claude.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-claude.webp" width="860" height="820" alt="Claude Desktop 先读取项目，再作答。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Claude Desktop 先读取项目，再作答。</figcaption>
 </figure>
 </li>
-<li>换一个 AI 问同一个项目——ChatGPT 软件里的 Codex 也知道你存了什么。换 AI 不用从头再讲一遍。
+<li>换个 AI 问同一个项目也行——ChatGPT 应用里的 Codex 同样看得到你存下的内容。随时切换 AI，不用把前因后果再讲一遍。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c05-codex.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-codex.webp" width="770" height="865" alt="ChatGPT 软件里的 Codex，问的是同一个项目。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">ChatGPT 软件里的 Codex，问的是同一个项目。</figcaption>
+  <a href="../assets/guide/zh/c05-codex.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-codex.webp" width="770" height="865" alt="在 ChatGPT 应用里用 Codex 询问同一个项目。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">在 ChatGPT 应用里用 Codex 询问同一个项目。</figcaption>
 </figure>
 </li>
 </ol>
 <h3>连不上 Spool 的 AI</h3>
 <ul>
-<li>ChatGPT 网页版、Gemini、DeepSeek、Kimi 这类网页聊天，连不到你电脑上的 Spool。打开项目按 ⌘⇧P（或者点「打包」）：Spool 把整个项目整理成一份材料。点「复制」粘进对话框；或者点「导出文件夹」，连文件一起导出来。
+<li>ChatGPT 网页版、Gemini、DeepSeek、Kimi 等网页端对话工具连不上你电脑上的 Spool。打开项目，按 ⌘⇧P（或点击<strong>打包</strong>），Spool 会把整个项目整理成一份材料。点击<strong>复制</strong>粘贴进对话框，或者点<strong>导出文件夹</strong>，把这份材料连同文件一起导出来。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c05-pack.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-pack.webp" width="638" height="692" alt="⌘⇧P：整个项目打成一份材料。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">⌘⇧P：整个项目打成一份材料。</figcaption>
+  <a href="../assets/guide/zh/c05-pack.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-pack.webp" width="638" height="692" alt="⌘⇧P：把整个项目整理成一份材料。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">⌘⇧P：把整个项目整理成一份材料。</figcaption>
 </figure>
 </li>
 </ul>
 <h3>私密项目</h3>
 <ul>
-<li>右键一个项目，选「设为私密…」。通过 Spool 接进来的 AI 读不到它，连它存在都不知道；Spool 自己的 AI 功能也不碰它。左边它的名字旁会多一个划掉的眼睛。
+<li>右键点击项目，选择<strong>设为私密…</strong>。通过 Spool 连接的 AI 读不到它，甚至不知道有这个项目，Spool 自带的 AI 功能也会绕开它。左侧项目旁边会显示一个带斜线的眼睛图标。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c05-private.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-private.webp" width="480" height="285" alt="把一个项目设为私密。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">把一个项目设为私密。</figcaption>
+  <a href="../assets/guide/zh/c05-private.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c05-private.webp" width="480" height="285" alt="将项目设为私密。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">将项目设为私密。</figcaption>
 </figure>
 </li>
-<li>「私密」只管通过 Spool 这条路，不加密，也拦不住你自己把文字复制出去。
+<li>「私密」只限制通过 Spool 访问的路径。它不会对内容加密，也拦不住你自己把文字复制出去。
 </li>
 </ul>
 </section>
 
 <section id="writeback" class="guide-chapter">
-<h2>6. AI 写回来的时候</h2>
-<p class="guide-lead">这一章：看看 AI 写进 Spool 的东西长什么样，哪些它提的建议要等你点头。</p>
+<h2>6. 当 AI 往项目里写回内容</h2>
+<p class="guide-lead">这一章你会：看懂 AI 写进 Spool 的内容长什么样，以及哪些提议需要你点头才会生效。</p>
 <ol class="guide-steps">
-<li>让 AI 把结论存下来：「把这个决定存进〈求职〉：先推汐木，电话里先讲流失看板，再问代码评审。」
+<li>让 AI 把结论存下来：「我该优先考虑哪个岗位？把这个决定存进我的〈求职〉项目，顺带写一条批注说明原因。」
 </li>
-<li>回到 Spool，项目旁边的绿点表示有 AI 写了新东西。这一块署着那个软件的名字（「Claude · MCP」）。右边会写最近是哪个 AI 来过，「AI 写的」列出它写的块。
+<li>回到 Spool，项目旁边的绿点表示 AI 刚写了新内容。这个块会署上客户端的名字（「Claude · MCP」），AI 写的批注则会标上 <strong>AI 批注</strong>。右侧栏会显示最近来过的是哪个 AI，<strong>AI 写的</strong>一栏列出了它写的所有块。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c06-written.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c06-written.webp" width="855" height="645" alt="Claude 写回来的块。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Claude 写回来的块。</figcaption>
+  <a href="../assets/guide/zh/c06-written.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c06-written.webp" width="855" height="645" alt="Claude 写回的一个块。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Claude 写回的一个块。</figcaption>
 </figure>
 </li>
-<li>AI 可以加新的块，但改不了、也删不了你写的任何东西。
+<li>AI 可以新增块，但绝不能修改或删除你写下的任何内容。
 </li>
-<li>旧笔记不对了，AI 只能<strong>提议</strong>。比如说：「汐木把电话改到周五了，帮我更新〈求职〉。」AI 会加一块新的，并提议它更正旧的那一块。点左下角带数字的小托盘：「AI 提的，等你过目」里列着旧的那句、新的那句，以及哪一句不再成立。
+<li>如果之前记下的一条内容不再准确，AI 只能发起<strong>提议</strong>。比如对它说：「汐木把电话沟通改到周五了，更新一下我的〈求职〉项目。」AI 会新增一个块，并提议用它来更正旧的那条。点击左下角带数字的托盘，<strong>AI 提议的内容，等你确认</strong>里会列出旧内容、新内容，以及哪部分已经不作数了。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c06-review.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c06-review.webp" width="558" height="459" alt="等你过目的提议：一条更正，一条跟进。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">等你过目的提议：一条更正，一条跟进。</figcaption>
+  <a href="../assets/guide/zh/c06-review.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c06-review.webp" width="558" height="459" alt="一条等你确认的提议。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">一条等你确认的提议。</figcaption>
 </figure>
 </li>
-<li>三选一：
-<ul class="guide-sub"><li>「更正一处」——两块都留着，新的那块记下它更正了哪一句。</li><li>「整条取代」——旧的那块不再进打包，还在库里，能拿回来。</li><li>「不动」——这条建议划掉。</li></ul>
+<li>从三个选项里挑一个：
+<ul class="guide-sub"><li><strong>更正一处</strong>——两个块都保留，新块里会记下它更正的是哪一句。</li><li><strong>整条替换</strong>——旧块不再放进打包结果；它仍留在资料库里，随时可以恢复。</li><li><strong>保持原样</strong>——丢弃这条提议。</li></ul>
 </li>
-<li>AI 也可以建议这个项目以后盯着什么。上面那句话后面加一句「另外帮我盯着：汐木什么时候发 SQL 面的通知」，它就会提一条跟进，和更正放在同一处；点「加进去」。
+<li>AI 也可以提议让项目持续跟进某件事：「给我的〈求职〉项目加一条跟进：伦敦小型团队新发布的初级数据分析师岗位。」这条提议也会出现在同一个地方，点击<strong>添加</strong>即可。
 </li>
-<li>跟进清单在右边的「跟进内容」里。「单次跟进」查到答案就结束；「永久跟进」会一直查下去，只有你能结束它。第 7 章讲怎么让 AI 去查。
+<li>跟进列表在右侧栏的<strong>跟进事项</strong>下方。<strong>单次跟进</strong>找到答案就会自动结束；<strong>永久跟进</strong>则会一直盯着，直到你手动关掉。第 7 章会讲怎么让 AI 主动去帮你查这些跟进项。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c06-watching.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c06-watching.webp" width="330" height="368" alt="这个项目的跟进清单。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">这个项目的跟进清单。</figcaption>
+  <a href="../assets/guide/zh/c06-watching.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c06-watching.webp" width="330" height="368" alt="项目的跟进列表。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">项目的跟进列表。</figcaption>
 </figure>
 </li>
 </ol>
-<aside class="guide-note guide-inline"><p><strong>注意</strong>：AI 加的新块会马上写进去、带署名，而且不会改动已有的东西。更正、取代、拆分项目、挂文件、新的跟进、连文件夹，都要等你点了才算。</p>
+<aside class="guide-note guide-inline"><p><strong>注意</strong>：AI 新增的块会直接写入、附上署名，绝不会改动已有内容。至于更正、替换、拆分项目、添加附件、新增跟进项和关联文件夹，全都要等你点头才会生效。</p>
 </aside>
 </section>
 
 <section id="engine" class="guide-chapter">
 <h2>7. 让 Spool 替你调用 AI</h2>
-<p class="guide-lead">这一章：接一个 Spool 自己能调用的 AI，跑一次跟进，再让它每周自动跑。</p>
-<p>前面是你去找 AI 说话。从这里开始，是 Spool 调用 AI 替你干活：跟进、压缩、过期检测、周回顾。接的方式有两种。</p>
+<p class="guide-lead">这一章你会：配置一个 Spool 可以直接调用的 AI，跑一次跟进，并让它每周自动运行。</p>
+<p>前面几章都是你主动去问 AI。从这一章开始，Spool 会自己调用 AI 来替你干活：跟进、压缩、过期检测和周回顾。连接方式有两种。</p>
 <ol class="guide-steps">
-<li>打开「设置 → AI 引擎」，打开「显示 AI 功能」。关着的时候，所有用 AI 的按钮都藏起来，自动的事也都不跑。
+<li>打开<strong>设置 → AI 引擎</strong>，开启<strong>显示 AI 功能</strong>。关闭状态下，所有 AI 按钮都会隐藏，后台也不会自动执行任何任务。
 </li>
-<li><strong>本机 CLI</strong>：你 Mac 上已经登录好的 Claude Code 或 Codex。Spool 会自己找到（「已连接 Claude Code」）。用的是你自己的订阅，Spool 不存任何 key。
+<li><strong>本地 CLI</strong>：你 Mac 上已经登录好的 Claude Code 或 Codex。Spool 会自动识别（显示「已连接 Claude Code」）。它直接走你自己的订阅额度，Spool 不保存任何 key。
 </li>
-<li><strong>API key</strong>：你在 AI 厂商那里申请的 key——OpenAI、Claude、Gemini、DeepSeek、Kimi、通义千问、智谱 GLM、OpenRouter，或者自定义地址。粘进去。大多数 key 光看样子 Spool 就认得出是哪家；认不出时，它会让你点一下是哪家。
+<li><strong>API key</strong>：你在 AI 服务商那里创建的 key——支持 OpenAI、Claude、Gemini、DeepSeek、Kimi、Qwen、Zhipu GLM、OpenRouter，或者你自己的接口地址。直接粘贴进去就行。Spool 能根据格式认出大多数 key；如果认不出来，会让你手动点选服务商。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c07-key.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-key.webp" width="472" height="522" alt="粘进去的 key 认不出是哪家：点一下。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">粘进去的 key 认不出是哪家：点一下。</figcaption>
+  <a href="../assets/guide/zh/c07-key.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-key.webp" width="472" height="522" alt="粘贴的 key 无法自动识别时，点击对应的服务商。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">粘贴的 key 无法自动识别时，点击对应的服务商。</figcaption>
 </figure>
 </li>
-<li>连上之后，选模型和「思考力度」（默认 low，省钱）。key 存在这台电脑的系统钥匙串里，不进设置文件；用多少由厂商按量收费。最后一行写着这把 key 能做哪些事。
+<li>连好之后，选择模型和思考深度（默认是低档，开销也更省）。key 保存在系统钥匙串里，不会写进配置文件；费用按实际用量直接向服务商结算。最后一行会列出这个 key 支持哪些功能。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c07-engine.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-engine.webp" width="478" height="522" alt="已连接：模型、思考力度，以及这把 key 能做什么。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">已连接：模型、思考力度，以及这把 key 能做什么。</figcaption>
+  <a href="../assets/guide/zh/c07-engine.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-engine.webp" width="478" height="522" alt="已连接：模型、思考深度，以及当前 key 支持的功能。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">已连接：模型、思考深度，以及当前 key 支持的功能。</figcaption>
 </figure>
 </li>
-<li>两种都连上的话，每个用 AI 的按钮旁边都能选这次用哪个。
+<li>如果两种方式都连上了，每次点 AI 按钮时都可以自选要用哪一个。
 </li>
-<li>回到项目，点右边「跟进内容」旁边的「定一个」（已经有了就是「编辑」）。一行写一件要盯的事。「让 AI 看看还缺什么」只读你的库、不联网，会再起草几行，你可以留、改、删。
+<li>回到项目里，在右侧<strong>跟进事项</strong>旁边点击<strong>去设置</strong>（或<strong>编辑</strong>）。把要跟进的内容写进去，一行一条。点击<strong>让 AI 看看还缺什么</strong>，它只会读取你的资料库（不会联网），帮你起草几条补充项。你可以保留、修改或删掉它们。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c07-drafted.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-drafted.webp" width="512" height="606" alt="AI 根据库里的内容起草的几行；每行可以选单次或永久。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">AI 根据库里的内容起草的几行；每行可以选单次或永久。</figcaption>
+  <a href="../assets/guide/zh/c07-drafted.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-drafted.webp" width="512" height="606" alt="AI 根据资料库起草的跟进项；每条都可设为单次或永久。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">AI 根据资料库起草的跟进项；每条都可设为单次或永久。</figcaption>
 </figure>
 </li>
-<li>点「联网搜索」。Spool 的 AI 会照你定的那几行上网查。Spool 所有的 AI 功能里，只有跟进会联网。
+<li>点击<strong>搜索网页</strong>，Spool 的 AI 就会针对这些跟进项上网查找信息。在 Spool 的所有 AI 功能里，只有跟进会联网。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c07-running.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-running.webp" width="518" height="478" alt="跟进正在查。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">跟进正在查。</figcaption>
+  <a href="../assets/guide/zh/c07-running.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-running.webp" width="518" height="478" alt="正在联网搜索跟进项。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">正在联网搜索跟进项。</figcaption>
 </figure>
 </li>
-<li>查到的东西会变成几块待你过目，每一块写着为什么跟你有关、出处链接是什么；点「都存进去」之前，什么都不会存。没有新东西，它就不出声。
+<li>搜到的结果会整理成一个个块供你查看，每个块都附带原因说明和来源链接；在你点击<strong>全部存入</strong>之前，什么都不会存进项目。如果没发现新动态，它就不会打扰你。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c07-result.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-result.webp" width="558" height="523" alt="跟进结果，每一块都带出处。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">跟进结果，每一块都带出处。</figcaption>
+  <a href="../assets/guide/zh/c07-result.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c07-result.webp" width="558" height="523" alt="跟进结果，每条都附有来源链接。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">跟进结果，每条都附有来源链接。</figcaption>
 </figure>
 </li>
-<li>在同一个窗口里打开「每周自动查一次」，它大约每周查一次，有新东西才告诉你。默认关着，每个项目单独设。
+<li>在同一个窗口里打开<strong>每周自动搜索一次</strong>，它就会大约每周检查一遍，只在有新结果时提醒你。这个开关默认关闭，按项目单独设置。
 </li>
 </ol>
 <aside class="guide-note"><h3>注意</h3>
 <ul>
-<li>自动的事只在 Spool 开着的时候跑。
+<li>自动任务只在 Spool 运行期间执行。
 </li>
-<li>用 API key 联网搜索，要厂商本身支持联网：DeepSeek 的 key 不行，界面上会写明。这时跟进就用本机 CLI。
+<li>用 API key 联网搜索时，前提是该服务商本身支持联网搜索：比如用 DeepSeek 的 key，Spool 会提示无法联网，这时改用本地 CLI 跑跟进就行。
 </li>
-<li>本机 CLI 要先打开「MCP 服务」和「允许 AI 写入」（第 5 章），不然结果存不进来。
+<li>使用本地 CLI 时，必须先开启 <strong>MCP 服务器</strong>和<strong>允许 AI 写入</strong>（见第 5 章），否则查到的结果无法保存。
 </li>
 </ul>
 </aside>
-<aside class="guide-win guide-inline"><p><strong>Windows 上</strong>：目前只能用 API key。key 存在 Windows 凭据管理器里（v0.8.2 起）。点「断开」只是关掉，key 留着，点「连接」就能连回来。</p>
+<aside class="guide-win guide-inline"><p><strong>Windows 上</strong>：目前只支持 API key 这一种方式，key 保存在 Windows 凭据管理器中（自 v0.8.2 起）。点击<strong>断开连接</strong>只会停用 API，key 仍会保留；再点<strong>连接</strong>就能恢复使用。</p>
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/w03-engine.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w03-engine.webp" width="478" height="518" alt="Windows：设置 → AI 引擎里只有 API key 这一种。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Windows：设置 → AI 引擎里只有 API key 这一种。</figcaption>
+  <a href="../assets/guide/zh/w03-engine.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/w03-engine.webp" width="478" height="518" alt="Windows 上：「设置 → AI 引擎」里只有 API key 一项。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Windows 上：「设置 → AI 引擎」里只有 API key 一项。</figcaption>
 </figure>
 </aside>
 </section>
 
 <section id="upkeep" class="guide-chapter">
-<h2>8. 压缩，以及检查过期的笔记</h2>
-<p class="guide-lead">这一章：把一个很长的项目变短又不丢东西；找出被后来的笔记推翻了的旧笔记。</p>
+<h2>8. 压缩与排查过期内容</h2>
+<p class="guide-lead">这一章你会：在不丢信息的前提下把长项目压短，并找出已被新内容取代的旧内容。</p>
 <h3>压缩</h3>
 <ol class="guide-steps">
-<li>打开一个很长的项目，切到「压缩」页签。这里的例子是一次团建，同一封邮件存了两遍。
+<li>打开一个较长的项目，切到<strong>压缩</strong>标签页。这里演示的是一个团队团建项目，里面同一封邮件存了两遍。
 </li>
-<li>选「压缩强度」——「只删重复」「保留结论和数字」「压到最短」。一般选中间那个：结论、日期、数字、金额、人名一字不改。
+<li>选择<strong>压缩力度</strong>——<strong>只删重复</strong>、<strong>保留结论和数字</strong>或<strong>压到最短</strong>。通常选中间那档就够了：结论、日期、数字、金额和人名都会一字不差地留下来。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c08-compress.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c08-compress.webp" width="590" height="305" alt="「压缩」页签。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">「压缩」页签。</figcaption>
+  <a href="../assets/guide/zh/c08-compress.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c08-compress.webp" width="590" height="305" alt="「压缩」标签页。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">「压缩」标签页。</figcaption>
 </figure>
 </li>
-<li>点右下角的「压缩」。这时库里什么都还没变：你会看到逐块对照——左边是没留下来的，右边是它改写成的。
+<li>点击右下角的<strong>压缩</strong>。此时原内容还不会改动，界面会逐块列出对比——左边是没留下的部分，右边是压缩后写出的内容。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c08-compare.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c08-compare.webp" width="1175" height="320" alt="一块一块核对压短的版本。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">一块一块核对压短的版本。</figcaption>
+  <a href="../assets/guide/zh/c08-compare.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c08-compare.webp" width="1175" height="320" alt="逐块核对压缩后的版本。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">逐块核对压缩后的版本。</figcaption>
 </figure>
 </li>
-<li>压短的版本只要丢了一个数字或一个日期，就进不了你的库。
+<li>漏掉任何数字或日期的压缩版本，绝不会进入你的资料库。
 </li>
-<li>没问题就点「用这一份」。原文会留着，随时能打开看，也能换回去。
+<li>确认没问题？点击<strong>使用这个版本</strong>。原版依然保留，随时可以打开查看或切回去。
 </li>
-<li>想让它自动做，勾「排进今晚自动压缩」：排上的项目会在夜里一个一个压，每份草稿在各自项目的「压缩」页签里等你。
+<li>想让它自动处理，勾选<strong>加入今晚运行</strong>：排队的项目会在夜间逐个完成压缩，每份压缩稿都会留在各自项目的「压缩」标签页里等你确认。
 </li>
 </ol>
 <h3>过期检测</h3>
 <ol class="guide-steps">
-<li>打开「过期检测」页签。它找的是被后来的笔记、或者连着的文件夹推翻了的旧笔记。
+<li>打开<strong>过期检测</strong>标签页。它会帮你找出那些已经被后续内容或关联文件夹推翻的旧内容。
 </li>
-<li>选范围：整个工作区（这样能跨项目对上）或者「只查这个项目」。完成的项目、私密项目都不会发出去。
+<li>选择检测范围：整个工作区（可以跨项目比对内容），或者仅限当前项目。已完成和私密项目绝不会被发送。
 </li>
-<li>结果一对一对地列出来：旧的那句和后来的那句，都是原文。每一对选「更正一处」「整条取代」或「不动」。这一页只连线、标完成，不改任何一块的正文。
+<li>检测结果会成对显示：旧的一条和新的一条，全部原话呈现。对每一组，你可以选择<strong>更正一处</strong>、<strong>整条替换</strong>或<strong>保持原样</strong>。这个页面只会建立内容关联或标记处理状态，绝不会改写你的任何原话。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c08-pair.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c08-pair.webp" width="590" height="495" alt="过期的一对：11 月 15 日截止，和后来的延期。这一次用的是 DeepSeek 的 key——9 秒，¥0.009。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">过期的一对：11 月 15 日截止，和后来的延期。这一次用的是 DeepSeek 的 key——9 秒，¥0.009。</figcaption>
+  <a href="../assets/guide/zh/c08-pair.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c08-pair.webp" width="590" height="495" alt="一组过期内容：原定 11 月 15 日的截止日期，以及后来延期的记录。本次检测使用 DeepSeek key，耗时 9 秒，花费 ¥0.009。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">一组过期内容：原定 11 月 15 日的截止日期，以及后来延期的记录。本次检测使用 DeepSeek key，耗时 9 秒，花费 ¥0.009。</figcaption>
 </figure>
 </li>
-<li>它也会列出「可能已经结束的项目」，并引出是哪句话让它这么想。点「标完成」会打开那个项目的结论框（第 11 章）。
+<li>它还会列出<strong>可能已完成的项目</strong>，并引用判断依据。点击<strong>标为完成</strong>即可打开该项目的完成弹窗（见第 11 章）。
 </li>
-<li>打开「每月自动查一次」就能让它自己跑（默认关）。
+<li>开启<strong>每月检查一次整个「…」</strong>，就能让它每月自己跑一次（默认关闭）。
 </li>
-<li>工作区连着文件夹的话，检测会把文件夹一起带上：拿你的笔记和那里的现状文件、最近的改动对一遍。
+<li>如果工作区关联了文件夹，检测时也会一并检查该文件夹：把你存下的内容与其中的现状文件及最新改动做比对。
 </li>
 </ol>
-<aside class="guide-note guide-inline"><p><strong>注意</strong>：用 API key 是厂商收费，顶上一行会写这次花了多少；用本机 CLI 走的是你的订阅。一个工作区大到一次发不完时，Spool 会直说，不会偷偷截掉一部分。</p>
+<aside class="guide-note guide-inline"><p><strong>注意</strong>：使用 API key 时，费用由模型服务商收取，顶部一行会显示每次运行的花费；使用本地 CLI 时，则直接走你现有的订阅额度。如果工作区太大、没法一次发完，Spool 会直接提示你，不会悄悄截断内容。</p>
 </aside>
 </section>
 
 <section id="repo" class="guide-chapter">
-<h2>9. 在代码仓库里用</h2>
-<p class="guide-lead">这一章：把一个代码仓库连上，让在里面干活的 AI 永远知道它对应 Spool 里的哪个项目。</p>
-<p>仓库里放的是「现在是什么样」：代码、计划、做到哪一步。它放不下「为什么」——你读过什么、什么时候读的，和别的 AI 一起想出来的办法，被你否掉的方案，还没想清楚的问题。这些在 Spool 里。SPOOL.md 把两边连起来。</p>
+<h2>9. 在代码仓库中使用</h2>
+<p class="guide-lead">这一章你会：关联一个代码仓库，让在里面干活的 AI 始终知道它对应哪个 Spool 项目。</p>
+<p>代码仓库里放的是现状：代码、计划、做到哪一步了。但它装不下背后的「为什么」——你什么时候读过什么资料、和别的 AI 聊出来的思路、做决定时否决掉的方案、还没解决的问题。这些都留在 Spool 里，而 SPOOL.md 负责把两边连起来。</p>
 <ol class="guide-steps">
-<li>打开工作区页面（这里是「业余项目」），点「连接文件夹…」，选这个仓库。
+<li>打开工作区页面（这里是「业余项目」），点击<strong>关联文件夹…</strong>并选中该仓库。
 </li>
-<li>勾写着现状的文件——这里是 README 和 PLAN。
+<li>勾选说明当前进度的文件——这里是 README 和 PLAN。
 </li>
-<li>因为这是一个 git 仓库，Spool 会问 SPOOL.md 要不要跟着提交。选「只留在这台电脑（推荐）」，Spool 会在 <code>.git/info/exclude</code> 里加一行——这是 git 自带的、只对这台电脑生效的忽略清单。
+<li>因为这是一个 git 仓库，Spool 会询问是否要提交 SPOOL.md。选择<strong>仅保留在这台电脑上</strong>，它就会往 <code>.git/info/exclude</code> 里加一行——这是 git 自带的忽略列表，只对当前这台电脑生效。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c09-git.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-git.webp" width="458" height="360" alt="SPOOL.md 跟不跟 git。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">SPOOL.md 跟不跟 git。</figcaption>
+  <a href="../assets/guide/zh/c09-git.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-git.webp" width="458" height="360" alt="SPOOL.md 与 git 设置。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">SPOOL.md 与 git 设置。</figcaption>
 </figure>
 </li>
-<li>在文件夹里干活的 AI 不会自己去读 SPOOL.md。勾「这个文件夹的 CLAUDE.md 加一行 @SPOOL.md」（给 Claude Code）和「这个文件夹的 AGENTS.md 加一句「开工前先读 SPOOL.md」」（给 Codex）。哪个文件不存在，Spool 就不会替你新建。两种都不读的 AI，就复制最下面那句话，开工时贴给它。
+<li>在文件夹里工作的 AI 不会主动去读 SPOOL.md。你可以勾选<strong>在这个文件夹的 CLAUDE.md 里加上一行 @SPOOL.md</strong>（适用于 Claude Code）以及<strong>在这个文件夹的 AGENTS.md 中添加「开始前先读取 SPOOL.md」</strong>（适用于 Codex）。如果其中某个文件不存在，Spool 不会擅自创建。对于两者都不读的 AI，复制底部那句话，在开始对话时粘贴给它就行。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c09-aifiles.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-aifiles.webp" width="458" height="447" alt="让文件夹里的 AI 去读 SPOOL.md。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">让文件夹里的 AI 去读 SPOOL.md。</figcaption>
+  <a href="../assets/guide/zh/c09-aifiles.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-aifiles.webp" width="458" height="447" alt="让文件夹里的 AI 读取 SPOOL.md。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">让文件夹里的 AI 读取 SPOOL.md。</figcaption>
 </figure>
 </li>
-<li>点「连接」。SPOOL.md 告诉 AI：这个文件夹对应 Spool 里哪些项目、冲突时谁说了算、什么时候去 Spool 查、什么时候写回。摘一段：
+<li>点击<strong>连接</strong>。SPOOL.md 会告诉 AI 这个文件夹对应哪些 Spool 项目、哪边为准、什么时候读 Spool、什么时候写回。以下是一段节选：
 <pre class="guide-file"><code>### 谁说了算
 
 - **现在做什么、做到哪，以这个文件夹为准。** 现状文件：
@@ -548,36 +548,36 @@
   - `PLAN.md`
 - **Spool 里存的是这个文件夹装不下的**：调研来源和读到它的日期、在别的 AI 对话里想出来的东西、做决定时放弃了的选项、还没定的问题、要盯的外部事情。
 - **Spool 里和现状文件冲突的内容是历史，不是现状。** 不要照着它干活，也不要拿它去改现状文件。</code></pre>
-<p>Spool 只改 SPOOL.md 里它自己那一段，你写在下面的都归你。</p>
+<p>Spool 只会修改 SPOOL.md 里属于它自己的那一段；你在下面补充的任何内容都原封不动留给你。</p>
 </li>
-<li>在仓库里打开 Claude Code，问一个只有 Spool 知道的事：「为什么作品集只放三个案例？」它会读 SPOOL.md，去 Spool 里查，然后照实说记录里有什么——这里只记了这条规矩和哪天定的，没写为什么，它就直说没写，不会自己编一个理由。
+<li>在仓库里启动 Claude Code，问一个只有 Spool 才知道的问题：「为什么我们决定只做三个案例研究？」它会读取 SPOOL.md，去 Spool 里查找，然后按记录作答——这里只记了这条规定和写下的日期，没记原因，所以它会如实说明，不会瞎编。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c09-claudecode.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-claudecode.webp" width="1203" height="760" alt="仓库里的 Claude Code，从 Spool 里找答案。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">仓库里的 Claude Code，从 Spool 里找答案。</figcaption>
+  <a href="../assets/guide/zh/c09-claudecode.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-claudecode.webp" width="1203" height="760" alt="仓库里的 Claude Code 正在根据 Spool 里的记录作答。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">仓库里的 Claude Code 正在根据 Spool 里的记录作答。</figcaption>
 </figure>
 </li>
-<li>改一下计划，提交。Spool 会发现：工作区页面上写着现状文件在上次同步之后改过。
+<li>修改计划并提交 commit。Spool 会察觉到：工作区页面会提示自上次同步后有现状文件发生了变化，并在<strong>其他变化</strong>下列出新的提交记录。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c09-changed.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-changed.webp" width="615" height="240" alt="仓库比 Spool 往前走了一步。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">仓库比 Spool 往前走了一步。</figcaption>
+  <a href="../assets/guide/zh/c09-changed.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-changed.webp" width="615" height="240" alt="代码仓库已有新进展，领先于 Spool。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">代码仓库已有新进展，领先于 Spool。</figcaption>
 </figure>
 </li>
-<li>让 AI 把这个变化记下来：「我刚改了 PLAN.md 并提交了，帮我把这个变化记进 Spool。」它会在主项目里加一块，引用它依据的那条笔记，并告诉 Spool 这次带过来了什么——文件夹就又算同步好了。
+<li>让 AI 把这次改动记下来：「我刚改了 PLAN.md 并提交了，把这次改动记进 Spool。」它会在主项目里新增一个块，引用它所依据的那条内容，并告诉 Spool 同步了哪些内容——这样文件夹就重新回到已同步状态。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c09-claudecode2.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-claudecode2.webp" width="1203" height="462" alt="Claude Code 把变化写回 Spool。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Claude Code 把变化写回 Spool。</figcaption>
+  <a href="../assets/guide/zh/c09-claudecode2.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-claudecode2.webp" width="1203" height="462" alt="Claude Code 正在把改动写回 Spool。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Claude Code 正在把改动写回 Spool。</figcaption>
 </figure>
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c09-written.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-written.webp" width="915" height="645" alt="Spool 里新加的那一块，以及右边记下的这次带过来了什么。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">Spool 里新加的那一块，以及右边记下的这次带过来了什么。</figcaption>
+  <a href="../assets/guide/zh/c09-written.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c09-written.webp" width="915" height="645" alt="Spool 里新增的块，以及同步过来的改动说明。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">Spool 里新增的块，以及同步过来的改动说明。</figcaption>
 </figure>
 </li>
 </ol>
 <aside class="guide-note"><h3>注意</h3>
 <ul>
-<li>AI 用它自己的文件工具读什么，Spool 管不了：Claude Code、Codex 这类软件能读仓库里的任何东西。Spool 只决定它自己交出去什么。
+<li>Spool 管不了 AI 用自己的文件工具去读什么：Claude Code、Codex 这类工具可以读取仓库里的任何文件。Spool 能控制的，只是它主动交出去的内容。
 </li>
-<li>私密项目不会写进 SPOOL.md，也不能连文件夹。
+<li>私密项目不会写入 SPOOL.md，也不能关联文件夹。
 </li>
 </ul>
 </aside>
@@ -585,72 +585,72 @@
 
 <section id="weekly" class="guide-chapter">
 <h2>10. 周回顾</h2>
-<p class="guide-lead">这一章：一眼看清这一周，跑一次回顾，一键照着建议去做。</p>
+<p class="guide-lead">这一章你会：一览本周动态、运行一次回顾，并一键采纳其中的建议。</p>
 <ol class="guide-steps">
-<li>点左上的「周回顾」。
+<li>点击左上角的<strong>周回顾</strong>。
 </li>
-<li>「活动」不用 AI、不花钱：平均每天专注多久，哪些项目这周有新东西——捕捉的、你写的、AI 写回来的——以及什么快到期了。
+<li><strong>动态</strong>不调用 AI，也完全免费：它会显示你每天的平均专注时间、哪些项目有新增内容（包括捕捉进来的、你自己写的，或 AI 写回的），以及哪些项目即将到期。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c10-activity.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c10-activity.webp" width="1175" height="495" alt="活动。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">活动。</figcaption>
+  <a href="../assets/guide/zh/c10-activity.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c10-activity.webp" width="1175" height="495" alt="「动态」视图。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">「动态」视图。</figcaption>
 </figure>
 </li>
-<li>在它上面选本机 CLI 或 API，点「回顾这一周」。
+<li>在它上方选择本地 CLI 或 API，然后点击<strong>回顾这一周</strong>。
 </li>
-<li>每个项目一张卡片：「做了什么」「卡在哪」「看到的信号」和「建议动作」。凡是引你笔记的地方，都是你的原话。
+<li>每个项目都会生成一张卡片，包含<strong>新进展</strong>、<strong>卡点</strong>、捕捉到的<strong>信号</strong>，以及<strong>建议</strong>操作。凡是引用你存下内容的地方，用的全都是你的原话。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c10-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c10-card.webp" width="1175" height="640" alt="项目卡片和建议动作。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">项目卡片和建议动作。</figcaption>
+  <a href="../assets/guide/zh/c10-card.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c10-card.webp" width="1175" height="640" alt="带有建议操作的项目卡片。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">带有建议操作的项目卡片。</figcaption>
 </figure>
 </li>
-<li>建议动作点一下就做——比如加一条跟进，或者关掉已经有答案的单次跟进。不对的话 ⌘Z 撤回。
+<li>建议操作只需点一下就能执行——比如添加一条跟进，或者关掉一条已经有答案的单次跟进。操作错了？按 ⌘Z 即可撤销。
 </li>
-<li>碰到旧笔记的建议从不直接改，都进左下角的待审托盘，还是第 6 章那三个按钮。永久跟进不会被替你关掉。
+<li>涉及旧内容的建议绝不会直接修改原文，而是会放进「待确认」列表，提供第 6 章提到的那三个按钮供你决定。永久跟进也绝不会擅自替你关掉。
 </li>
-<li>打开「每周自动回顾一次」，它大约每周自己跑一次（Spool 开着的时候）。新的回顾好了，捕捉卡那个位置会弹出一张小卡片，点它就打开回顾。
+<li>开启<strong>每周自动回顾一次</strong>后，只要 Spool 开着，它大约每周会自动运行一次。新的周回顾生成后，捕捉卡片出现的位置会弹出一个小卡片，点一下就能打开查看。
 </li>
 </ol>
-<aside class="guide-note guide-inline"><p><strong>注意</strong>：完成的项目和私密项目不进周回顾。</p>
+<aside class="guide-note guide-inline"><p><strong>注意</strong>：已完成和私密项目不会纳入周回顾。</p>
 </aside>
 </section>
 
 <section id="finish" class="guide-chapter">
-<h2>11. 完成和归档</h2>
-<p class="guide-lead">这一章：用一句话收尾一个项目，以后还能找回来。</p>
+<h2>11. 完成与归档</h2>
+<p class="guide-lead">这一章你会：用一句话为项目收尾，并在日后随时找回它。</p>
 <ol class="guide-steps">
-<li>在做完的项目里，点顶上的「完成项目」。
+<li>进入做完的项目，点击顶部的<strong>完成项目</strong>。
 </li>
-<li>写一句话当结论，点「完成」。以后回头看，这往往是整个项目里最有用的一句。
+<li>写一句结论，然后点击<strong>完成</strong>。日后回头看时，这会是整个项目里最管用的一句话。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c11-complete.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c11-complete.webp" width="438" height="240" alt="写结论。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">写结论。</figcaption>
+  <a href="../assets/guide/zh/c11-complete.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c11-complete.webp" width="438" height="240" alt="写下项目结论。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">写下项目结论。</figcaption>
 </figure>
 </li>
-<li>项目会变成一页「摘要」：结论、钉住的块和文件。「全记录」能看到每一块。
+<li>项目随后会变成一页总结——<strong>概览</strong>，里面集中展示结论、置顶的块和文件。切换到<strong>全记录</strong>则可以看到所有块。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c11-digest.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c11-digest.webp" width="735" height="305" alt="做完的项目。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">做完的项目。</figcaption>
+  <a href="../assets/guide/zh/c11-digest.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c11-digest.webp" width="735" height="305" alt="已完成的项目页面。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">已完成的项目页面。</figcaption>
 </figure>
 </li>
-<li>一个工作区里的项目都做完了，这个工作区会自己移到左边最下面的「归档」里。也可以右键工作区手动归档；⌘Z 可以撤回。
+<li>当一个工作区里的所有项目都完成后，这个工作区会自动移到左侧底部的<strong>归档</strong>里。你也可以右键点击工作区手动归档；按 ⌘Z 即可撤销。
 </li>
-<li>归档不是删除：⌘⇧F 照样搜得到。
+<li>归档不是删除：按 ⌘⇧F 依然能搜到里面的所有内容。
 <figure class="guide-shot">
-  <a href="../assets/guide/zh/c11-search.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c11-search.webp" width="618" height="623" alt="归档了的项目照样搜得到。" loading="lazy" decoding="async"></a>
-  <figcaption class="shot-caption">归档了的项目照样搜得到。</figcaption>
+  <a href="../assets/guide/zh/c11-search.webp" title="打开原图"><img class="shot" src="../assets/guide/zh/c11-search.webp" width="618" height="623" alt="搜索依然能找到已归档的项目。" loading="lazy" decoding="async"></a>
+  <figcaption class="shot-caption">搜索依然能找到已归档的项目。</figcaption>
 </figure>
 </li>
-<li>想重新捡起来，点「重新打开」——完成时间和结论会被清掉。
+<li>想重新捡起某个项目时，点击<strong>重新打开</strong>——这会清除完成时间和当时的结论。
 </li>
 </ol>
-<aside class="guide-note guide-inline"><p><strong>注意</strong>：「完成」永远是你自己点的。过期检测和周回顾只会建议。</p>
+<aside class="guide-note guide-inline"><p><strong>注意</strong>：「完成项目」永远由你亲手点击，过期检测和周回顾只会给出建议。</p>
 </aside>
 </section>
 
 <section id="recap" class="guide-chapter">
-<h2>12. 一句话总结</h2>
-<p class="guide-lead">建项目，放文件。看到有用的，复制，连按两下 ⌥，再写一句自己的话。接上你的 AI，让它读，也让它写回来。让 Spool 替你盯着，每周回顾一次。做完了，写一句结论，归档。</p>
-<p>下载和反馈：<a href="https://spoolapp.org/zh/">spoolapp.org</a>。</p>
+<h2>12. 小结</h2>
+<p class="guide-lead">建一个项目，放进相关文件。看到有用的内容，复制，连按两下 ⌥，顺手写一句自己的看法。连上你的 AI，让它读取并把结论写回项目。让 Spool 替你盯着变化，每周回顾一次进展。做完之后，写一句结论，归档收尾。</p>
+<p>下载与反馈：<a href="https://spoolapp.org">spoolapp.org</a>。</p>
 </section>
 
 </main>
