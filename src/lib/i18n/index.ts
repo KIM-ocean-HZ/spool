@@ -1129,7 +1129,7 @@ const EN: Record<string, string> = {
   // read one at a time rather than as a rewrite of the whole list.
   '{client} 想给〈{title}〉加一条要跟进的': '{client} wants to add something for ‹{title}› to watch',
   '加进去之后是「永久跟进」，不会因为查到一次答案就消失。想改去项目里的「这个项目跟进什么」。':
-    'Once added, this is watched for good — answering it once does not retire it. To edit it later, open “What this project watches for” inside the project.',
+    'Once added, this is watched for good — answering it once does not retire it. To edit it later, open “What should this project watch?” inside the project.',
   '加进去之后，AI 查到答案就会把它收起来——收起来还看得见，也能再打开。':
     'Once added, an AI can put it away as soon as it has an answer — put away is still visible, and can be reopened.',
   '加进去': 'Add it',

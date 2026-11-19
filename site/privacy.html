@@ -80,7 +80,7 @@ would rather not involve a third party at all.</p>
       path; a small piece of identity the system recognises the file by (so that Spool can follow
       it when you move or rename it); and, optionally, text extracted locally. PDF/Word text
       extraction happens entirely on your machine. When a file cannot be found and you press
-      “Find it”, Spool asks this machine's Spotlight for files of that name and shows the results
+      “Look for it”, Spool asks this machine's Spotlight for files of that name and shows the results
       only to you.</li>
   <li>Pictures you put into a block (pasted, dragged in, or a captured screenshot) are copied
       into the database, so a picture stays in its block after the original is deleted. When a
@@ -164,7 +164,7 @@ request is made on your behalf, by a subprocess Spool starts:</p>
         provider.</td>
   </tr>
   <tr>
-    <td>Follow Up, Weekly Review, drafting follow-up goals, compression, or the out-of-date check
+    <td>Follow Up, Weekly Review, suggesting what a project should watch, compression, or the out-of-date check
         (Settings → AI engine → Local CLI; requires a supported CLI installed and logged in, plus the
         required MCP permissions)</td>
     <td>The command-line AI you installed and logged into yourself (Claude Code, Codex CLI, or
@@ -178,7 +178,7 @@ request is made on your behalf, by a subprocess Spool starts:</p>
         to a folder, it can also read the folder information described in the row above.</td>
   </tr>
   <tr>
-    <td>Weekly Review, Follow Up, drafting follow-up goals, compression, or the out-of-date check
+    <td>Weekly Review, Follow Up, suggesting what a project should watch, compression, or the out-of-date check
         (Settings → AI engine → <strong>API key</strong>, none until you paste one)</td>
     <td>The provider your key belongs to (one of OpenAI, Claude, Gemini, DeepSeek, Kimi, Qwen,
         Zhipu GLM or OpenRouter), or an HTTPS endpoint you entered yourself</td>
@@ -199,7 +199,7 @@ request is made on your behalf, by a subprocess Spool starts:</p>
 <p>⚠️ <strong>Follow up is the one action that deliberately searches the web.</strong> It takes
 the lines you wrote yourself describing what to watch for, and hands them to the route you chose —
 your CLI, or your API provider's own web search — to go look for news, so those lines and the
-context it needs reach that provider. Weekly Review, drafting follow-up goals, compression and the
+context it needs reach that provider. Weekly Review, suggesting what a project should watch, compression and the
 out-of-date check do not receive web-search tools, but the project content they need is still
 handed to the CLI or API provider and may reach it. Follow up runs only when you press it, unless
 you switch on <strong>Search once a week by itself</strong> for a project in its follow-up editor —

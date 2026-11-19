@@ -241,7 +241,7 @@ the network claim can be inspected rather than inferred.</p>
 <p data-i18n="story-arch-p2">The GUI and capture overlay communicate with the Rust/Tauri core locally. That core owns one
 SQLite database. Running <code>spool --mcp</code> exposes the same library over stdio to an AI
 client; the CLI engine slot instead starts Claude Code, Codex CLI, or Gemini CLI as a separate
-process. Gemini supports Weekly Review and draft goals, but not Follow Up. The API engine is the
+process. Gemini supports Weekly Review and suggesting what a project should watch, but not Follow Up. The API engine is the
 third route and the newest: it starts <code>spool-ai</code>, a small binary shipped inside the app that
 takes one JSON request on stdin, makes one HTTPS call, and writes one JSON envelope back. It refuses
 plain <code>http://</code>, and the key reaches it only through stdin — never through the command line,

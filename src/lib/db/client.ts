@@ -1402,13 +1402,18 @@ interface SeedBlock {
   // text — and the language switch below matches byte for byte, so without this it would find no
   // match and skip the whole thread for every one of them. Matching accepts it; the switch writes
   // the current wording. (2026-11-11, v0.8.0: the guide stopped saying "ships no AI of its own".)
-  formerly?: { content: string; annotation?: string };
+  // A list once a block has been reworded more than once (2026-11-19, P22A: the Chinese was
+  // retranslated from the English), so every earlier library is still recognised.
+  formerly?: SeedText | SeedText[];
 }
+type SeedText = { content: string; annotation?: string };
 interface SeedThread {
   title: string;
   summary: string;
   blocks: SeedBlock[];
 }
+const formerVersions = (b: SeedBlock): SeedText[] =>
+  b.formerly === undefined ? [] : Array.isArray(b.formerly) ? b.formerly : [b.formerly];
 
 // The tutorial is DATABASE ROWS, not UI copy — what gets seeded on first launch is what
 // that install reads forever, so it cannot be re-rendered per platform later the way
@@ -1434,7 +1439,7 @@ const platformTutorial = (
   const block = (b: SeedBlock): SeedBlock => ({
     ...b,
     ...caps({ content: b.offMac ?? b.content, annotation: b.annotation }),
-    ...(b.formerly === undefined ? {} : { formerly: caps(b.formerly) }),
+    ...(b.formerly === undefined ? {} : { formerly: formerVersions(b).map(caps) }),
   });
   const thread = (s: SeedThread): SeedThread => ({ ...s, blocks: s.blocks.map(block) });
   return Object.fromEntries(
@@ -1575,12 +1580,22 @@ const TUTORIAL: Record<SeedLanguage, { source: string; gesture: SeedThread; mcp:
         },
         {
           content:
-            "Leave a note: the capture popup opens with the cursor already in the note box — just type what you're thinking and press Enter. Your own words are worth more than the excerpt, and AIs read them first. Don't want one? Click anywhere else to skip.",
+            "Leave a note: the capture popup opens with the cursor already in the note box — just type what you're thinking and press Enter. Your own words are worth more than the excerpt, and every AI you hand them to sees them marked as yours. Don't want one? Click anywhere else to skip.",
+          // P22A (Ocean 第 394 条): the pack prints a note under its excerpt, so "read first" was not true.
+          formerly: {
+            content:
+              "Leave a note: the capture popup opens with the cursor already in the note box — just type what you're thinking and press Enter. Your own words are worth more than the excerpt, and AIs read them first. Don't want one? Click anywhere else to skip.",
+          },
         },
         {
           content:
-            'Pin the blocks that matter with 📌 (they lead the pack as Key Points); select text to highlight it ==like this==; every block can carry an annotation. Try unpinning this one!',
+            'Pin the blocks that matter with 📌 (they come first in the pack, under Pinned Blocks); select text to highlight it ==like this==; every block can carry an annotation. Try unpinning this one!',
           pinned: true,
+          // P22A: the pack section has been called Pinned Blocks, not Key Points, for a long time.
+          formerly: {
+            content:
+              'Pin the blocks that matter with 📌 (they lead the pack as Key Points); select text to highlight it ==like this==; every block can carry an annotation. Try unpinning this one!',
+          },
         },
         {
           content:
@@ -1643,9 +1658,15 @@ const TUTORIAL: Record<SeedLanguage, { source: string; gesture: SeedThread; mcp:
             'That runs search_blocks / find_similar_blocks: the duplicate check only reports — merging is always yours to do, inside Spool.',
         },
         {
-          content: 'Check the library: "Run a health check on my notebook."',
+          content: 'Check the library: "Run a health check on my library."',
           annotation:
             'That runs check_library: a read-only report on leaked internal ids and broken references. It changes nothing.',
+          // P22A: Spool calls it the library everywhere else.
+          formerly: {
+            content: 'Check the library: "Run a health check on my notebook."',
+            annotation:
+              'That runs check_library: a read-only report on leaked internal ids and broken references. It changes nothing.',
+          },
         },
       ],
     },
@@ -1789,7 +1810,7 @@ export const retranslateTutorial = async (
     );
     const matched: string[] = [];
     for (const seedBlock of before.blocks) {
-      const seededAs = seedBlock.formerly ? [seedBlock, seedBlock.formerly] : [seedBlock];
+      const seededAs = [seedBlock, ...formerVersions(seedBlock)];
       const hit = rows.find(
         (r) =>
           !matched.includes(r.id) &&
