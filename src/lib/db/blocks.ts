@@ -3,6 +3,7 @@ import { type AnnotationAuthor, nextAnnotationAuthor } from '@/lib/blocks/annota
 import { relocateQuote } from '@/lib/blocks/quoteRelocate';
 import { joinSegments } from '@/lib/blocks/segments';
 import { moveImagesOnto, parkImagesOf, unparkImagesOf, type ImagePlace } from './blockImages';
+import { t } from '@/lib/i18n';
 import { getDb, tutorialSourceLabels } from './client';
 
 export type BlockKind = 'text' | 'ref';
@@ -1397,7 +1398,8 @@ export interface MergedFields {
   nonSurvivorIds: string[];
 }
 
-const MERGE_NO_SOURCE_LABEL = '(无来源)';
+// Read at merge time: the label is written into the merged block, in the UI language of the moment.
+const mergeNoSourceLabel = (): string => t('（无来源）');
 
 export const computeMergedFields = (blocks: Block[]): MergedFields => {
   if (blocks.length < 2) throw new Error('mergeBlocks: need at least 2 blocks');
@@ -1414,7 +1416,7 @@ export const computeMergedFields = (blocks: Block[]): MergedFields => {
     // the segment's first line it turned a picture line into `[from Finder] ![](spool-image:…)`,
     // which neither the screen nor the pack reads as a picture. Older merges keep the old form.
     const prefix = sourcesDiffer && !isSurvivor
-      ? `[from ${b.source ?? MERGE_NO_SOURCE_LABEL}]\n`
+      ? `[from ${b.source ?? mergeNoSourceLabel()}]\n`
       : '';
     return {
       text: `${prefix}${b.content}`,

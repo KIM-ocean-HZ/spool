@@ -92,6 +92,37 @@ pub(crate) fn current_lang() -> Lang {
     lang()
 }
 
+/// The UI language as the app last saved it, read fresh on every call — for the GUI's own
+/// Tauri commands (pack.rs, transfer.rs, the tray's fallback labels). Those run on pooled
+/// threads, where `lang()`'s per-thread cache could still hold a language the user has since
+/// switched away from. Tests never read the developer's own settings.json: a language a test
+/// stored wins, otherwise English.
+pub(crate) fn ui_lang_now() -> Lang {
+    #[cfg(test)]
+    {
+        if LANG.with(std::cell::Cell::get) == 1 { Lang::Zh } else { Lang::En }
+    }
+    #[cfg(not(test))]
+    {
+        app_data_dir().map_or(Lang::En, |d| read_language(&d))
+    }
+}
+
+/// Lets a test elsewhere in the crate render `zh_en` / `ui_lang_now` in Chinese (they default to
+/// English under test). Thread-local, like the cache it sets.
+#[cfg(test)]
+pub(crate) fn set_test_lang(l: Lang) {
+    store_lang(l);
+}
+
+/// One of two sentences, by `ui_lang_now()` (P22A: errors that used to be Chinese only).
+pub(crate) fn zh_en(zh: impl Into<String>, en: impl Into<String>) -> String {
+    match ui_lang_now() {
+        Lang::Zh => zh.into(),
+        Lang::En => en.into(),
+    }
+}
+
 // Re-read per request, like the two consent toggles: the user may switch language with a
 // client already connected, and nothing should need a restart to follow.
 pub(crate) fn refresh_lang(dir: &std::path::Path) {

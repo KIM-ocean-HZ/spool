@@ -426,7 +426,12 @@ fn open_library_at(dir: &std::path::Path) -> Result<Connection, String> {
         &path,
         OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
-    .map_err(|e| format!("打不开 Spool 的库 / Cannot open Spool's library ({}): {e}", path.display()))?;
+    .map_err(|e| {
+        crate::mcp::zh_en(
+            format!("没能打开 Spool 的资料库（{}）：{e}", path.display()),
+            format!("Couldn't open Spool's library ({}): {e}", path.display()),
+        )
+    })?;
     // The webview holds its own connection to the same file (WAL); wait for it rather than
     // fail when both write at once.
     conn.busy_timeout(std::time::Duration::from_secs(5)).map_err(|e| e.to_string())?;
@@ -919,7 +924,7 @@ mod tests {
 
         std::fs::write(&db, b"").unwrap();
         let err = open_library_at(&dir).err().expect("an empty file was accepted");
-        assert!(err.contains("not Spool's library"), "{err}");
+        assert!(err.contains("not a Spool library"), "{err}");
         assert_eq!(std::fs::metadata(&db).unwrap().len(), 0);
 
         std::fs::remove_file(&db).unwrap();

@@ -27,7 +27,7 @@ const STAGING: &str = "spool.import-staging.db";
 /// Rust-side connection opening an empty `spool.db` under Local. lib.rs's setup creates this
 /// directory before the plugin first opens it.
 pub(crate) fn data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    app.path().app_config_dir().map_err(|e| format!("找不到数据目录：{e}"))
+    app.path().app_config_dir().map_err(|e| crate::mcp::zh_en(format!("找不到数据文件夹：{e}"), format!("Couldn't find the data folder: {e}")))
 }
 
 /// A library Spool itself has set up: `user_version` set by the migrations and the `blocks`
@@ -42,11 +42,11 @@ pub(crate) fn check_library(conn: &Connection) -> Result<(), String> {
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
-        .map_err(|e| format!("读不了库：{e}"))?;
+        .map_err(|e| crate::mcp::zh_en(format!("没能读取资料库：{e}"), format!("Couldn't read the library: {e}")))?;
     if version < 1 || !has_blocks {
-        return Err(format!(
-            "这里不是 Spool 的库 / This is not Spool's library: {}",
-            conn.path().unwrap_or("?")
+        return Err(crate::mcp::zh_en(
+            format!("这不是 Spool 的资料库：{}", conn.path().unwrap_or("?")),
+            format!("This is not a Spool library: {}", conn.path().unwrap_or("?")),
         ));
     }
     Ok(())
@@ -81,11 +81,11 @@ fn is_same_file(a: &Path, b: &Path) -> bool {
 pub(crate) fn clear_export_target(dest: &Path, data_dir: &Path) -> Result<(), String> {
     // Refuse FIRST. Never delete anything under the data directory.
     if dest.starts_with(data_dir) || inside_on_disk(dest, data_dir) {
-        return Err("不能导出到 Spool 自己的数据目录里".into());
+        return Err(crate::mcp::zh_en("不能导出到 Spool 自己的数据文件夹里", "You can't export into Spool's own data folder"));
     }
     // Only then carry out the replacement the save dialog already asked the user about.
     if dest.exists() {
-        fs::remove_file(dest).map_err(|e| format!("替换不了已有的文件：{e}"))?;
+        fs::remove_file(dest).map_err(|e| crate::mcp::zh_en(format!("没能替换已有的文件：{e}"), format!("Couldn't replace the existing file: {e}")))?;
     }
     Ok(())
 }
@@ -114,7 +114,7 @@ pub fn export_library(app: tauri::AppHandle, dest: String) -> Result<u64, String
     let dir = data_dir(&app)?;
     let source = dir.join("spool.db");
     if !source.exists() {
-        return Err("这台机器上还没有库".into());
+        return Err(crate::mcp::zh_en("这台电脑上还没有资料库", "There is no library on this computer yet"));
     }
 
     export_library_to(&source, &dir, &PathBuf::from(&dest))
@@ -125,7 +125,7 @@ fn export_library_to(source: &Path, dir: &Path, dest_path: &Path) -> Result<u64,
     // Read-only, exactly like the MCP server's connection: migrations run in the GUI and
     // an export must never be the thing that changes the library.
     let conn = Connection::open_with_flags(source, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| format!("打开库失败：{e}"))?;
+        .map_err(|e| crate::mcp::zh_en(format!("没能打开资料库：{e}"), format!("Couldn't open the library: {e}")))?;
     // ⚠️ Checked BEFORE the target is cleared: when the target is last week's backup, an empty or
     // wrong source must not cost the user that file (P13: a 0-byte library still VACUUMs INTO a
     // few-KB file with no tables in it, and the export used to report success).
@@ -136,9 +136,9 @@ fn export_library_to(source: &Path, dir: &Path, dest_path: &Path) -> Result<u64,
     // been writing the pre-migration snapshots since v0.
     let quoted = dest_path.to_string_lossy().replace('\'', "''");
     conn.execute_batch(&format!("VACUUM INTO '{quoted}'"))
-        .map_err(|e| format!("写不出库文件：{e}"))?;
+        .map_err(|e| crate::mcp::zh_en(format!("没能写出资料库文件：{e}"), format!("Couldn't write the library file: {e}")))?;
 
-    fs::metadata(dest_path).map(|m| m.len()).map_err(|e| format!("导出后读不到文件：{e}"))
+    fs::metadata(dest_path).map(|m| m.len()).map_err(|e| crate::mcp::zh_en(format!("导出后读不到这个文件：{e}"), format!("Couldn't read the file after exporting: {e}")))
 }
 
 /// Copy the file the user picked into the data dir so the frontend can open it as a second
@@ -148,13 +148,13 @@ pub fn stage_import_db(app: tauri::AppHandle, source: String) -> Result<(), Stri
     let dir = data_dir(&app)?;
     let src = PathBuf::from(&source);
     if !src.is_file() {
-        return Err(format!("文件不存在：{source}"));
+        return Err(crate::mcp::zh_en(format!("文件不存在：{source}"), format!("File not found: {source}")));
     }
     // Importing the library that is open right now would merge it into itself: every id
     // collides, nothing changes, and the report says "0 项目" for reasons the user cannot
     // see. Refuse with the actual reason instead.
     if is_same_file(&src, &dir.join("spool.db")) {
-        return Err("这就是这台机器上正在用的库".into());
+        return Err(crate::mcp::zh_en("这就是这台电脑正在用的资料库", "That is the library this computer is already using"));
     }
 
     let staged = dir.join(STAGING);
@@ -165,7 +165,7 @@ pub fn stage_import_db(app: tauri::AppHandle, source: String) -> Result<(), Stri
         let _ = fs::remove_file(s);
     }
 
-    fs::copy(&src, &staged).map_err(|e| format!("拷不进来：{e}"))?;
+    fs::copy(&src, &staged).map_err(|e| crate::mcp::zh_en(format!("没能复制进来：{e}"), format!("Couldn't copy it in: {e}")))?;
     Ok(())
 }
 
@@ -194,6 +194,19 @@ pub fn count_missing_targets(paths: Vec<String>) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // P22A（第 396 条）：这几句原来只有中文；现在跟界面语言走。
+    #[test]
+    fn a_refused_export_is_said_in_the_ui_language() {
+        let dir = std::env::temp_dir().join(format!("spool-refuse-lang-{}", std::process::id()));
+        let live = dir.join("spool.db");
+        let en = clear_export_target(&live, &dir).unwrap_err();
+        assert_eq!(en, "You can't export into Spool's own data folder");
+        crate::mcp::set_test_lang(crate::mcp::Lang::Zh);
+        let zh = clear_export_target(&live, &dir).unwrap_err();
+        crate::mcp::set_test_lang(crate::mcp::Lang::En);
+        assert_eq!(zh, "不能导出到 Spool 自己的数据文件夹里");
+    }
 
     #[test]
     fn sidecar_names_hang_off_the_database_name() {
@@ -237,7 +250,7 @@ mod tests {
 
         let err = clear_export_target(&live, &dir).unwrap_err();
 
-        assert!(err.contains("数据目录"), "{err}");
+        assert!(err.contains("data folder"), "{err}");
         assert!(live.exists(), "the live library was deleted by a REFUSED export");
         assert_eq!(fs::read(&live).unwrap(), b"the real library");
 
@@ -337,7 +350,7 @@ mod tests {
         fs::write(&source, b"").unwrap();
         fs::write(&out, b"last week's export").unwrap();
         let err = export_library_to(&source, &dir, &out).unwrap_err();
-        assert!(err.contains("not Spool's library"), "{err}");
+        assert!(err.contains("not a Spool library"), "{err}");
         assert_eq!(fs::read(&out).unwrap(), b"last week's export");
 
         fs::remove_file(&source).unwrap();

@@ -255,6 +255,8 @@ const EN: Record<string, string> = {
   '高亮（加上 ==选中内容==）': 'Highlight (wrap ==selection==)',
   '引用的项目': 'Referenced project',
   '原项目已删除': 'Original project was deleted',
+  // P22A (Ocean 第 396 条): these three used to be Chinese in every language.
+  '（已删除）': '(deleted)',
   // ⭐ S4（2026-08-24）：关系行读得懂 —— `cites` 也给动词，被引的块在别的项目就显项目名。
   '引用了': 'cites',
   '在「{title}」中': 'in “{title}”',
@@ -388,6 +390,7 @@ const EN: Record<string, string> = {
   '确认': 'Confirm',
   '暂不': 'Not yet',
   '合并': 'Merge',
+  '（无来源）': '(no source)',
   '正在合并…': 'Merging…',
   '合并选中的块': 'Merge selected blocks',
   '至少选中 2 个块才能合并': 'Select at least two blocks to merge',
@@ -751,6 +754,7 @@ const EN: Record<string, string> = {
   '该资料库来自更新版本的 Spool（v{theirs}），当前版本仅支持 v{ours}。请先更新 Spool。':
     'That library comes from a newer Spool (v{theirs}); this one only understands v{ours}. Update Spool first.',
   '导入未成功——本机资料库未作任何改动': "That didn't go through — the library on this machine is unchanged",
+  'spool-资料库-{date}.db': 'spool-library-{date}.db',
   '清空所有数据': 'Clear all data',
   '删除所有工作区、项目和块。此操作不可撤销。': 'Deletes every workspace, project and block. Irreversible.',
   '确认清空': 'Confirm clear',

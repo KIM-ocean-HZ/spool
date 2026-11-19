@@ -369,18 +369,21 @@ pub struct TrayLabels {
     pub quit: String,
 }
 
+// The same words useTrayMenu sends once the webview is up (P22A: English too, by the UI
+// language the app last saved, so an English install never flashes a Chinese menu).
 impl Default for TrayLabels {
     fn default() -> Self {
+        let l = |zh: &str, en: &str| crate::mcp::zh_en(zh, en);
         Self {
-            current_none: "当前目标：（无）".into(),
-            current_prefix: "当前目标:  ".into(),
-            switch_target: "切换捕捉目标".into(),
-            no_threads: "（暂无项目）".into(),
-            pause_capture: "暂停捕捉手势".into(),
-            open: "打开 Spool".into(),
-            new_thread: "新建项目".into(),
-            settings: "设置".into(),
-            quit: "退出 Spool".into(),
+            current_none: l("当前目标：（无）", "Current target: (none)"),
+            current_prefix: l("当前目标：", "Current target:  "),
+            switch_target: l("切换捕捉目标", "Switch capture target"),
+            no_threads: l("（暂无项目）", "(no projects yet)"),
+            pause_capture: l("暂停捕捉手势", "Pause the capture gesture"),
+            open: l("打开 Spool", "Open Spool"),
+            new_thread: l("新建项目", "New project"),
+            settings: l("设置", "Settings"),
+            quit: l("退出 Spool", "Quit Spool"),
         }
     }
 }
@@ -2110,6 +2113,18 @@ pub fn system_idle_ms() -> Option<u64> {
 #[cfg(all(test, desktop))]
 mod tests {
     use super::*;
+
+    // P22A（第 396 条）：webview 起来之前的菜单也跟界面语言走，英文装机不再闪一下中文。
+    #[test]
+    fn the_fallback_tray_menu_follows_the_ui_language() {
+        assert_eq!(TrayLabels::default().quit, "Quit Spool");
+        assert_eq!(TrayLabels::default().switch_target, "Switch capture target");
+        crate::mcp::set_test_lang(crate::mcp::Lang::Zh);
+        let zh = TrayLabels::default();
+        crate::mcp::set_test_lang(crate::mcp::Lang::En);
+        assert_eq!(zh.quit, "退出 Spool");
+        assert_eq!(zh.current_prefix, "当前目标：");
+    }
 
     // P20-5 (DISCOVERED-20261030-1): a 2560×1440 1× display as primary, the 2× laptop screen
     // (1512×982 points) beside it — tao's numbers as tao produces them on macOS.

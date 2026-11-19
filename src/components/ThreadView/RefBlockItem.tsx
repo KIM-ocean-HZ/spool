@@ -74,7 +74,7 @@ export default function RefBlockItem({ block, readOnly, onDelete }: Props) {
       >
         <AtSign size={14} className="flex-none" />
         <span className="truncate">{title || t('（无标题）')}</span>
-        {missing && <span className="text-[11px] text-muted">（已删除）</span>}
+        {missing && <span className="text-[11px] text-muted">{t('（已删除）')}</span>}
       </button>
     </article>
   );

@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import type Database from '@tauri-apps/plugin-sql';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useSettingsStore } from '@/stores/settingsStore';
 import { createAttachment, listAttachmentsByThread } from './attachments';
 import {
   type Block,
@@ -103,6 +104,22 @@ describe('computeMergedFields (§20.1)', () => {
     expect(computeMergedFields(blocks).content).toBe(
       'a\n\n[from Notion]\nb\n\n[from Chrome]\nc',
     );
+  });
+
+  // P22A（第 396 条）：没有来源的那一段，记号里的字跟界面语言走（原来只有中文）。
+  it('names a segment with no source in the UI language', () => {
+    const blocks = [
+      block('b1', 100, { content: 'a', source: 'Notion' }),
+      block('b2', 200, { content: 'b', source: null }),
+    ];
+    try {
+      useSettingsStore.setState({ language: 'zh' });
+      expect(computeMergedFields(blocks).content).toBe('a\n\n[from （无来源）]\nb');
+      useSettingsStore.setState({ language: 'en' });
+      expect(computeMergedFields(blocks).content).toBe('a\n\n[from (no source)]\nb');
+    } finally {
+      useSettingsStore.setState({ language: 'en' });
+    }
   });
 
   // P9H-2（DISCOVERED-20261015-2，第 146 条甲）：记号原来贴在那一段第一行前面 —— 那一段以图片开头时
@@ -244,7 +261,7 @@ describe('mergeBlocks against a real SQLite engine (§20.1)', () => {
     // Sources differ → non-survivor segments are prefixed; b1's annotation rides
     // inside its segment as a `↪ note:` line.
     expect(survivor.content).toBe(
-      'first\n↪ note: note A\n\n[from Chrome]\nsecond\n\n[from (无来源)]\nthird',
+      'first\n↪ note: note A\n\n[from Chrome]\nsecond\n\n[from (no source)]\nthird',
     );
 
     // Survivor keeps its source, gains pinned from b2. Top-level annotation is null

@@ -18,7 +18,7 @@ const humanSize = (bytes: number): string =>
 const defaultName = (): string => {
   const d = new Date();
   const p = (n: number): string => String(n).padStart(2, '0');
-  return `spool-库-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.db`;
+  return tt('spool-资料库-{date}.db', { date: `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}` });
 };
 
 // The raw error goes to the console; the user gets a sentence in their own language. An
