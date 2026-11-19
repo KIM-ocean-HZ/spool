@@ -31,11 +31,17 @@ export interface DemoBlock {
   source?: string;
   /** Index (0-based) of the earlier block in this same array that this block cites. */
   cites?: number;
+  /** Earlier seeded wordings (P22A: the Chinese was retranslated), so a library seeded with
+   *  them still counts as untouched when the language is switched. */
+  formerly?: { content: string; annotation?: string }[];
 }
 
 export interface DemoProject {
   title: string;
   summary: string;
+  /** Same reason as DemoBlock.formerly. */
+  formerTitles?: string[];
+  formerSummaries?: string[];
   /** Days from today, so a freshly seeded project always reads as current, never as 2026. */
   deadlineInDays: number;
   blocks: DemoBlock[];
@@ -46,34 +52,68 @@ export interface DemoProject {
 // translated: a course note reads differently in the two languages.
 export const DEMO_PROJECT: Record<SeedLanguage, DemoProject> = {
   zh: {
-    title: '示例项目：机器学习课',
-    summary: '这是一个装好就带的示例，按 ⌘⇧P 看看打包出来什么样。不需要了整条删掉即可。',
+    title: '示例项目：机器学习课程',
+    summary: 'Spool 自带的示例项目——按 ⌘⇧P 看看打包结果长什么样。看完后把整个项目删掉就行。',
+    // P22A: the Chinese was retranslated from the English; libraries seeded earlier still carry these.
+    formerTitles: ['示例项目：机器学习课'],
+    formerSummaries: ['这是一个装好就带的示例，按 ⌘⇧P 看看打包出来什么样。不需要了整条删掉即可。'],
     deadlineInDays: 9,
     blocks: [
       {
-        content: '第 6 周讲过拟合。作业要的是一条验证曲线，不是只报一个准确率。',
+        content: '第 6 周讲的是过拟合。这次作业要画验证曲线，不能只交一个准确率数字。',
         source: 'course.edu · Safari',
+        formerly: [
+          {
+            content:
+              '第 6 周讲过拟合。作业要的是一条验证曲线，不是只报一个准确率。',
+          },
+        ],
       },
       {
         content:
-          '在训练数据上表现很好、换成新数据就变差，这就是过拟合。把模型做得更大解决不了它。',
-        annotation: '这一段就是我上课一直没跟上的地方。',
+          '模型在训练数据上表现很好，但在新数据上表现很差，这就是过拟合。把模型做大解决不了这个问题。',
+        annotation: '上课讲到这块时我完全没跟上。',
         annotationBy: 'user',
         source: '第 7 讲课件 · Safari',
+        formerly: [
+          {
+            content:
+              '在训练数据上表现很好、换成新数据就变差，这就是过拟合。把模型做得更大解决不了它。',
+            annotation: '这一段就是我上课一直没跟上的地方。',
+          },
+        ],
       },
       {
         content:
-          '正则化相当于给「复杂」收一笔费：模型仍然可以去贴合数据，但每多弯一下都要付出代价，所以它只留下那些划得来的弯。',
+          '正则化就像是按复杂度收费：模型依然可以去贴合数据，但每多拐一个弯都要付出代价，于是它只会保留真正物有所值的弯曲。',
         source: 'AI 对话 · Safari',
+        formerly: [
+          {
+            content:
+              '正则化相当于给「复杂」收一笔费：模型仍然可以去贴合数据，但每多弯一下都要付出代价，所以它只留下那些划得来的弯。',
+          },
+        ],
       },
       {
-        content: '复习计划：拿「收费」这个说法重做一遍习题三，然后看第 8 讲。',
+        content: '复习计划：带着「按复杂度收费」的思路重做第 3 套习题，然后再看第 8 讲。',
+        formerly: [
+          {
+            content:
+              '复习计划：拿「收费」这个说法重做一遍习题三，然后看第 8 讲。',
+          },
+        ],
       },
       {
         content:
-          '周五之前：习题三第 2 题就是讲过拟合的那道，小测多半会跟它同一个路子。用「收费」那个思路做，别用更大的模型。',
+          '周五前完成：第 3 套习题的第 2 题考的就是过拟合——小测大概率会出同类型的题。用「收费」的思路来解，别靠把模型做大。',
         source: 'Claude · MCP',
         cites: 3,
+        formerly: [
+          {
+            content:
+              '周五之前：习题三第 2 题就是讲过拟合的那道，小测多半会跟它同一个路子。用「收费」那个思路做，别用更大的模型。',
+          },
+        ],
       },
     ],
   },
@@ -204,9 +244,10 @@ export const retranslateDemoProject = async (
   // blocks up by the wrong index.
   if (before.blocks.length !== after.blocks.length) return false;
 
+  const titles = [before.title, ...(before.formerTitles ?? [])];
   const threads = await db.select<{ id: string; summary: string | null }[]>(
-    'SELECT id, summary FROM threads WHERE title = $1 AND deleted_at IS NULL',
-    [before.title],
+    `SELECT id, summary FROM threads WHERE title IN (${titles.map((_, i) => `$${i + 1}`).join(', ')}) AND deleted_at IS NULL`,
+    titles,
   );
   const thread = threads[0];
   if (!thread) return false;
@@ -221,8 +262,10 @@ export const retranslateDemoProject = async (
   for (let i = 0; i < rows.length; i++) {
     const seeded = before.blocks[i]!;
     const row = rows[i]!;
-    if (row.content !== seeded.content) return false;
-    if ((row.annotation ?? null) !== (seeded.annotation ?? null)) return false;
+    const asSeeded = [seeded, ...(seeded.formerly ?? [])].some(
+      (s) => row.content === s.content && (row.annotation ?? null) === (s.annotation ?? null),
+    );
+    if (!asSeeded) return false;
   }
 
   for (let i = 0; i < rows.length; i++) {
@@ -233,7 +276,7 @@ export const retranslateDemoProject = async (
     );
   }
   // The summary is editable on its own, so it only swaps while it is still the seeded one.
-  if (thread.summary === before.summary) {
+  if (thread.summary !== null && [before.summary, ...(before.formerSummaries ?? [])].includes(thread.summary)) {
     await db.execute('UPDATE threads SET title = $1, summary = $2 WHERE id = $3', [
       after.title,
       after.summary,

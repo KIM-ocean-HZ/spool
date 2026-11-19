@@ -11,10 +11,12 @@ import {
   __retranslateDemoProjectForTest,
   __seedTutorialThreadForTest,
   __setTestDb,
+  __tutorialForTest,
   retranslateTutorial,
 } from './client';
 import schemaSql from './schema.sql?raw';
 import { listAttachmentsByThread } from './attachments';
+import { DEMO_PROJECT } from './demoSeed';
 
 // P9X: where the pre-migration snapshot goes. Unset, the path API fails the way it does outside
 // the app and migrateSchema carries on without a snapshot — as every other test here always has.
@@ -2174,6 +2176,39 @@ describe('migrateSchema registry (§19.3)', () => {
     expect(t.deadline).toBeGreaterThan(Date.now());
   });
 
+  // P22A: the Chinese was retranslated from the English. A sample project seeded with the Chinese
+  // from before that — old title, old summary, old blocks — still switches.
+  it('re-translates a Chinese sample project seeded before the retranslation', async () => {
+    applySchema(handle);
+    handle.exec(`
+      INSERT INTO workspaces (id, title, sort_order, created_at, updated_at)
+        VALUES ('w1', '收件箱', 0, 1, 1);
+    `);
+    const threadId = await __insertDemoProjectForTest(db, 'w1', 'zh');
+    const zh = DEMO_PROJECT.zh;
+    handle
+      .prepare('UPDATE threads SET title = ?, summary = ? WHERE id = ?')
+      .run(zh.formerTitles![0]!, zh.formerSummaries![0]!, threadId);
+    zh.blocks.forEach((b, i) => {
+      const old = b.formerly?.[0];
+      if (!old) return;
+      handle
+        .prepare('UPDATE blocks SET content = ?, annotation = ? WHERE thread_id = ? AND seq = ?')
+        .run(old.content, old.annotation ?? null, threadId, i + 1);
+    });
+    expect(
+      (handle.prepare('SELECT title FROM threads WHERE id = ?').get(threadId) as { title: string }).title,
+    ).toBe('示例项目：机器学习课');
+
+    expect(await __retranslateDemoProjectForTest(db, 'zh', 'en')).toBe(true);
+    const en = handle.prepare('SELECT title, summary FROM threads WHERE id = ?').get(threadId) as {
+      title: string;
+      summary: string;
+    };
+    expect(en.title).toBe('Sample project: Machine learning course');
+    expect(en.summary).toBe(DEMO_PROJECT.en.summary);
+  });
+
   it('re-translates the sample project on a language switch, and leaves an edited one alone', async () => {
     applySchema(handle);
     handle.exec(`
@@ -2186,7 +2221,7 @@ describe('migrateSchema registry (§19.3)', () => {
     const zh = handle.prepare('SELECT title FROM threads WHERE id = ?').get(threadId) as {
       title: string;
     };
-    expect(zh.title).toBe('示例项目：机器学习课');
+    expect(zh.title).toBe('示例项目：机器学习课程');
     // The sources are per-language too — an English label under Chinese content would be
     // a worse result than not translating at all.
     const sources = handle
@@ -2205,7 +2240,7 @@ describe('migrateSchema registry (§19.3)', () => {
     const still = handle.prepare('SELECT title FROM threads WHERE id = ?').get(threadId) as {
       title: string;
     };
-    expect(still.title).toBe('示例项目：机器学习课');
+    expect(still.title).toBe('示例项目：机器学习课程');
   });
 
   it('seeds the tutorial + MCP scenario threads (fresh install only)', async () => {
@@ -2224,7 +2259,7 @@ describe('migrateSchema registry (§19.3)', () => {
         'SELECT title, summary_source, is_capture_target FROM threads ORDER BY updated_at DESC',
       )
       .all() as Record<string, unknown>[];
-    expect(threads.map((t) => t.title)).toEqual(['欢迎使用 Spool', '让 AI 用上你的 Spool']);
+    expect(threads.map((t) => t.title)).toEqual(['欢迎使用 Spool', '让 AI 在 Spool 里替你干活']);
     expect(threads.every((t) => t.summary_source === 'user')).toBe(true); // MCP may not overwrite the cards
     expect(threads.every((t) => t.is_capture_target === 0)).toBe(true); // 未分类 keeps the capture target
     const blocks = handle
@@ -2313,13 +2348,46 @@ describe('retranslateTutorial', () => {
       title: string;
     }[]).map((t) => t.title);
 
+  // P22A: the Chinese was retranslated from the English. A library seeded with the Chinese from
+  // before that — old titles, old summaries, every block in its old wording — still switches.
+  it('still switches a Chinese tutorial seeded before the retranslation', async () => {
+    await __seedTutorialThreadForTest(db, 'zh');
+    const zh = __tutorialForTest.zh;
+    for (const th of [zh.gesture, zh.mcp]) {
+      handle
+        .prepare('UPDATE threads SET title = ?, summary = ? WHERE title = ?')
+        .run(th.formerTitles?.[0] ?? th.title, th.formerSummaries?.[0] ?? th.summary, th.title);
+      for (const b of th.blocks) {
+        const old = Array.isArray(b.formerly) ? b.formerly[0] : b.formerly;
+        if (!old) continue;
+        handle
+          .prepare('UPDATE blocks SET content = ?, annotation = ? WHERE content = ?')
+          .run(old.content, old.annotation ?? null, b.content);
+      }
+    }
+    expect(titles()).toContain('让 AI 用上你的 Spool');
+    expect(
+      handle.prepare("SELECT COUNT(*) AS c FROM blocks WHERE content LIKE '%AI 也会优先看它%'").get(),
+    ).toEqual({ c: 1 });
+
+    expect(await retranslateTutorial('zh', 'en')).toBe(true);
+
+    expect(titles()).toEqual(['Welcome to Spool', 'Put your AI to work on Spool']);
+    expect(
+      handle.prepare("SELECT COUNT(*) AS c FROM blocks WHERE source = 'Spool 指南'").get(),
+    ).toEqual({ c: 0 });
+    // The seeded summaries were still the old ones, so they are swapped too.
+    const summaries = handle.prepare('SELECT summary FROM threads').all() as { summary: string }[];
+    expect(summaries.some((s) => /[一-鿿]/.test(s.summary))).toBe(false);
+  });
+
   it('rewrites an untouched English tutorial into Chinese, in place', async () => {
     await __seedTutorialThreadForTest(db, 'en');
     const before = handle.prepare('SELECT id, pinned, created_at FROM blocks ORDER BY id').all();
 
     expect(await retranslateTutorial('en', 'zh')).toBe(true);
 
-    expect(titles()).toEqual(['欢迎使用 Spool', '让 AI 用上你的 Spool']);
+    expect(titles()).toEqual(['欢迎使用 Spool', '让 AI 在 Spool 里替你干活']);
     const blocks = handle
       .prepare('SELECT content, source FROM blocks ORDER BY created_at ASC')
       .all() as { content: string; source: string }[];
@@ -2379,13 +2447,13 @@ describe('retranslateTutorial', () => {
 
     expect(await retranslateTutorial('en', 'zh')).toBe(true);
 
-    expect(titles()).toEqual(['欢迎使用 Spool', '让 AI 用上你的 Spool']);
+    expect(titles()).toEqual(['欢迎使用 Spool', '让 AI 在 Spool 里替你干活']);
     const zh = handle.prepare('SELECT content FROM blocks').all() as { content: string }[];
     expect(
       handle.prepare("SELECT COUNT(*) AS c FROM blocks WHERE source = 'Spool Guide'").get(),
     ).toEqual({ c: 0 });
     // …and it lands on the current wording, not a translation of the old claim.
-    expect(zh.some((b) => b.content.includes('只有你自己打开的路'))).toBe(true);
+    expect(zh.some((b) => b.content.includes('除非你自己打开通道'))).toBe(true);
     expect(zh.some((b) => b.content.includes('不带 AI'))).toBe(false);
   });
 

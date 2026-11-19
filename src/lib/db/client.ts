@@ -1410,6 +1410,10 @@ type SeedText = { content: string; annotation?: string };
 interface SeedThread {
   title: string;
   summary: string;
+  // Earlier seeded wordings, same reason as a block's `formerly` (P22A): the switch finds the
+  // thread by title and keeps a user-written summary, so both must recognise the old text.
+  formerTitles?: string[];
+  formerSummaries?: string[];
   blocks: SeedBlock[];
 }
 const formerVersions = (b: SeedBlock): SeedText[] =>
@@ -1458,94 +1462,182 @@ const TUTORIAL: Record<SeedLanguage, { source: string; gesture: SeedThread; mcp:
     source: 'Spool 指南',
     gesture: {
       title: '欢迎使用 Spool',
-      summary: '新手教程：捕捉 → 整理 → 打包 → MCP 互通；可随时整条删除',
+      summary: '快速上手：捕捉 → 整理 → 打包 → 交给你的 AI。随时可删。',
+      // P22A: retranslated; libraries seeded earlier still carry this.
+      formerSummaries: ['新手教程：捕捉 → 整理 → 打包 → MCP 互通；可随时整条删除'],
       blocks: [
         {
           content:
-            'Spool 是一张上下文工作台：把散落的资料捕进「项目」，需要 AI 时一键打包成完整上下文。你的数据存在本机；只有你自己打开的路（接上的 AI 客户端、开启的 AI 引擎）才会把内容交给 AI。',
-          annotation: '这条灰字就是「批注」——你自己的话，打包时会原样保留给 AI。',
-          formerly: {
-            content:
-              'Spool 是一张上下文工作台：把散落的资料捕进「项目」，需要 AI 时一键打包成完整上下文。它自己不带 AI——你的数据永远只在本机。',
-            annotation: '这条灰字就是「批注」——你自己的话，打包时会原样保留给 AI。',
-          },
+            'Spool 是一个上下文工作台：把零散材料捕捉进项目，需要用 AI 时，随时把整个项目打包成现成的上下文。除非你自己打开通道——比如连接 AI 客户端，或开启 AI 引擎——否则数据都只留在这台电脑上。',
+          annotation: '这一行灰字就是批注——你自己的话。打包时会原封不动地一起传给 AI。',
+          formerly: [
+            {
+              content:
+                'Spool 是一张上下文工作台：把散落的资料捕进「项目」，需要 AI 时一键打包成完整上下文。你的数据存在本机；只有你自己打开的路（接上的 AI 客户端、开启的 AI 引擎）才会把内容交给 AI。',
+              annotation: '这条灰字就是「批注」——你自己的话，打包时会原样保留给 AI。',
+            },
+            {
+              content:
+                'Spool 是一张上下文工作台：把散落的资料捕进「项目」，需要 AI 时一键打包成完整上下文。它自己不带 AI——你的数据永远只在本机。',
+              annotation: '这条灰字就是「批注」——你自己的话，打包时会原样保留给 AI。',
+            },
+          ],
         },
         {
           content:
-            '捕捉：在任何应用选中文字按 ⌘C，再快速双击 ⌥（Option）——内容自动落进「捕捉目标」项目。这一步要在系统设置里开两个开关：点顶部横幅上的两个按钮，打开「输入监控」和「辅助功能」，两个都打开之后点横幅上的「重启 Spool」。',
+            '捕捉：在任意软件里选中文字，按 ⌘C 复制，再快速连按两下 ⌥（Option）——内容就会存进你的捕捉目标项目。这需要在「系统设置」里打开两个开关：点顶部横幅里的按钮，分别打开「输入监控」和「辅助功能」，两个都打开后，再点那里的「重启 Spool」。',
           // v0.8.2 (DISCOVERED-20261112-1): the banner never had an「打开捕捉」button — it has one
           // button per switch, and offers the restart once the user has been to System Settings.
-          formerly: {
-            content:
-              '捕捉：在任何应用选中文字按 ⌘C，再快速双击 ⌥（Option）——内容自动落进「捕捉目标」项目。这一步需要「输入监听」权限：点顶部横幅的「打开捕捉」开启，授权后完全退出 Spool 再打开。',
-          },
+          formerly: [
+            {
+              content:
+                '捕捉：在任何应用选中文字按 ⌘C，再快速双击 ⌥（Option）——内容自动落进「捕捉目标」项目。这一步要在系统设置里开两个开关：点顶部横幅上的两个按钮，打开「输入监控」和「辅助功能」，两个都打开之后点横幅上的「重启 Spool」。',
+            },
+            {
+              content:
+                '捕捉：在任何应用选中文字按 ⌘C，再快速双击 Ctrl——内容自动落进「捕捉目标」项目。也可以在设置 → 快捷键里加一个快捷键。',
+            },
+            {
+              content:
+                '捕捉：在任何应用选中文字按 ⌘C，再快速双击 ⌥（Option）——内容自动落进「捕捉目标」项目。这一步需要「输入监听」权限：点顶部横幅的「打开捕捉」开启，授权后完全退出 Spool 再打开。',
+            },
+          ],
           // Windows 有自己的双击手势——双击 Ctrl（double_tap_win.rs），但没有「输入监控」这类
           // 权限要开，所以这一句是重写的而不是替词：手势和 Mac 一样是双击一个修饰键，只是键不同，
           // 而且不需要那句授权说明。第一条教程里的动作，读完就能做。
           offMac:
-            '捕捉：在任何应用选中文字按 ⌘C，再快速双击 Ctrl——内容自动落进「捕捉目标」项目。也可以在设置 → 快捷键里加一个快捷键。',
+            '捕捉：在任意软件里选中文字，按 ⌘C 复制，再快速连按两下 Ctrl——内容就会存进你的捕捉目标项目。你也可以在「设置 → 快捷键」里添加快捷键。',
         },
         {
           content:
-            '留下想法：捕捉弹窗里光标已经在批注框里，直接打字写下你此刻的想法，Enter 保存——你的话比摘录本身更值钱，AI 也会优先看它。不想写就点旁边任意处跳过。',
+            '写批注：捕捉卡片弹出时，光标已经停在批注框里了——直接打字写下你的想法，按 Enter 就行。你自己的话比摘录本身更有价值，不管交给哪个 AI，它都会看到这些话标明是你写的。不想写？点别处就能跳过。',
+          formerly: [
+            {
+              content:
+                '留下想法：捕捉弹窗里光标已经在批注框里，直接打字写下你此刻的想法，Enter 保存——你的话比摘录本身更值钱，AI 也会优先看它。不想写就点旁边任意处跳过。',
+            },
+          ],
         },
         {
           content:
-            '重要的块点 📌 置顶（打包时进入 Key Points）；选中文字可以高亮==像这样==；每个块都能写批注。试试取消这条的置顶！',
+            '用 📌 置顶重要的块（打包时它们会单独列在最前面）；选中文字就能==像这样==高亮标出；每个块都可以带一条批注。试试取消置顶这一块！',
           pinned: true,
+          formerly: [
+            {
+              content:
+                '重要的块点 📌 置顶（打包时进入 Key Points）；选中文字可以高亮==像这样==；每个块都能写批注。试试取消这条的置顶！',
+            },
+          ],
         },
         {
           content:
-            '⌘⇧P 把整个项目变成结构化上下文，粘给任何 AI 就能用——网页版也行，不用装东西、不用配置。可以打包全部，也可以只打包置顶的、或者最近 7 天 / 30 天的。',
-          formerly: {
-            content:
-              '⌘⇧P 把整个项目变成结构化上下文，粘给任何 AI 就能用——网页版也行，不用装东西、不用配置。可选范围（仅置顶/近 7 天）与任务模板。',
-          },
+            '按 ⌘⇧P 可以把整个项目整理成结构化的上下文，直接粘贴给任何 AI——网页版 AI 也行，不用安装任何东西，也不用配置。你可以打包全部内容，也可以只打包置顶的块，或是最近 7 天、30 天的内容。',
+          formerly: [
+            {
+              content:
+                '⌘⇧P 把整个项目变成结构化上下文，粘给任何 AI 就能用——网页版也行，不用装东西、不用配置。可以打包全部，也可以只打包置顶的、或者最近 7 天 / 30 天的。',
+            },
+            {
+              content:
+                '⌘⇧P 把整个项目变成结构化上下文，粘给任何 AI 就能用——网页版也行，不用装东西、不用配置。可选范围（仅置顶/近 7 天）与任务模板。',
+            },
+          ],
         },
         {
           content:
-            '（可选）设置 → MCP，一键接上你在用的 AI 客户端。上一步的打包已经是全部功能，MCP 只是省掉每次粘贴：接好后对 AI 说「读一下我的欢迎项目」，它自己就能查阅、检索、替你归档结论。AI 写入的块会带来源标签，和你自己的笔记始终分得清。',
+            '可选步骤：打开「设置 → MCP」，一键连接你常用的 AI 客户端。上面的打包功能已经包含了全部核心能力——MCP 只是帮你省去手动粘贴的步骤：直接对你的 AI 说「读一下我的欢迎项目」，它就能自己查阅、搜索，并把结论写回项目里。AI 写入的块都会带有来源标注，绝不会和你自己写的内容混在一起。',
+          formerly: [
+            {
+              content:
+                '（可选）设置 → MCP，一键接上你在用的 AI 客户端。上一步的打包已经是全部功能，MCP 只是省掉每次粘贴：接好后对 AI 说「读一下我的欢迎项目」，它自己就能查阅、检索、替你归档结论。AI 写入的块会带来源标签，和你自己的笔记始终分得清。',
+            },
+          ],
         },
       ],
     },
     mcp: {
-      title: '让 AI 用上你的 Spool',
-      summary: '一块一个场景：引号里的话照抄给 AI；可随时整条删除',
+      title: '让 AI 在 Spool 里替你干活',
+      summary: '每个块一个场景：把引号里的话复制发给你的 AI 就行。随时可删。',
+      // P22A: the Chinese was retranslated from the English; libraries seeded earlier still carry these.
+      formerTitles: ['让 AI 用上你的 Spool'],
+      formerSummaries: ['一块一个场景：引号里的话照抄给 AI；可随时整条删除'],
       blocks: [
         {
           content:
-            '这一整个项目讲的是可选的那一步：设置 → MCP，一键接上你在用的 AI 客户端（重启那个客户端才生效）。不接也不缺功能——⌘⇧P 打包粘给任何 AI 的网页版一样能用，接上只是省掉每次粘贴。下面每块一个场景，引号里的话可以照抄。',
-          annotation: 'AI 只读接入即可用；要让它代写，需另开「允许 AI 写入」。',
+            '整个项目讲的都是那个可选步骤：打开「设置 → MCP」，一键连接你常用的 AI 客户端（连接后重启该客户端即可生效）。跳过这一步也不会少任何功能——按 ⌘⇧P 就能把项目打包发给任何 AI，包括网页版；连接 MCP 只是省去手动粘贴的麻烦。下面每个块对应一个场景，引号里的话可以直接原样复制去用。',
+          annotation: '以上操作用只读权限就够了；如果想让 AI 往里写回内容，再把「允许 AI 写入」打开就行。',
           pinned: true,
-          formerly: {
-            content:
-              '这一整个项目讲的是可选的那一步：设置 → MCP，一键接上你在用的 AI 客户端（重启那个客户端才生效）。不接也不缺功能——⌘⇧P 打包粘给任何 AI 的网页版一样能用，接上只是省掉每次粘贴。下面每块一个场景，引号里的话可以照抄。Spool 本体不带 AI，数据始终在本机。',
-            annotation: 'AI 只读接入即可用；要让它代写，需另开「允许 AI 写入」。',
-          },
+          formerly: [
+            {
+              content:
+                '这一整个项目讲的是可选的那一步：设置 → MCP，一键接上你在用的 AI 客户端（重启那个客户端才生效）。不接也不缺功能——⌘⇧P 打包粘给任何 AI 的网页版一样能用，接上只是省掉每次粘贴。下面每块一个场景，引号里的话可以照抄。',
+              annotation: 'AI 只读接入即可用；要让它代写，需另开「允许 AI 写入」。',
+            },
+            {
+              content:
+                '这一整个项目讲的是可选的那一步：设置 → MCP，一键接上你在用的 AI 客户端（重启那个客户端才生效）。不接也不缺功能——⌘⇧P 打包粘给任何 AI 的网页版一样能用，接上只是省掉每次粘贴。下面每块一个场景，引号里的话可以照抄。Spool 本体不带 AI，数据始终在本机。',
+              annotation: 'AI 只读接入即可用；要让它代写，需另开「允许 AI 写入」。',
+            },
+          ],
         },
         {
           content:
-            '复习与接续：「帮我复习〈让 AI 用上你的 Spool〉这个项目，再考我两个问题」——把标题换成你自己的项目，就是你的复习卡。',
-          annotation: '背后是 get_pack：AI 拿到整个项目的结构化简报，置顶块和你的批注都在里面。',
+            '回顾进度、接着往下做：「帮我梳理一下〈让 AI 在 Spool 里替你干活〉这个项目，然后出两道题考考我。」把项目名换成你自己的项目，它就成了你的复习卡。',
+          annotation: '这会调用 get_pack：AI 会拿到整个项目的结构化简报，置顶的块和你的批注都在里面。',
+          formerly: [
+            {
+              content:
+                '复习与接续：「帮我复习〈让 AI 用上你的 Spool〉这个项目，再考我两个问题」——把标题换成你自己的项目，就是你的复习卡。',
+              annotation: '背后是 get_pack：AI 拿到整个项目的结构化简报，置顶块和你的批注都在里面。',
+            },
+          ],
         },
         {
-          content: '回顾一周：「我最近一周在忙什么？」',
-          annotation: '背后是 get_digest：跨项目简报，近 7 天各项目的新块加常驻置顶锚点。',
+          content: '回顾这一周：「我最近都在忙些什么？」',
+          annotation: '这会调用 get_digest：生成一份跨项目简报——包含最近 7 天新增的块，以及一直置顶的关键块。',
+          formerly: [
+            {
+              content:
+                '回顾一周：「我最近一周在忙什么？」',
+              annotation: '背后是 get_digest：跨项目简报，近 7 天各项目的新块加常驻置顶锚点。',
+            },
+          ],
         },
         {
           content:
-            '随手归档：「把刚才这段结论存进〈XX〉项目，批注一句为什么重要」（需打开「允许 AI 写入」）。',
+            '当场存进项目：「把这条结论存进我的〈XX〉项目，并写明它为什么重要。」（需要开启「允许 AI 写入」。）',
           annotation:
-            '背后是 add_block：AI 写入的块带「Claude · MCP」来源标签，永远和你手写的分得清；它还会用引用标注结论依据的旧块。',
+            '这会调用 add_block：AI 写入的块会带有「Claude · MCP」来源标注，不会和你自己的内容混在一起；如果结论是基于之前的块得出的，它还会附上引用。',
+          formerly: [
+            {
+              content:
+                '随手归档：「把刚才这段结论存进〈XX〉项目，批注一句为什么重要」（需打开「允许 AI 写入」）。',
+              annotation: '背后是 add_block：AI 写入的块带「Claude · MCP」来源标签，永远和你手写的分得清；它还会用引用标注结论依据的旧块。',
+            },
+          ],
         },
         {
-          content: '找与查重：「XX 这个主题我记在哪个项目？」「帮我看看有没有重复收藏的内容」',
+          content: '找东西、查重复：「我之前在哪个项目里写过 XX？」「帮我查查有没有重复存过同样的内容。」',
           annotation:
-            '背后是 search_blocks / find_similar_blocks：查重只出报告，合并始终由你在 Spool 里动手。',
+            '这会调用 search_blocks / find_similar_blocks：查重只负责出报告——合并始终由你自己在 Spool 里动手。',
+          formerly: [
+            {
+              content:
+                '找与查重：「XX 这个主题我记在哪个项目？」「帮我看看有没有重复收藏的内容」',
+              annotation: '背后是 search_blocks / find_similar_blocks：查重只出报告，合并始终由你在 Spool 里动手。',
+            },
+          ],
         },
         {
-          content: '库体检：「给我的思簿做个体检」',
-          annotation: '背后是 check_library：只读报告内部 id 泄漏与失效引用，不改你一个字。',
+          content: '检查资料库：「给我的资料库做个体检。」',
+          annotation: '这会调用 check_library：生成一份只读报告，排查漏出的内部 ID 和失效的引用，不会改动任何内容。',
+          formerly: [
+            {
+              content:
+                '库体检：「给我的思簿做个体检」',
+              annotation: '背后是 check_library：只读报告内部 id 泄漏与失效引用，不改你一个字。',
+            },
+          ],
         },
       ],
     },
@@ -1721,6 +1813,8 @@ const seedTutorialThread = async (db: Database, lang: SeedLanguage): Promise<voi
 
 // Test-only export: lets Vitest exercise the seed against the node:sqlite adapter.
 export const __seedTutorialThreadForTest = seedTutorialThread;
+/** Test-only: the seeded copy, so a test can put a library back to an earlier wording. */
+export const __tutorialForTest = TUTORIAL;
 
 const firstWorkspaceId = async (db: Database): Promise<string | null> => {
   const ws = await db.select<{ id: string }[]>(
@@ -1797,9 +1891,10 @@ export const retranslateTutorial = async (
     // nothing rather than pair blocks up by the wrong index.
     if (before.blocks.length !== after.blocks.length) continue;
 
+    const titles = [before.title, ...(before.formerTitles ?? [])];
     const threads = await db.select<{ id: string; summary: string | null }[]>(
-      'SELECT id, summary FROM threads WHERE title = $1 AND deleted_at IS NULL',
-      [before.title],
+      `SELECT id, summary FROM threads WHERE title IN (${titles.map((_, i) => `$${i + 1}`).join(', ')}) AND deleted_at IS NULL`,
+      titles,
     );
     const thread = threads[0];
     if (!thread) continue;
@@ -1834,7 +1929,7 @@ export const retranslateTutorial = async (
     }
     // The summary is a separate editable field — swap it only if it is still the seeded
     // one, so a user-written card keeps their words.
-    if (thread.summary === before.summary) {
+    if (thread.summary !== null && [before.summary, ...(before.formerSummaries ?? [])].includes(thread.summary)) {
       await db.execute('UPDATE threads SET title = $1, summary = $2 WHERE id = $3', [
         after.title,
         after.summary,
