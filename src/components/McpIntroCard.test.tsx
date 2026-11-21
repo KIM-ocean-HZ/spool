@@ -49,7 +49,7 @@ describe('MCP 介绍卡', () => {
 
   it('中文界面说中文', () => {
     const html = render({ language: 'zh' });
-    expect(html).toContain('让你的 AI 直接读你的项目');
+    expect(html).toContain('让你的 AI 读取项目');
     expect(html).toContain('>打开 MCP<');
     expect(html).toContain('>以后再说<');
   });

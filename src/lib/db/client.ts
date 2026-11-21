@@ -1510,7 +1510,7 @@ const TUTORIAL: Record<SeedLanguage, { source: string; gesture: SeedThread; mcp:
         },
         {
           content:
-            '写批注：捕捉卡片弹出时，光标已经停在批注框里了——直接打字写下你的想法，按 Enter 就行。你自己的话比摘录本身更有价值，不管交给哪个 AI，它都会看到这些话标明是你写的。不想写？点别处就能跳过。',
+            '写一句批注：捕捉弹窗打开时，光标已经停在批注框里——直接写下你的想法，按 Enter 就行。你自己的思考比摘录本身更有价值，以后交给任何一个 AI，这些话都会标明出自你手。不想写？点一下弹窗外面就能跳过。',
           formerly: [
             {
               content:
@@ -1520,7 +1520,7 @@ const TUTORIAL: Record<SeedLanguage, { source: string; gesture: SeedThread; mcp:
         },
         {
           content:
-            '用 📌 置顶重要的块（打包时它们会单独列在最前面）；选中文字就能==像这样==高亮标出；每个块都可以带一条批注。试试取消置顶这一块！',
+            '用 📌 置顶重要的块（打包结果里它们排在最前面，放在 Pinned Blocks 那一节）；选中文字就能==像这样==加上高亮；每个块都可以附带一条批注。试着取消置顶这一块吧！',
           pinned: true,
           formerly: [
             {
@@ -1629,7 +1629,7 @@ const TUTORIAL: Record<SeedLanguage, { source: string; gesture: SeedThread; mcp:
           ],
         },
         {
-          content: '检查资料库：「给我的资料库做个体检。」',
+          content: '检查资料库：「帮我的资料库做个体检。」',
           annotation: '这会调用 check_library：生成一份只读报告，排查漏出的内部 ID 和失效的引用，不会改动任何内容。',
           formerly: [
             {

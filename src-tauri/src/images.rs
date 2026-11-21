@@ -428,7 +428,7 @@ fn open_library_at(dir: &std::path::Path) -> Result<Connection, String> {
     )
     .map_err(|e| {
         crate::mcp::zh_en(
-            format!("没能打开 Spool 的资料库（{}）：{e}", path.display()),
+            format!("无法打开 Spool 资料库（{}）：{e}", path.display()),
             format!("Couldn't open Spool's library ({}): {e}", path.display()),
         )
     })?;

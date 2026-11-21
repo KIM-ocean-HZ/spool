@@ -60,17 +60,17 @@ export default function McpIntroCard() {
         style={{ boxShadow: 'var(--shadow-toast)' }}
       >
         <h2 id="mcp-intro-title" className="font-serif text-lg text-ink">
-          {t('让你的 AI 直接读你的项目')}
+          {t('让你的 AI 读取项目')}
         </h2>
-        <p className="mt-3 text-xs leading-relaxed text-ink">{t('Spool 和你的 AI 就是靠它接上的。')}</p>
+        <p className="mt-3 text-xs leading-relaxed text-ink">{t('就是靠它，把 Spool 和你的 AI 连起来。')}</p>
         <p className="mt-1 text-xs leading-relaxed text-ink-2">
-          {t('打开以后，你已经在用的 AI——Claude、ChatGPT 里的 Codex、Cursor 等——能直接读你的项目，也能把结论存回来，不用再复制粘贴。')}
+          {t('打开后，你平时在用的 AI 客户端——Claude、ChatGPT 里的 Codex、Cursor 等——就能直接读取你的项目，并把结论写回项目里，省得你来回复制粘贴。')}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-ink-2">
-          {t('Spool 自己不联网；AI 读到的内容，和你平时粘贴给它的一样，由那个 AI 处理。AI 写的内容都署着它的名字，你写的只有你能改。')}
+          {t('Spool 本身始终保持离线；AI 读到的内容会交由对应的 AI 客户端处理，和你手动复制粘贴进去一样。AI 写入的所有内容都会署上它自己的名字，而你写下的字，只有你能改。')}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">
-          {t('点「打开 MCP」会跳到设置里的 MCP 页，在那里连上你用的 AI。之后随时可以在那儿关掉。')}
+          {t('点击「打开 MCP」会带你前往「设置 → MCP」，在那里连接你使用的 AI 客户端。之后你随时都能在那里把它关掉。')}
         </p>
         <div className="mt-3 flex justify-end gap-2">
           <button

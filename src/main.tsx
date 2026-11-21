@@ -13,7 +13,7 @@ const say = (zh: string, en: string): string => (ZH ? zh : en);
 // async closures (capture path, store loads, tray invokes).
 window.addEventListener('unhandledrejection', (e) => {
   console.error('[unhandled rejection]', e.reason);
-  paintFatalIfRootEmpty(say('未捕获的 Promise 异常', 'Unhandled promise rejection'), e.reason);
+  paintFatalIfRootEmpty(say('未处理的 Promise 拒绝', 'Unhandled promise rejection'), e.reason);
 });
 
 window.addEventListener('error', (e) => {
@@ -37,7 +37,7 @@ function paintFatalIfRootEmpty(label: string, e: unknown): void {
 const root = document.getElementById('root');
 if (!root) {
   document.body.innerHTML = `<div style="padding:24px;font-family:ui-monospace,monospace">${say(
-    'index.html 缺少 &lt;div id="root"&gt;',
+    'index.html 中缺少 &lt;div id="root"&gt;',
     'index.html has no &lt;div id="root"&gt;',
   )}</div>`;
   throw new Error('root element missing');
@@ -46,7 +46,7 @@ if (!root) {
 // Pre-mount marker. If the user ever sees this stuck on screen it means React's
 // createRoot/render is synchronously hanging. If they see blank instead — JS never
 // reached this line and the Vite dev server is the problem.
-root.textContent = say('【启动中】JS 已加载，React 正在挂载…', '[Starting] JS loaded, React is mounting…');
+root.textContent = say('【启动中】JS 已加载，正在挂载 React…', '[Starting] JS loaded, React is mounting…');
 
 try {
   ReactDOM.createRoot(root).render(

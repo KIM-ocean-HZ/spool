@@ -142,13 +142,13 @@ const EN: Record<string, string> = {
   '之后你第一次从其他 App 捕捉时，macOS 会弹窗问你允不允许 Spool 控制「System Events」——请点允许，否则块里没法记录内容来自哪个 App。':
     'Later, the first time you capture from another app, macOS asks whether Spool may control “System Events” — say yes, or blocks cannot record which app they came from.',
   // McpIntroCard (2026-11-21): asks once to turn the MCP server on.
-  '让你的 AI 直接读你的项目': 'Let your AI read your projects',
-  'Spool 和你的 AI 就是靠它接上的。': 'This is what connects Spool to your AI.',
-  '打开以后，你已经在用的 AI——Claude、ChatGPT 里的 Codex、Cursor 等——能直接读你的项目，也能把结论存回来，不用再复制粘贴。':
+  '让你的 AI 读取项目': 'Let your AI read your projects',
+  '就是靠它，把 Spool 和你的 AI 连起来。': 'This is what connects Spool to your AI.',
+  '打开后，你平时在用的 AI 客户端——Claude、ChatGPT 里的 Codex、Cursor 等——就能直接读取你的项目，并把结论写回项目里，省得你来回复制粘贴。':
     'Turn it on and the AI apps you already use — Claude, Codex in ChatGPT, Cursor and others — can read your projects directly and save their conclusions back, so you stop copying and pasting.',
-  'Spool 自己不联网；AI 读到的内容，和你平时粘贴给它的一样，由那个 AI 处理。AI 写的内容都署着它的名字，你写的只有你能改。':
+  'Spool 本身始终保持离线；AI 读到的内容会交由对应的 AI 客户端处理，和你手动复制粘贴进去一样。AI 写入的所有内容都会署上它自己的名字，而你写下的字，只有你能改。':
     'Spool itself stays offline; what an AI reads is handled by that AI app, as with anything you paste into it. Anything an AI writes carries its name, and only you can change what you wrote.',
-  '点「打开 MCP」会跳到设置里的 MCP 页，在那里连上你用的 AI。之后随时可以在那儿关掉。':
+  '点击「打开 MCP」会带你前往「设置 → MCP」，在那里连接你使用的 AI 客户端。之后你随时都能在那里把它关掉。':
     '“Turn on MCP” takes you to Settings → MCP, where you connect the AI app you use. You can switch it off there at any time.',
   '打开 MCP': 'Turn on MCP',
   '以后再说': 'Not now',
@@ -765,7 +765,7 @@ const EN: Record<string, string> = {
   '该资料库来自更新版本的 Spool（v{theirs}），当前版本仅支持 v{ours}。请先更新 Spool。':
     'That library comes from a newer Spool (v{theirs}); this one only understands v{ours}. Update Spool first.',
   '导入未成功——本机资料库未作任何改动': "That didn't go through — the library on this machine is unchanged",
-  'spool-资料库-{date}.db': 'spool-library-{date}.db',
+  'spool-library-{date}.db': 'spool-library-{date}.db',
   '清空所有数据': 'Clear all data',
   '删除所有工作区、项目和块。此操作不可撤销。': 'Deletes every workspace, project and block. Irreversible.',
   '确认清空': 'Confirm clear',
@@ -1135,7 +1135,7 @@ const EN: Record<string, string> = {
   // approval of a line that will tell the NEXT conversation what to go looking for, so it is
   // read one at a time rather than as a rewrite of the whole list.
   '{client} 想为〈{title}〉添加一条跟进事项': '{client} wants to add something for ‹{title}› to watch',
-  '添加后，这条会作为永久跟进一直盯着——回答一次也不会关掉。之后想修改，到项目里的跟进面板改就行。':
+  '添加后就会一直盯着——答过一次也不会关掉。以后想修改，到项目里打开「这个项目需要盯着什么？」即可。':
     'Once added, this is watched for good — answering it once does not retire it. To edit it later, open “What should this project watch?” inside the project.',
   '添加后，AI 一旦找到答案就可以把它关掉——关掉的事项仍可查看，也能随时重新打开。':
     'Once added, an AI can put it away as soon as it has an answer — put away is still visible, and can be reopened.',

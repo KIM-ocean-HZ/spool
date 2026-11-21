@@ -213,7 +213,7 @@
   <figcaption class="shot-caption" data-i18n="story-cap-arch">这里的网络边界是实实在在的，直接划在进程边缘，而不只是一句承诺：外部 MCP 客户端、你亲自登录过的 CLI，以及在你手动开启 API 引擎后启动的内置 <code>spool-ai</code> 子进程，各自去连接对应的服务商。Spool 自身进程既不发 HTTP 请求，也不监听任何网络端口——它压根没有把 HTTP 客户端编译进去。API 引擎是唯一持有 key 的通道，默认关闭，直到你手动打开为止；而且 key 存在系统的「钥匙串」里，不会放进 Spool 的配置文件。</figcaption>
 </figure>
 
-<p data-i18n="story-arch-p2">GUI 和捕捉浮层都在本地与 Rust/Tauri 核心通信，而核心独占一个 SQLite 数据库。运行 <code>spool --mcp</code> 会通过 stdio 把同一套资料库开放给 AI 客户端；CLI 引擎插槽则是把 Claude Code、Codex CLI 或 Gemini CLI 作为独立进程启动。其中 Gemini 支持周回顾和建议项目该盯着什么，但不支持跟进。API 引擎是第三条、也是最新加入的路径：它会启动随应用附带的小程序 <code>spool-ai</code>，从 stdin 接收一条 JSON 请求，发起一次 HTTPS 调用，再把 JSON 结果写回。它拒绝明文 <code>http://</code>，并且 key 只通过 stdin 传入——绝不走命令行参数，免得被本机上的其他进程读到。三条路径都守着同一条界线：哪些事由 Spool 在本地完成，哪些事由另一个进程去联网处理。</p>
+<p data-i18n="story-arch-p2">界面窗口和捕捉浮层都在本地与 Rust/Tauri 核心通信，而核心只管着一个 SQLite 数据库。运行 <code>spool --mcp</code> 会通过 stdio 把同一份资料库开放给 AI 客户端；而 CLI 引擎位则会把 Claude Code、Codex CLI 或 Gemini CLI 作为独立进程启动。其中 Gemini 支持周回顾和建议项目该盯着什么，但不支持执行跟进。API 引擎是第三条也是最新加入的通道：它会启动软件内置的小型可执行程序 <code>spool-ai</code>，从 stdin 读入一条 JSON 请求，发起一次 HTTPS 调用，再写回一条 JSON 响应。它拒绝明文 <code>http://</code>，而且 key 只通过 stdin 传入——绝不走命令行参数，免得本机其他进程都能读到。三条通道守着同一条界线：哪些事由 Spool 在本地做，哪些事交由另一个进程联网完成。</p>
 
 <figure class="story-shot-proof story-shot-current">
   <div class="story-shot-scroll story-shot-project" tabindex="0" role="region"

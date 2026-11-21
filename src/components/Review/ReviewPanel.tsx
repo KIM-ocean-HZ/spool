@@ -974,7 +974,7 @@ function FollowUpLineCard({
 
       <p className="mt-2 text-[10px] leading-relaxed text-muted">
         {proposal.standing
-          ? t('添加后，这条会作为永久跟进一直盯着——回答一次也不会关掉。之后想修改，到项目里的跟进面板改就行。')
+          ? t('添加后就会一直盯着——答过一次也不会关掉。以后想修改，到项目里打开「这个项目需要盯着什么？」即可。')
           : t('添加后，AI 一旦找到答案就可以把它关掉——关掉的事项仍可查看，也能随时重新打开。')}
       </p>
 

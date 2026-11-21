@@ -42,10 +42,10 @@ pub(crate) fn check_library(conn: &Connection) -> Result<(), String> {
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
-        .map_err(|e| crate::mcp::zh_en(format!("没能读取资料库：{e}"), format!("Couldn't read the library: {e}")))?;
+        .map_err(|e| crate::mcp::zh_en(format!("无法读取资料库：{e}"), format!("Couldn't read the library: {e}")))?;
     if version < 1 || !has_blocks {
         return Err(crate::mcp::zh_en(
-            format!("这不是 Spool 的资料库：{}", conn.path().unwrap_or("?")),
+            format!("这不是 Spool 的资料库文件：{}", conn.path().unwrap_or("?")),
             format!("This is not a Spool library: {}", conn.path().unwrap_or("?")),
         ));
     }
@@ -81,11 +81,11 @@ fn is_same_file(a: &Path, b: &Path) -> bool {
 pub(crate) fn clear_export_target(dest: &Path, data_dir: &Path) -> Result<(), String> {
     // Refuse FIRST. Never delete anything under the data directory.
     if dest.starts_with(data_dir) || inside_on_disk(dest, data_dir) {
-        return Err(crate::mcp::zh_en("不能导出到 Spool 自己的数据文件夹里", "You can't export into Spool's own data folder"));
+        return Err(crate::mcp::zh_en("不能导出到 Spool 自己的数据文件夹中", "You can't export into Spool's own data folder"));
     }
     // Only then carry out the replacement the save dialog already asked the user about.
     if dest.exists() {
-        fs::remove_file(dest).map_err(|e| crate::mcp::zh_en(format!("没能替换已有的文件：{e}"), format!("Couldn't replace the existing file: {e}")))?;
+        fs::remove_file(dest).map_err(|e| crate::mcp::zh_en(format!("无法替换现有文件：{e}"), format!("Couldn't replace the existing file: {e}")))?;
     }
     Ok(())
 }
@@ -125,7 +125,7 @@ fn export_library_to(source: &Path, dir: &Path, dest_path: &Path) -> Result<u64,
     // Read-only, exactly like the MCP server's connection: migrations run in the GUI and
     // an export must never be the thing that changes the library.
     let conn = Connection::open_with_flags(source, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| crate::mcp::zh_en(format!("没能打开资料库：{e}"), format!("Couldn't open the library: {e}")))?;
+        .map_err(|e| crate::mcp::zh_en(format!("无法打开资料库：{e}"), format!("Couldn't open the library: {e}")))?;
     // ⚠️ Checked BEFORE the target is cleared: when the target is last week's backup, an empty or
     // wrong source must not cost the user that file (P13: a 0-byte library still VACUUMs INTO a
     // few-KB file with no tables in it, and the export used to report success).
@@ -136,9 +136,9 @@ fn export_library_to(source: &Path, dir: &Path, dest_path: &Path) -> Result<u64,
     // been writing the pre-migration snapshots since v0.
     let quoted = dest_path.to_string_lossy().replace('\'', "''");
     conn.execute_batch(&format!("VACUUM INTO '{quoted}'"))
-        .map_err(|e| crate::mcp::zh_en(format!("没能写出资料库文件：{e}"), format!("Couldn't write the library file: {e}")))?;
+        .map_err(|e| crate::mcp::zh_en(format!("无法写入资料库文件：{e}"), format!("Couldn't write the library file: {e}")))?;
 
-    fs::metadata(dest_path).map(|m| m.len()).map_err(|e| crate::mcp::zh_en(format!("导出后读不到这个文件：{e}"), format!("Couldn't read the file after exporting: {e}")))
+    fs::metadata(dest_path).map(|m| m.len()).map_err(|e| crate::mcp::zh_en(format!("导出后无法读取该文件：{e}"), format!("Couldn't read the file after exporting: {e}")))
 }
 
 /// Copy the file the user picked into the data dir so the frontend can open it as a second
@@ -148,13 +148,13 @@ pub fn stage_import_db(app: tauri::AppHandle, source: String) -> Result<(), Stri
     let dir = data_dir(&app)?;
     let src = PathBuf::from(&source);
     if !src.is_file() {
-        return Err(crate::mcp::zh_en(format!("文件不存在：{source}"), format!("File not found: {source}")));
+        return Err(crate::mcp::zh_en(format!("找不到文件：{source}"), format!("File not found: {source}")));
     }
     // Importing the library that is open right now would merge it into itself: every id
     // collides, nothing changes, and the report says "0 项目" for reasons the user cannot
     // see. Refuse with the actual reason instead.
     if is_same_file(&src, &dir.join("spool.db")) {
-        return Err(crate::mcp::zh_en("这就是这台电脑正在用的资料库", "That is the library this computer is already using"));
+        return Err(crate::mcp::zh_en("这台电脑当前正在使用的就是这个资料库", "That is the library this computer is already using"));
     }
 
     let staged = dir.join(STAGING);
@@ -165,7 +165,7 @@ pub fn stage_import_db(app: tauri::AppHandle, source: String) -> Result<(), Stri
         let _ = fs::remove_file(s);
     }
 
-    fs::copy(&src, &staged).map_err(|e| crate::mcp::zh_en(format!("没能复制进来：{e}"), format!("Couldn't copy it in: {e}")))?;
+    fs::copy(&src, &staged).map_err(|e| crate::mcp::zh_en(format!("无法把文件复制进来：{e}"), format!("Couldn't copy it in: {e}")))?;
     Ok(())
 }
 
@@ -205,7 +205,7 @@ mod tests {
         crate::mcp::set_test_lang(crate::mcp::Lang::Zh);
         let zh = clear_export_target(&live, &dir).unwrap_err();
         crate::mcp::set_test_lang(crate::mcp::Lang::En);
-        assert_eq!(zh, "不能导出到 Spool 自己的数据文件夹里");
+        assert_eq!(zh, "不能导出到 Spool 自己的数据文件夹中");
     }
 
     #[test]

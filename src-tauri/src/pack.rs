@@ -42,13 +42,13 @@ fn resolve_within(root: &Path, relative: &str) -> Result<PathBuf, String> {
     for component in candidate.components() {
         match component {
             Component::Normal(part) => {
-                let part = part.to_str().ok_or_else(|| crate::mcp::zh_en(format!("路径不是 UTF-8：{relative}"), format!("Path is not valid UTF-8: {relative}")))?;
+                let part = part.to_str().ok_or_else(|| crate::mcp::zh_en(format!("路径不是有效的 UTF-8 编码：{relative}"), format!("Path is not valid UTF-8: {relative}")))?;
                 if !segment_is_safe(part) {
-                    return Err(crate::mcp::zh_en(format!("路径里有不能用的部分：{relative}"), format!("Path has a part that can't be used: {relative}")));
+                    return Err(crate::mcp::zh_en(format!("路径中包含不可用的片段：{relative}"), format!("Path has a part that can't be used: {relative}")));
                 }
                 out.push(part);
             }
-            _ => return Err(crate::mcp::zh_en(format!("路径里有 .. 或根目录：{relative}"), format!("Path contains .. or a root: {relative}"))),
+            _ => return Err(crate::mcp::zh_en(format!("路径中包含 .. 或根目录：{relative}"), format!("Path contains .. or a root: {relative}"))),
         }
     }
     Ok(out)
@@ -60,7 +60,7 @@ fn free_folder(parent: &Path, folder_name: &str) -> Result<PathBuf, String> {
         return Err(crate::mcp::zh_en(format!("文件夹不存在：{}", parent.display()), format!("Folder does not exist: {}", parent.display())));
     }
     if !segment_is_safe(folder_name) {
-        return Err(crate::mcp::zh_en(format!("这个文件夹名不能用：{folder_name}"), format!("This folder name can't be used: {folder_name}")));
+        return Err(crate::mcp::zh_en(format!("无法使用此文件夹名称：{folder_name}"), format!("This folder name can't be used: {folder_name}")));
     }
     let mut root = parent.join(folder_name);
     let mut suffix = 2;
@@ -97,12 +97,12 @@ pub fn write_pack_folder(
         .map(|f| resolve_within(&root, &f.path))
         .collect::<Result<Vec<_>, _>>()?;
 
-    fs::create_dir_all(&root).map_err(|e| crate::mcp::zh_en(format!("没能建文件夹：{e}"), format!("Couldn't create the folder: {e}")))?;
+    fs::create_dir_all(&root).map_err(|e| crate::mcp::zh_en(format!("无法创建文件夹：{e}"), format!("Couldn't create the folder: {e}")))?;
     for (target, file) in targets.iter().zip(files.iter()) {
         if let Some(dir) = target.parent() {
-            fs::create_dir_all(dir).map_err(|e| crate::mcp::zh_en(format!("没能建子文件夹：{e}"), format!("Couldn't create a subfolder: {e}")))?;
+            fs::create_dir_all(dir).map_err(|e| crate::mcp::zh_en(format!("无法创建子文件夹：{e}"), format!("Couldn't create a subfolder: {e}")))?;
         }
-        fs::write(target, &file.content).map_err(|e| crate::mcp::zh_en(format!("没能写入 {}：{e}", file.path), format!("Couldn't write {}: {e}", file.path)))?;
+        fs::write(target, &file.content).map_err(|e| crate::mcp::zh_en(format!("无法写入 {}：{e}", file.path), format!("Couldn't write {}: {e}", file.path)))?;
     }
 
     Ok(root.to_string_lossy().to_string())
@@ -126,7 +126,7 @@ pub fn write_pack_file(app: tauri::AppHandle, dest: String, content: String) -> 
 /// Spool's data directory must be refused before anything there is touched.
 fn write_pack_file_to(dest: &Path, content: &str, data_dir: &Path) -> Result<(), String> {
     crate::transfer::clear_export_target(dest, data_dir)?;
-    fs::write(dest, content).map_err(|e| crate::mcp::zh_en(format!("没能写入 {}：{e}", dest.display()), format!("Couldn't write {}: {e}", dest.display())))
+    fs::write(dest, content).map_err(|e| crate::mcp::zh_en(format!("无法写入 {}：{e}", dest.display()), format!("Couldn't write {}: {e}", dest.display())))
 }
 
 // ---------------------------------------------------------------------------------------
@@ -238,7 +238,7 @@ fn copy_tree(src: &Path, dst: &Path, skipped: &mut usize) -> std::io::Result<()>
 /// Read-only, like the library export's own connection: an export never changes the library.
 fn open_library_read_only(data_dir: &Path) -> Result<Connection, String> {
     let conn = Connection::open_with_flags(data_dir.join("spool.db"), OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| crate::mcp::zh_en(format!("没能打开资料库：{e}"), format!("Couldn't open the library: {e}")))?;
+        .map_err(|e| crate::mcp::zh_en(format!("无法打开资料库：{e}"), format!("Couldn't open the library: {e}")))?;
     conn.busy_timeout(std::time::Duration::from_secs(5)).map_err(|e| e.to_string())?;
     crate::transfer::check_library(&conn)?;
     Ok(conn)
@@ -287,7 +287,7 @@ fn write_pack_export_to(
     let mut target = |relative: &str| -> Result<PathBuf, String> {
         let path = resolve_within(&root, relative)?;
         if !seen.insert(path.clone()) {
-            return Err(crate::mcp::zh_en(format!("同一个位置要写两次：{relative}"), format!("Two files would go to the same place: {relative}")));
+            return Err(crate::mcp::zh_en(format!("有两个文件会保存到同一位置：{relative}"), format!("Two files would go to the same place: {relative}")));
         }
         Ok(path)
     };
@@ -308,23 +308,23 @@ fn write_pack_export_to(
         for img in images {
             let ext = crate::images::stored_ext(conn, &img.id)?;
             if !img.path.ends_with(&format!(".{ext}")) {
-                return Err(crate::mcp::zh_en(format!("图片的扩展名不对：{}", img.path), format!("A picture has the wrong file extension: {}", img.path)));
+                return Err(crate::mcp::zh_en(format!("图片的文件扩展名不正确：{}", img.path), format!("A picture has the wrong file extension: {}", img.path)));
             }
         }
     }
 
     // `create_dir`, not `_all`: if the folder appeared since `free_folder` looked, this fails
     // rather than writing into somebody else's folder.
-    fs::create_dir(&root).map_err(|e| crate::mcp::zh_en(format!("没能建文件夹：{e}"), format!("Couldn't create the folder: {e}")))?;
+    fs::create_dir(&root).map_err(|e| crate::mcp::zh_en(format!("无法创建文件夹：{e}"), format!("Couldn't create the folder: {e}")))?;
     let mut skipped = 0;
     let mut write_all = || -> Result<(), String> {
         let make_parent = |t: &Path| match t.parent() {
-            Some(dir) => fs::create_dir_all(dir).map_err(|e| crate::mcp::zh_en(format!("没能建子文件夹：{e}"), format!("Couldn't create a subfolder: {e}"))),
+            Some(dir) => fs::create_dir_all(dir).map_err(|e| crate::mcp::zh_en(format!("无法创建子文件夹：{e}"), format!("Couldn't create a subfolder: {e}"))),
             None => Ok(()),
         };
         for (t, f) in md_targets.iter().zip(files) {
             make_parent(t)?;
-            fs::write(t, &f.content).map_err(|e| crate::mcp::zh_en(format!("没能写入 {}：{e}", f.path), format!("Couldn't write {}: {e}", f.path)))?;
+            fs::write(t, &f.content).map_err(|e| crate::mcp::zh_en(format!("无法写入 {}：{e}", f.path), format!("Couldn't write {}: {e}", f.path)))?;
         }
         for (t, c) in copy_targets.iter().zip(copies) {
             make_parent(t)?;
@@ -334,7 +334,7 @@ fn write_pack_export_to(
             } else {
                 fs::copy(source, t).map(|_| ())
             };
-            copied.map_err(|e| crate::mcp::zh_en(format!("没能复制 {}：{e}", c.source), format!("Couldn't copy {}: {e}", c.source)))?;
+            copied.map_err(|e| crate::mcp::zh_en(format!("无法复制 {}：{e}", c.source), format!("Couldn't copy {}: {e}", c.source)))?;
         }
         if let Some(conn) = conn {
             for (t, img) in image_targets.iter().zip(images) {
@@ -342,7 +342,7 @@ fn write_pack_export_to(
                 // The stored bytes as they are — ⛔ not re-encoded, ⛔ not taken from
                 // `image-cache/`, which anyone may delete at any time.
                 let (_, bytes) = crate::images::read_image(conn, &img.id)?;
-                fs::write(t, bytes).map_err(|e| crate::mcp::zh_en(format!("没能写入 {}：{e}", img.path), format!("Couldn't write {}: {e}", img.path)))?;
+                fs::write(t, bytes).map_err(|e| crate::mcp::zh_en(format!("无法写入 {}：{e}", img.path), format!("Couldn't write {}: {e}", img.path)))?;
             }
         }
         Ok(())
