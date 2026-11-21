@@ -139,7 +139,7 @@ export default function McpConfig() {
     <div className="py-2.5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-sm text-ink">{t('MCP 服务器（实验性）')}</div>
+          <div className="text-sm text-ink">{t('MCP 服务器')}</div>
           <div className="mt-0.5 text-xs text-muted">
             {t('让支持 MCP 的 AI 工具（Claude、Cursor、…）直接拉取项目打包结果，告别手动复制粘贴。全程留在本机，不会联网。')}
           </div>
@@ -152,7 +152,7 @@ export default function McpConfig() {
       {mcpEnabled && (
         <div className="mt-2 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-sm text-ink">{t('允许 AI 写入（实验性）')}</div>
+            <div className="text-sm text-ink">{t('允许 AI 写入')}</div>
             <div className="mt-0.5 text-xs text-muted">
               {t('AI 可以新建项目和追加块。AI 写入的块都会带有来源标注（例如 Claude · MCP），绝不会冒充你写的内容。')}
             </div>

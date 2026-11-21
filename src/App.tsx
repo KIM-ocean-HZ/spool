@@ -7,6 +7,7 @@ import ArchiveWorkspaceDialog from '@/components/Sidebar/ArchiveWorkspaceDialog'
 import DeleteBlockFilesDialog from '@/components/ThreadView/DeleteBlockFilesDialog';
 import BreakReminder from '@/components/BreakReminder';
 import CloseToTrayHint from '@/components/CloseToTrayHint';
+import McpIntroCard from '@/components/McpIntroCard';
 import PermissionBanner from '@/components/PermissionBanner';
 import ReviewPanel from '@/components/Review/ReviewPanel';
 import RightRail from '@/components/RightRail';
@@ -400,6 +401,7 @@ export default function App() {
     <>
       <div className="paper-bg flex h-full w-full flex-col">
         <PermissionBanner />
+        <McpIntroCard />
         <div className="flex min-h-0 flex-1">
           {/* DESIGN_WORKBENCH §3 — VS Code's shape, which is what Ocean asked for: two
               rails, either one draggable or collapsed, and the reading column in between

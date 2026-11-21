@@ -35,6 +35,7 @@ type PersistableKey =
   | 'aiEffortClaude'
   | 'language'
   | 'firstCaptureHintPending'
+  | 'mcpIntroDismissed'
   | 'blockNavHintPending'
   | 'railWidth'
   | 'expandedWorkspaceIds'
@@ -148,6 +149,10 @@ interface SettingsState {
   // never had the key written, so nobody who has been reading their projects for weeks is
   // suddenly told how to read them — the rule DESIGN_FIRST_RUN §4 already settled.
   blockNavHintPending: boolean;
+  // 2026-11-21 (Ocean): the card that suggests turning the MCP server on (McpIntroCard). Unlike
+  // the two hints above it is not armed by a new library: anyone whose MCP server is still off
+  // sees it once, existing users included. Set by either of its buttons; default false.
+  mcpIntroDismissed: boolean;
   // DESIGN_WORKBENCH §3 — the two rails. Ocean 2026-08-06: "左右两侧边栏都可以拖移或者隐藏".
   // The width is persisted because a dragged rail that forgets is worse than one that
   // cannot be dragged, and it is clamped on read (lib/layout.ts) so a hand-edited
@@ -289,7 +294,9 @@ interface SettingsState {
   setLaunchAtLogin: (enabled: boolean) => Promise<void>;
   setCaptureDisabled: (disabled: boolean) => Promise<void>;
   setSwitcherGesture: (on: boolean) => Promise<void>;
-  openPanel: () => void;
+  // Which Settings page to land on; null = 通用. Not persisted.
+  panelTab: SettingsTab | null;
+  openPanel: (tab?: SettingsTab) => void;
   closePanel: () => void;
 }
 
@@ -355,6 +362,7 @@ const KEYS: PersistableKey[] = [
   'aiEffortClaude',
   'language',
   'firstCaptureHintPending',
+  'mcpIntroDismissed',
   'blockNavHintPending',
   'railWidth',
   'expandedWorkspaceIds',
@@ -397,6 +405,9 @@ const LEGACY_AI_KEYS = [
   'privacyMode',
 ] as const;
 
+export const SETTINGS_TABS = ['general', 'mcp', 'engine', 'shortcuts', 'advanced'] as const;
+export type SettingsTab = (typeof SETTINGS_TABS)[number];
+
 export const useSettingsStore = create<SettingsState>((set) => ({
   captureShortcut: DEFAULT_CAPTURE_ACCEL,
   captureDisabled: false,
@@ -421,6 +432,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   language: detectSystemLanguage(),
   firstCaptureHintPending: false,
   blockNavHintPending: false,
+  mcpIntroDismissed: false,
   railWidth: DEFAULT_RAIL_WIDTH,
   expandedWorkspaceIds: [],
   sidebarCollapsed: false,
@@ -473,6 +485,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   compressLastRunDay: '',
   loaded: false,
   panelOpen: false,
+  panelTab: null,
   launchAtLogin: false,
 
   load: async () => {
@@ -595,7 +608,9 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     await useSettingsStore.getState().update({ switcherGesture: on });
   },
 
-  openPanel: () => set({ panelOpen: true }),
+  // `tab` is checked, not trusted: the sidebar hands this straight to onClick, which passes the event.
+  openPanel: (tab) =>
+    set({ panelOpen: true, panelTab: typeof tab === 'string' && SETTINGS_TABS.includes(tab) ? tab : null }),
   closePanel: () => set({ panelOpen: false }),
 }));
 

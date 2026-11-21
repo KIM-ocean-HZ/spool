@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { IS_MAC } from '@/lib/platform';
-import { useSettingsStore } from '@/stores/settingsStore';
+import { type SettingsTab, useSettingsStore } from '@/stores/settingsStore';
 import AdvancedConfig from './AdvancedConfig';
 import AiFeaturesConfig from './AiFeaturesConfig';
 import ApiEngineConfig, { CompressSettings } from './ApiEngineConfig';
@@ -18,7 +18,7 @@ import { useT } from '@/lib/i18n';
 // automation rows and clear-all-data live in 高级. Five tabs since §9.2 R5 split the local
 // AI engine out of the MCP page.
 
-type Tab = 'general' | 'mcp' | 'engine' | 'shortcuts' | 'advanced';
+type Tab = SettingsTab;
 
 export default function Settings() {
   const t = useT();
@@ -29,11 +29,13 @@ export default function Settings() {
   // (double_tap_win.rs), so a null capture shortcut is a normal resting state, not an
   // unfinished one to steer the user toward fixing.
   const [tab, setTab] = useState<Tab>('general');
+  const askedTab = useSettingsStore((s) => s.panelTab);
 
-  // Reopening always lands on the same place — the dialog is transient, not a workspace.
+  // Reopening always lands on the same place — the dialog is transient, not a workspace —
+  // unless whoever opened it asked for a page (the MCP intro card opens 「MCP」, 2026-11-21).
   useEffect(() => {
-    if (open) setTab('general');
-  }, [open]);
+    if (open) setTab(askedTab ?? 'general');
+  }, [open, askedTab]);
 
   useEffect(() => {
     if (!open) return;

@@ -371,7 +371,7 @@ export default function Sidebar({ onCollapse }: Props) {
             <Search size={14} />
           </button>
           <button
-            onClick={openSettings}
+            onClick={() => openSettings()}
             className="rounded p-1 text-muted hover:bg-paper-2 hover:text-ink"
             title={t('设置（⌘,）')}
           >

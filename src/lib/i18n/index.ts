@@ -141,6 +141,16 @@ const EN: Record<string, string> = {
     'Continue opens that page of System Settings: turn on the switch next to Spool. The first time, macOS also asks in a dialog of its own.',
   '之后你第一次从其他 App 捕捉时，macOS 会弹窗问你允不允许 Spool 控制「System Events」——请点允许，否则块里没法记录内容来自哪个 App。':
     'Later, the first time you capture from another app, macOS asks whether Spool may control “System Events” — say yes, or blocks cannot record which app they came from.',
+  // McpIntroCard (2026-11-21): asks once to turn the MCP server on.
+  '让你的 AI 直接读你的项目': 'Let your AI read your projects',
+  'Spool 和你的 AI 就是靠它接上的。': 'This is what connects Spool to your AI.',
+  '打开以后，你已经在用的 AI——Claude、ChatGPT 里的 Codex、Cursor 等——能直接读你的项目，也能把结论存回来，不用再复制粘贴。':
+    'Turn it on and the AI apps you already use — Claude, Codex in ChatGPT, Cursor and others — can read your projects directly and save their conclusions back, so you stop copying and pasting.',
+  'Spool 自己不联网；AI 读到的内容，和你平时粘贴给它的一样，由那个 AI 处理。AI 写的内容都署着它的名字，你写的只有你能改。':
+    'Spool itself stays offline; what an AI reads is handled by that AI app, as with anything you paste into it. Anything an AI writes carries its name, and only you can change what you wrote.',
+  '点「打开 MCP」会跳到设置里的 MCP 页，在那里连上你用的 AI。之后随时可以在那儿关掉。':
+    '“Turn on MCP” takes you to Settings → MCP, where you connect the AI app you use. You can switch it off there at any time.',
+  '打开 MCP': 'Turn on MCP',
   '以后再说': 'Not now',
   '继续': 'Continue',
   '已授权——重启 Spool 后生效': 'Granted — takes effect after Spool restarts',
@@ -651,7 +661,8 @@ const EN: Record<string, string> = {
   '自动提取附件文字': 'Auto-extract attachment text',
   '读取 PDF / Word / 纯文本附件中的文字，用于打包输出。全程本地处理，不会上传。':
     'Reads PDF / Word / plain-text attachments for pack output. Fully local, nothing uploaded.',
-  'MCP 服务器（实验性）': 'MCP server (experimental)',
+  // 2026-11-21 (Ocean): no longer experimental — it is how most people reach their AI.
+  'MCP 服务器': 'MCP server',
   '让支持 MCP 的 AI 工具（Claude、Cursor、…）直接拉取项目打包结果，告别手动复制粘贴。全程留在本机，不会联网。':
     'Lets MCP-capable AI tools (Claude, Cursor, …) pull project packs directly — from paste to zero-paste. Stays on this machine, nothing goes online.',
   '获取': 'Get it',
@@ -691,7 +702,7 @@ const EN: Record<string, string> = {
   '——查重报告（find_similar_blocks）': ' — duplicate report (find_similar_blocks)',
   '「给我的资料库做个体检」': '"Give my library a checkup"',
   '——资料库体检报告（check_library）': ' — hygiene report (check_library)',
-  '允许 AI 写入（实验性）': 'Allow AI writes (experimental)',
+  '允许 AI 写入': 'Allow AI writes',
   'AI 可以新建项目和追加块。AI 写入的块都会带有来源标注（例如 Claude · MCP），绝不会冒充你写的内容。':
     'AI can create projects and append blocks. Written blocks always carry a source label (e.g. Claude · MCP) — never disguised as your own writing.',
   '正在查找可执行文件路径…': 'Resolving executable path…',
