@@ -453,6 +453,12 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
       }}
       onMouseLeave={leave}
       onMouseDown={onMouseDown}
+      onWheel={(e) => {
+        // 滑槽在时间线外面，滚轮到不了时间线。点完一根刻度手还停在这儿，接着滚应该照样走。
+        if (inList(e)) return;
+        release();
+        scrollRef.current?.scrollBy({ top: e.deltaY });
+      }}
       className={`absolute bottom-0 right-0 top-0 w-4 cursor-pointer ${list ? 'z-20' : 'z-10'}`}
     >
       <canvas ref={canvas} aria-hidden="true" className="block h-full w-full" />
