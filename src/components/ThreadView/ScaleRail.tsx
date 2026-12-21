@@ -420,6 +420,9 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
     const up = (ev: MouseEvent): void => {
       window.removeEventListener('mousemove', move);
       window.removeEventListener('mouseup', up);
+      // 松手停在哪块，哪块亮一下：↓ / ↑ 从亮着的那块接着走，不能跳回开始拖的地方。
+      const id = ids.current[indexOf(reader.current)];
+      if (dragging.current && id) useActiveBlockStore.getState().setActive(id);
       dragging.current = false;
       // 拖着拖着手已经不在滑槽上了：离开的那一下拖的时候没理，这里补上。
       if (!(ev.target instanceof Node && box.current?.contains(ev.target))) leave();
