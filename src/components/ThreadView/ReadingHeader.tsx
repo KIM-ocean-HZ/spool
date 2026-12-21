@@ -85,7 +85,8 @@ export default function ReadingHeader({ scrollRef, threadId }: Props) {
           useActiveBlockStore.getState().setActive(id);
           landOnBlock(scrollRef.current, id);
         }}
-        // 停稳了才出来（150 ms），收起来马上收：一路滚过去的长块，不会一块闪一下。
+        // 在同一块里待够 150 ms 才出来（不用停下来，慢慢滚着也算），收起来马上收：一路快滚过去的
+        // 长块，不会一块闪一下。
         // 左边 38 px = 时间线的边距加块的边距，圆圈正好和下面那一列圆圈对齐。
         className="invisible absolute inset-x-0 top-0 flex h-7 items-center gap-2 border-b border-line bg-paper px-[38px] text-left font-ui text-[12px] text-ink-2 opacity-0 transition-[opacity,visibility] duration-100 hover:text-accent data-[on]:visible data-[on]:opacity-100 data-[on]:delay-150"
       >
