@@ -1,3 +1,5 @@
+import type { Span } from './railGeometry';
+
 // Which block is the reader actually looking at?
 //
 // Three features need this answer and NONE of them had one before (WORKPLAN §2.V1 checked
@@ -24,16 +26,35 @@ export const topmostVisibleBlockId = (container: HTMLElement | null): string | n
   return null;
 };
 
-// Every block currently mounted, in feed order, with the offset each one sits at inside the
-// scroll container's content box. The scale rail draws from this; it deliberately describes
-// the MOUNTED set rather than the thread's full history, because that set is exactly what
-// the container can scroll to (past BlockFeed's 200-block tail window, older blocks are one
-// 「查看更早的」click away and genuinely are not scrollable yet).
+// Every block currently mounted, in feed order. It deliberately describes the MOUNTED set
+// rather than the thread's full history, because that set is exactly what the container can
+// scroll to (past BlockFeed's 200-block tail window, older blocks are one 「查看更早的」click
+// away and genuinely are not scrollable yet).
 export const mountedBlockIds = (container: HTMLElement | null): string[] => {
   if (!container) return [];
   return [...container.querySelectorAll<HTMLElement>('[data-block-id]')]
     .map((el) => el.dataset.blockId)
     .filter((id): id is string => Boolean(id));
+};
+
+/** The same blocks with where each one sits in the scroll container's content — the numbers do
+ *  not change as the feed scrolls. The scale rail draws from this. One layout read for all of
+ *  them: call it when the layout changes, never per scroll frame. */
+export const measureBlocks = (
+  container: HTMLElement | null,
+): { ids: string[]; spans: Span[] } => {
+  const ids: string[] = [];
+  const spans: Span[] = [];
+  if (!container) return { ids, spans };
+  const origin = container.getBoundingClientRect().top - container.scrollTop;
+  for (const el of container.querySelectorAll<HTMLElement>('[data-block-id]')) {
+    const id = el.dataset.blockId;
+    if (!id) continue;
+    const rect = el.getBoundingClientRect();
+    ids.push(id);
+    spans.push({ top: rect.top - origin, height: rect.height });
+  }
+  return { ids, spans };
 };
 
 // Scroll a block to the top of the feed, the way arriving at a block should look: it lands
@@ -71,23 +92,4 @@ export const stepBlockIndex = (
   // An unknown or absent cursor means "start at the near end and take one step in".
   if (at === -1) return (step === 1 ? ids[0] : ids[ids.length - 1]) ?? null;
   return ids[Math.min(ids.length - 1, Math.max(0, at + step))] ?? null;
-};
-
-/** 指针停在哪一根刻度上。`y` 是**从第一根刻度的上沿**量起的像素数，`heights` 是每根各自
- *  占的高度（刻度条上的透镜让它们不等高 —— 见 ScaleRail）。
- *
- *  ⭐⭐ 2026-08-25（Ocean:「确保每一个刻度代表一个 block」）—— 它换掉的是 `ratioToBlockIndex`：
- *  那一版拿 `y / 总高 × (n-1)` 算，**只有每根等高时才成立**。透镜一开，当前那根摊开成十几个
- *  像素、远处的挤到两三个像素，于是点中的那一根和跳过去的那一块**根本不是同一块** ——
- *  越靠近正在读的地方错得越远。
- *  ⚠️ 两端一律夹住：拖出刻度条外面要停在第一根/最后一根，而不是什么都不返回。 */
-export const indexAtOffset = (heights: readonly number[], y: number): number => {
-  if (heights.length === 0) return -1;
-  if (y < 0) return 0;
-  let acc = 0;
-  for (let i = 0; i < heights.length; i++) {
-    acc += heights[i] ?? 0;
-    if (y < acc) return i;
-  }
-  return heights.length - 1;
 };

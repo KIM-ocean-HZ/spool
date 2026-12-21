@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { indexAtOffset, stepBlockIndex } from './viewportAnchor';
+import { stepBlockIndex } from './viewportAnchor';
 
-// V2 ② / ③ (WORKPLAN §2.V2). The DOM halves of viewportAnchor.ts are rect reads with no
-// decisions in them; these two carry the decisions.
+// V2 ② (WORKPLAN §2.V2). The DOM halves of viewportAnchor.ts are rect reads with no
+// decisions in them; this one carries the decision.
 const ids = ['a', 'b', 'c'];
 
 describe('stepBlockIndex', () => {
@@ -32,34 +32,5 @@ describe('stepBlockIndex', () => {
   it('has nothing to say about an empty feed', () => {
     expect(stepBlockIndex([], null, 1)).toBeNull();
     expect(stepBlockIndex([], 'a', -1)).toBeNull();
-  });
-});
-
-describe('indexAtOffset', () => {
-  // 透镜把当前那根摊开、远处的压扁 —— 所以每根的高度都不一样,这正是它存在的理由。
-  const lensed = [4, 4, 20, 4, 4];
-
-  it('lands on the tick the pointer is actually over', () => {
-    expect(indexAtOffset(lensed, 0)).toBe(0);
-    expect(indexAtOffset(lensed, 5)).toBe(1);
-    expect(indexAtOffset(lensed, 10)).toBe(2);
-    expect(indexAtOffset(lensed, 27)).toBe(2);
-    expect(indexAtOffset(lensed, 29)).toBe(3);
-    expect(indexAtOffset(lensed, 33)).toBe(4);
-  });
-
-  it('⚠️ 按比例算会点到隔壁块 —— 换掉 ratioToBlockIndex 就是为了这个', () => {
-    // 10px 那个位置上坐着的是第 2 根（透镜把它摊开了）；按比例算得到的是第 1 根。
-    expect(indexAtOffset(lensed, 10)).toBe(2);
-    expect(Math.round((10 / 36) * (lensed.length - 1))).toBe(1);
-  });
-
-  it('clamps a drag that has left the rail', () => {
-    expect(indexAtOffset(lensed, -40)).toBe(0);
-    expect(indexAtOffset(lensed, 999)).toBe(4);
-  });
-
-  it('reports nothing for an empty rail', () => {
-    expect(indexAtOffset([], 12)).toBe(-1);
   });
 });

@@ -72,6 +72,7 @@ export function useSearch(): void {
       highlightBlockId,
       hit.hitOffsets,
       current.query.trim() || current.navQuery,
+      hit.threadId,
     );
   }, [highlightBlockId]);
 

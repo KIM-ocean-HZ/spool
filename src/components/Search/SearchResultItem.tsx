@@ -47,7 +47,9 @@ export default function SearchResultItem({ hit, selected, onSelect, onActivate }
   // because the auto-expand and active-block tint still need to fire.
   const activate = () => {
     const { query } = useSearchStore.getState();
-    useSearchStore.getState().startNavigation(hit.blockId, hit.hitOffsets, query.trim());
+    useSearchStore
+      .getState()
+      .startNavigation(hit.blockId, hit.hitOffsets, query.trim(), hit.threadId);
     onActivate();
   };
 

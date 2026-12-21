@@ -592,8 +592,7 @@ const EN: Record<string, string> = {
   // 首日价值: the one-time line the third capture earns under the sidebar card, in the feed.
   '现在内容够打包了——按 ⌘⇧P 打包，然后粘贴给任意 AI。':
     'Enough to pack now — press ⌘⇧P and paste it to any AI.',
-  // V2 (WORKPLAN §2.V2) — the reading gestures: the one-time first-run line and the scale
-  // rail's readout.
+  // V2 (WORKPLAN §2.V2) — the reading gestures: the one-time first-run line.
   '所有块均已完整展开。按 ↓ / ↑ 可逐条浏览；右侧的刻度显示你当前所在的位置。':
     'Blocks open in full. Press ↓ / ↑ to step through them one at a time; the ticks on the right show where you are.',
   '松开即可将文件添加到此项目': 'Drop to add the file to this project',
@@ -608,7 +607,6 @@ const EN: Record<string, string> = {
   // ③ 长按 ⌥ 直接写笔记（2026-08-27）
   '写点什么…（Enter 保存，Shift+Enter 换行，Esc 丢弃）':
     'Write something… (Enter saves, Shift+Enter for a new line, Esc discards)',
-  '第 {n} / {total} 块': 'Block {n} of {total}',
   // 查找条（P1B A3，2026-10-01）：在本项目里查找，只留一个数。⚠️ 「处」= occurrence ——
   // 按一次回车走一处，⛔ 别译成 block。
   '在当前项目中查找': 'Find in this project',
@@ -617,11 +615,11 @@ const EN: Record<string, string> = {
   '当前项目 {i} / {n}': 'this project {i} of {n}',
   '当前项目中匹配的块': 'Matching blocks in this project',
   '在所有工作区中搜索': 'Search all workspaces for this',
-  // 刻度上的查找命中 (2026-08-27)。两个词分开，是因为它们回答的是两个问题：对上的是这一块的
-  // 正文，还是这个人自己写的那句批注。
-  '匹配项': 'match',
+  // 对上的是这个人自己写的那句批注，不是这一块的正文。
   '批注匹配': 'note match',
-  // 刻度条的悬浮预览：那一块连一个字都没有的时候（只有附件、或者刚建出来）。
+  // 滑槽目录（P32）：谁写的，写在一行的末尾（AI 写的那几行两种语言都写「AI」）；那一块连一个字
+  // 都没有的时候（只有附件、或者刚建出来）。
+  '你': 'You',
   '（这个块没有文字）': '(no text in this block)',
   // V3 二轮 (Ocean 2026-08-25 验收) — the block editing panel.
   '正在编辑这个块 · 按 Esc 丢弃': 'Editing this block · Esc to discard',

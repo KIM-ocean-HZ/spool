@@ -28,6 +28,8 @@ interface SearchState {
   // ⭐ 2026-08-27 起**只有** ✕ 和 Esc 关得掉它（Ocean:「不能长期显示，点击外面就会消失」）——
   // 原来点外面、或者滚开一段就会自动清掉，那两条已经删了，见 BlockItem 里的说明。
   activeNavigationBlockId: string | null;
+  /** 正在哪个项目里查找。换到别的项目，查找就停（见文件末尾那条订阅）。 */
+  findThreadId: string | null;
   activeHits: HitOffset[];
   activeHitIndex: number;
   // The query the find bar is finding — the one that triggered navigation, then whatever the
@@ -47,7 +49,8 @@ interface SearchState {
   setQuery: (q: string) => void;
   runSearch: () => Promise<void>;
   highlight: (blockId: string) => void;
-  startNavigation: (blockId: string, hits: HitOffset[], query: string) => void;
+  /** `threadId` = 目标块所在的项目，不一定是现在开着的那个（从结果跳过去时，项目还没换）。 */
+  startNavigation: (blockId: string, hits: HitOffset[], query: string, threadId: string) => void;
   // Live edit of the find bar's query: re-finds in the whole project, not just this block.
   setNavigationQuery: (query: string) => void;
   clearNavigation: () => void;
@@ -123,6 +126,7 @@ export const useSearchStore = create<SearchState>((set, get) => {
   error: null,
   highlightBlockId: null,
   activeNavigationBlockId: null,
+  findThreadId: null,
   activeHits: [],
   activeHitIndex: 0,
   activeQuery: '',
@@ -162,9 +166,10 @@ export const useSearchStore = create<SearchState>((set, get) => {
     }, HIGHLIGHT_MS);
   },
 
-  startNavigation: (blockId, hits, query) =>
+  startNavigation: (blockId, hits, query, threadId) =>
     set((s) => ({
       activeNavigationBlockId: blockId,
+      findThreadId: threadId,
       activeHits: hits,
       activeHitIndex: 0,
       activeQuery: query,
@@ -194,6 +199,7 @@ export const useSearchStore = create<SearchState>((set, get) => {
   clearNavigation: () =>
     set({
       activeNavigationBlockId: null,
+      findThreadId: null,
       activeHits: [],
       activeHitIndex: 0,
       activeQuery: '',
@@ -226,4 +232,15 @@ export const useSearchStore = create<SearchState>((set, get) => {
     if (hit) goToHit(hit, 0);
   },
   };
+});
+
+// P32 任务 2（第 32 条：旧高亮留在别的项目）：换到别的项目，查找就停。
+// ⚠️ 从搜索结果跳到另一个项目那一次不能停：点结果时 `startNavigation` 先跑，`findThreadId` 已经是
+//    新项目，`activeId` 随后才换过来 —— 两个对得上，就不清。按 ↵ 那条路反过来，先换项目再开始查找，
+//    清掉的是上一次的，也对。
+// ⚠️ 没有项目开着（`activeId` 是 null）不算换到别的项目。
+useThreadsStore.subscribe((now, before) => {
+  if (now.activeId === null || now.activeId === before.activeId) return;
+  const { findThreadId, clearNavigation } = useSearchStore.getState();
+  if (findThreadId !== null && findThreadId !== now.activeId) clearNavigation();
 });

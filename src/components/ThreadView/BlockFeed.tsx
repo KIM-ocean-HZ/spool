@@ -244,11 +244,17 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
   // silently restart from the top of the feed whenever the user paused for three seconds.
   // So the position is kept here, and refreshed from the store whenever something else sets
   // it — which is what makes ↓ continue from a block the user just clicked.
+  // ⛔ `subscribe`, not a selector: only the ref needs it, and a selector here re-renders every
+  // block in the feed each time the lit one changes (a drag on the rail does that all the way
+  // down). Each BlockItem subscribes to its own share instead.
   const cursorRef = useRef<string | null>(null);
-  const activeBlockId = useActiveBlockStore((s) => s.activeBlockId);
-  useEffect(() => {
-    if (activeBlockId) cursorRef.current = activeBlockId;
-  }, [activeBlockId]);
+  useEffect(
+    () =>
+      useActiveBlockStore.subscribe((s) => {
+        if (s.activeBlockId) cursorRef.current = s.activeBlockId;
+      }),
+    [],
+  );
   useEffect(() => {
     cursorRef.current = null;
   }, [threadId]);

@@ -54,7 +54,7 @@ describe('stepping through the project (searchStore)', () => {
     // As a search result lands: on b1, with b1's own offsets for the query.
     useSearchStore
       .getState()
-      .startNavigation('b1', buildHitOffsets(t1[0]!.content, null, 'apple'), 'apple');
+      .startNavigation('b1', buildHitOffsets(t1[0]!.content, null, 'apple'), 'apple', 't1');
   });
 
   it('walks every match in timeline order and wraps from the last back to the first', () => {
@@ -104,10 +104,28 @@ describe('stepping through the project (searchStore)', () => {
     expect(at()).toEqual(['b1', 0]);
   });
 
-  it('never jumps out to a block while another project is open', () => {
+  // P32 任务 2（第 32 条：旧高亮留在别的项目）—— 换了项目，查找就停。以前只是「⌘G 不跳出去」，
+  // 查找本身还挂着：换到别的项目，右边的刻度照样按上一个项目的词亮着。
+  it('stops when another project opens, and ⌘G there starts nothing', () => {
     useThreadsStore.setState({ activeId: 't2' });
     useSearchStore.getState().nextHit();
     useSearchStore.getState().nextHit();
-    expect(at()).toEqual(['b1', 1]); // the in-block step still moves; the jump out does not
+    expect(at()).toEqual([null, 0]);
+    expect(useSearchStore.getState().activeQuery).toBe('');
+  });
+
+  it('换到别的项目就停；从结果跳过去的那一次不停', () => {
+    const s = () => useSearchStore.getState();
+    s().startNavigation('b1', [], '截止', 't1');
+    useThreadsStore.setState({ activeId: 't2' });
+    expect(s().activeNavigationBlockId).toBeNull();
+    s().startNavigation('b9', [], '截止', 't3');
+    useThreadsStore.setState({ activeId: 't3' });
+    expect(s().activeNavigationBlockId).toBe('b9');
+  });
+
+  it('同一个项目里别的东西变了，查找照旧', () => {
+    useThreadsStore.setState({ captureTargetId: 't2' });
+    expect(at()).toEqual(['b1', 0]);
   });
 });
