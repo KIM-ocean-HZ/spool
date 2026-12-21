@@ -14,7 +14,7 @@ import { getDb } from './client';
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface ReadPosition {
-  /** The block that was at the top of the viewport when the user left. */
+  /** The block that was on the reading line — the middle of the viewport — when the user left. */
   blockId: string;
   /** `created_at` of the newest block in the project at that moment. */
   lastBlockAt: number;

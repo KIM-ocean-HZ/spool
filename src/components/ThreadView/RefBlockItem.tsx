@@ -3,6 +3,7 @@ import { useT } from '@/lib/i18n';
 import { useState } from 'react';
 import type { Block } from '@/lib/db/blocks';
 import { formatBlockTime } from '@/lib/utils/time';
+import { useActiveBlockStore } from '@/stores/activeBlockStore';
 import { useThreadsStore } from '@/stores/threadsStore';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 export default function RefBlockItem({ block, readOnly, onDelete }: Props) {
   const t = useT();
   const [hovered, setHovered] = useState(false);
+  const isActive = useActiveBlockStore((s) => s.activeBlockId === block.id);
 
   const liveTitle = useThreadsStore((s) => {
     if (!block.refThreadId) return null;
@@ -43,7 +45,9 @@ export default function RefBlockItem({ block, readOnly, onDelete }: Props) {
       data-block-id={block.id}
       onMouseEnter={readOnly ? undefined : () => setHovered(true)}
       onMouseLeave={readOnly ? undefined : () => setHovered(false)}
-      className="group relative rounded-md px-3.5 py-3 transition-colors hover:bg-paper-2/40"
+      className={`group relative rounded-md px-3.5 py-3 transition-colors hover:bg-paper-2/40 ${
+        isActive ? 'block-active' : ''
+      }`}
     >
       <div className="flex items-center gap-2 text-[10px] text-muted">
         <time className="font-mono">{formatBlockTime(block.createdAt)}</time>

@@ -14,23 +14,38 @@ import { create } from 'zustand';
 const FADE_MS = 3000;
 
 let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+const stopFade = (): void => {
+  if (fadeTimer !== null) clearTimeout(fadeTimer);
+  fadeTimer = null;
+};
 
 interface ActiveBlockState {
   activeBlockId: string | null;
+  /** P32：在滑槽上点中的那一块。它不走那 3 秒，一直亮到 `release`（滚轮、点按或键盘动了）。 */
+  heldBlockId: string | null;
   setActive: (id: string) => void;
+  hold: (id: string) => void;
+  release: () => void;
 }
 
-export const useActiveBlockStore = create<ActiveBlockState>((set) => ({
+export const useActiveBlockStore = create<ActiveBlockState>((set, get) => ({
   activeBlockId: null,
+  heldBlockId: null,
   setActive: (id) => {
-    if (fadeTimer !== null) {
-      clearTimeout(fadeTimer);
-      fadeTimer = null;
-    }
-    set({ activeBlockId: id });
+    // Held already: whatever else points at it (a find landing on it) must not start the fade.
+    if (get().heldBlockId === id) return;
+    stopFade();
+    set({ activeBlockId: id, heldBlockId: null });
     fadeTimer = setTimeout(() => {
       fadeTimer = null;
       set({ activeBlockId: null });
     }, FADE_MS);
+  },
+  hold: (id) => {
+    stopFade();
+    set({ activeBlockId: id, heldBlockId: id });
+  },
+  release: () => {
+    if (get().heldBlockId !== null) set({ activeBlockId: null, heldBlockId: null });
   },
 }));

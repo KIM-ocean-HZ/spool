@@ -1,4 +1,5 @@
-import type { Span } from './railGeometry';
+import { landingTop, type Span } from './railGeometry';
+import { litIndex } from './railRow';
 
 // Which block is the reader actually looking at?
 //
@@ -6,6 +7,8 @@ import type { Span } from './railGeometry';
 // the same thing): V2's ↓/↑ need a starting point when the user has not clicked anything
 // yet, V2's scale rail needs to light the right tick, and V1 needs an anchor to remember a
 // project's reading position by.
+// P32 (Ocean 2026-12-21: 「应该以视口中心为准」): the rail and the remembered position answer with
+// the block on the reading line (`blockAtReadingLine`); ↓/↑ still start from the topmost one.
 //
 // ⚠️ `BlockFeed.tsx`'s `selectionAnchor` / `marqueeOriginContent` are NOT this. Those are
 // the drag-marquee's anchors — a selection origin in content coordinates. Reaching for one
@@ -55,6 +58,34 @@ export const measureBlocks = (
     spans.push({ top: rect.top - origin, height: rect.height });
   }
   return { ids, spans };
+};
+
+/** The block on the reading line (the middle of the viewport, sliding to the edges at both ends) —
+ *  what 「回到上次看到的地方」 remembers, and the same block the rail's marker is on. */
+export const blockAtReadingLine = (container: HTMLElement | null): string | null => {
+  if (!container) return null;
+  const { ids, spans } = measureBlocks(container);
+  const at = litIndex(
+    null,
+    spans,
+    container.scrollTop,
+    container.clientHeight,
+    container.scrollHeight,
+  );
+  return ids[at] ?? null;
+};
+
+/** Bring a block to where it should be read (`landingTop`): in the middle when all of it fits,
+ *  from its first line when it does not. */
+export const landOnBlock = (
+  container: HTMLElement | null,
+  blockId: string,
+  behavior: ScrollBehavior = 'smooth',
+): void => {
+  if (!container) return;
+  const { ids, spans } = measureBlocks(container);
+  const span = spans[ids.indexOf(blockId)];
+  if (span) container.scrollTo({ top: landingTop(span, container.clientHeight), behavior });
 };
 
 // Scroll a block to the top of the feed, the way arriving at a block should look: it lands

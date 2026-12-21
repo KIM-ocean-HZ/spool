@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useThreadDropTarget } from '@/hooks/useThreadDropTarget';
-import { scrollBlockIntoView, topmostVisibleBlockId } from '@/lib/blocks/viewportAnchor';
+import { blockAtReadingLine, landOnBlock, scrollBlockIntoView } from '@/lib/blocks/viewportAnchor';
 import { isTutorialSource } from '@/lib/db/client';
 import {
   getReadPosition,
@@ -85,7 +85,7 @@ export default function LogView({ threadId }: Props) {
       const landing = resolveLanding(saved.position, threadBlocks ?? []);
       if (landing.at === 'block') {
         // 'auto': this is the first paint of the project, not a movement to follow.
-        scrollBlockIntoView(el, landing.blockId, 'auto');
+        landOnBlock(el, landing.blockId, 'auto');
       } else {
         el.scrollTop = el.scrollHeight;
       }
@@ -120,7 +120,7 @@ export default function LogView({ threadId }: Props) {
       // ⛔ Never for an untouched tutorial: rule 1 above owns that thread's landing, and a
       // remembered position would quietly outrank it on the second open.
       if (tutorial || !blocks || blocks.length === 0) return;
-      const anchor = topmostVisibleBlockId(el);
+      const anchor = blockAtReadingLine(el);
       if (!anchor) return;
       const newest = blocks.reduce((max, b) => Math.max(max, b.createdAt), 0);
       void saveReadPosition(id, anchor, newest).catch((e) =>

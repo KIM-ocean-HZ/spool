@@ -9,12 +9,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { isUserWritten } from '@/lib/blocks/annotationAuthor';
-import { plainText } from '@/lib/blocks/contentRuns';
 import {
   contentYAtIndex,
-  focusLineAt,
-  indexAtContentY,
   landingTop,
   lensLength,
   railIndexAt,
@@ -22,10 +18,9 @@ import {
   scrollTopForFocus,
   type Span,
 } from '@/lib/blocks/railGeometry';
-import { isMcpSource } from '@/lib/blocks/sourceIcon';
+import { railRow, readerAt, writtenBy, type WrittenBy } from '@/lib/blocks/railRow';
 import { measureBlocks } from '@/lib/blocks/viewportAnchor';
-import type { Block } from '@/lib/db/blocks';
-import { dateLocale, useT } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { hitLead, hitsInBlocks, type BlockHit } from '@/lib/search/query';
 import { useActiveBlockStore } from '@/stores/activeBlockStore';
 import { useBlocksStore } from '@/stores/blocksStore';
@@ -57,8 +52,7 @@ const RAIL_W = 16;
 const TICK_END = RAIL_W - 3;
 
 /** 谁写的，看长短和深浅就分得出来：你写的最长最深，捕捉的次之，AI 写的最短最浅。 */
-type Kind = 'mine' | 'capture' | 'ai';
-const TICK: Record<Kind, { len: number; alpha: number }> = {
+const TICK: Record<WrittenBy, { len: number; alpha: number }> = {
   mine: { len: 7, alpha: 0.42 },
   capture: { len: 5, alpha: 0.26 },
   ai: { len: 3, alpha: 0.16 },
@@ -89,17 +83,11 @@ const REST_MS = 80;
 /** 按下去之后移过这么多才算拖，手抖一下还是点。 */
 const DRAG_PX = 3;
 
-const TITLE_HEAD = 240;
-
-const kindOf = (b: Block): Kind =>
-  isUserWritten(b) ? 'mine' : isMcpSource(b.source) ? 'ai' : 'capture';
-
-const titleOf = (b: Block): string =>
-  plainText(b.annotation?.trim() || b.content.slice(0, TITLE_HEAD))
-    .replace(/\s+/g, ' ')
-    .trim();
-
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
+/** 点中这一块之后真的会停在哪：`landingTop` 按这条时间线的头尾夹过。 */
+const landing = (c: HTMLElement, span: Span): number =>
+  clamp(landingTop(span, c.clientHeight), 0, Math.max(0, c.scrollHeight - c.clientHeight));
 
 interface Props {
   scrollRef: RefObject<HTMLDivElement | null>;
@@ -148,8 +136,9 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
   /** 点中的那一块。时间线从那以后没动过的话，标记停在它上面，不管阅读线在哪 —— 头尾和一屏
    *  装得下的项目里，点中的块到不了屏幕正中，标记不能点了又自己跳走。 */
   const picked = useRef<string | null>(null);
-  /** 正往点中的那一块滚，或者停在那儿还没动过：这时候的滚动不算「时间线动了」。 */
-  const locked = useRef(false);
+  /** 点中的那一块要滚到哪。它还亮着的时候布局变了，就照它再对准一次。null = 不归这里对准
+   *  （没有点中的，或者是查找在带路）。 */
+  const aim = useRef<number | null>(null);
   /** 动过没有（滚轮、点按、键盘，或者指过滑槽）。没动过就是刚打开：放大镜直接停在落点上，
    *  不从头扫过来。 */
   const touched = useRef(false);
@@ -190,7 +179,7 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
     for (let i = 0; i < n; i++) {
       const id = ids.current[i]!;
       const block = shown.current.byId.get(id);
-      const tick = TICK[block ? kindOf(block) : 'ai'];
+      const tick = TICK[block ? writtenBy(block) : 'ai'];
       const hit = shown.current.hits.has(id);
       const grown = tick.len + LENS_LEN * lensLength(i + 0.5 - lens.current);
       const len = hit ? Math.max(HIT_LEN, grown) : grown;
@@ -211,18 +200,17 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
     if (!frame.current) frame.current = requestAnimationFrame(draw);
   }, [draw]);
 
-  /** 标记该停在哪：点中的那一块优先，否则是阅读线。 */
   const read = useCallback((): void => {
     const c = scrollRef.current;
     if (!c) return;
     const at = picked.current === null ? -1 : ids.current.indexOf(picked.current);
-    reader.current =
-      at >= 0
-        ? at + 0.5
-        : indexAtContentY(
-            spans.current,
-            focusLineAt(c.scrollTop, c.clientHeight, c.scrollHeight),
-          );
+    reader.current = readerAt(
+      at < 0 ? null : at,
+      spans.current,
+      c.scrollTop,
+      c.clientHeight,
+      c.scrollHeight,
+    );
     redraw();
   }, [scrollRef, redraw]);
 
@@ -235,6 +223,17 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
     spans.current = found.spans;
     railH.current = c.clientHeight;
     setReady(found.ids.length >= 2);
+    // 跳过去的路上有图片撑开了高度：那一块还亮着，就再对准一次。
+    const span = aim.current === null ? undefined : found.spans[found.ids.indexOf(picked.current!)];
+    if (aim.current !== null && span) {
+      const top = landing(c, span);
+      if (Math.abs(top - aim.current) > 1) {
+        // 还在路上就接着滑过去；已经到了就当场对准 —— 撑开的是别处，眼前这一块不该动。
+        const arrived = Math.abs(c.scrollTop - aim.current) <= 2;
+        aim.current = top;
+        c.scrollTo({ top, behavior: arrived ? 'auto' : 'smooth' });
+      }
+    }
     read();
   }, [scrollRef, read]);
 
@@ -270,28 +269,38 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
   // 谁写的、对上了哪几块变了，或者画布刚出来：重画。
   useEffect(redraw, [redraw, ready, byId, hits]);
 
+  /** 滚轮、点按或键盘动了：点中的那一块不再一直亮着，也不再替它对准。
+   *  ⚠️ 标记不在这里走，要等时间线真的动了（onScroll）。一屏装得下的项目永远滚不动，松开就走的
+   *  话，点完再点别处，标记会自己跳到正中间去。 */
+  const release = useCallback((): void => {
+    touched.current = true;
+    aim.current = null;
+    useActiveBlockStore.getState().release();
+  }, []);
+
   useEffect(() => {
     const c = scrollRef.current;
     if (!c) return;
-    // ⚠️ 松开和「标记回到阅读线」是两步：要等时间线真的动了，标记才走。一屏装得下的项目永远
-    //    滚不动，松开就走的话，点完再点别处，标记会自己跳到正中间去。
-    const release = (): void => {
-      touched.current = true;
-      locked.current = false;
-    };
     const onScroll = (): void => {
-      if (!locked.current) picked.current = null;
+      if (useActiveBlockStore.getState().heldBlockId === null) picked.current = null;
       read();
+    };
+    const onPointerDown = (e: PointerEvent): void => {
+      if (!(e.target instanceof Node && box.current?.contains(e.target))) release();
     };
     c.addEventListener('scroll', onScroll, { passive: true });
     c.addEventListener('wheel', release, { passive: true });
-    c.addEventListener('pointerdown', release);
+    // 捕获阶段：先松开，再轮到被点的那一块、被按的 ↑ / ↓ 去点亮自己。
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('keydown', release, true);
     return () => {
       c.removeEventListener('scroll', onScroll);
       c.removeEventListener('wheel', release);
-      c.removeEventListener('pointerdown', release);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('keydown', release, true);
+      release();
     };
-  }, [scrollRef, read]);
+  }, [scrollRef, read, release]);
 
   /** 目录该放在哪；还没出来的时候也一直更新，出来那一刻就在指针现在指着的地方。 */
   const place = useRef<Directory | null>(null);
@@ -358,17 +367,18 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
     const span = spans.current[i];
     if (!c || !id || !span) return;
     picked.current = id;
-    locked.current = true;
     reader.current = i + 0.5;
     redraw();
-    useActiveBlockStore.getState().setActive(id);
+    useActiveBlockStore.getState().hold(id);
     if (hits.has(id)) {
       // ⚠️ 命中的那一块**不**在这里滚：`jumpToResult` 把它设成查找目标，时间线和块自己会滚到对上的
       // 那个词。两边都滚的话，会先到一处再弹到另一处。
+      aim.current = null;
       useSearchStore.getState().jumpToResult(id);
       return;
     }
-    c.scrollTo({ top: landingTop(span, c.clientHeight), behavior: 'smooth' });
+    aim.current = landing(c, span);
+    c.scrollTo({ top: aim.current, behavior: 'smooth' });
   };
 
   const inList = (e: ReactMouseEvent): boolean =>
@@ -385,15 +395,22 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
     const move = (ev: MouseEvent): void => {
       const c = scrollRef.current;
       if (!c) return;
+      const fits = c.scrollHeight <= c.clientHeight;
       if (!dragging.current) {
         if (Math.abs(ev.clientY - from) < DRAG_PX) return;
         dragging.current = true;
-        locked.current = false;
+        if (!fits) release();
       }
       const x = pointAt(ev.clientY, true);
-      // 标记就在指针底下。一屏装得下的项目没有可滚的，拖到哪块，哪块就算点中的那块。
       reader.current = x;
-      picked.current = c.scrollHeight > c.clientHeight ? null : (ids.current[indexOf(x)] ?? null);
+      if (fits) {
+        // 一屏装得下，没有可滚的：拖到哪块，哪块就算点中的那块。
+        const id = ids.current[indexOf(x)];
+        if (!id || id === picked.current) return;
+        picked.current = id;
+        useActiveBlockStore.getState().hold(id);
+        return;
+      }
       c.scrollTop = scrollTopForFocus(
         contentYAtIndex(spans.current, x),
         c.clientHeight,
@@ -453,14 +470,10 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
             {ids.current.slice(list.first, list.first + ROWS).map((id, k) => {
               const block = byId.get(id);
               if (!block) return null;
-              const kind = kindOf(block);
+              const row = railRow(block);
               const hit = hits.get(id);
-              const on = new Date(block.createdAt).toLocaleDateString(dateLocale(), {
-                month: 'numeric',
-                day: 'numeric',
-              });
-              const newDay = on !== day;
-              day = on;
+              const newDay = row.day !== day;
+              day = row.day;
               return (
                 <button
                   key={id}
@@ -470,20 +483,22 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
                   className={`flex w-full items-center gap-2 px-2.5 text-left font-ui text-[12px] leading-[18px] hover:bg-paper-2 ${
                     k === list.here
                       ? 'bg-paper-2 text-ink'
-                      : kind === 'ai'
+                      : row.by === 'ai'
                         ? 'text-muted'
                         : 'text-ink-2'
                   }`}
                 >
                   <span className="w-[34px] flex-none text-right font-mono text-[10px] text-muted">
-                    {newDay ? on : ''}
+                    {newDay ? row.day : ''}
                   </span>
-                  {block.seq !== null && <SeqBadge seq={block.seq} className="flex-none" />}
-                  <span className={`min-w-0 flex-1 truncate ${kind === 'mine' ? 'font-medium' : ''}`}>
-                    {hit ? <HitText hit={hit} /> : titleOf(block) || t('（这个块没有文字）')}
+                  {row.seq !== null && <SeqBadge seq={row.seq} className="flex-none" />}
+                  <span
+                    className={`min-w-0 flex-1 truncate ${row.by === 'mine' ? 'font-medium' : ''}`}
+                  >
+                    {hit ? <HitText hit={hit} /> : row.title || t('（这个块没有文字）')}
                   </span>
                   <span className="flex-none text-[10px] text-muted">
-                    {kind === 'mine' ? t('你') : kind === 'ai' ? 'AI' : ''}
+                    {row.by === 'mine' ? t('你') : row.by === 'ai' ? 'AI' : ''}
                   </span>
                 </button>
               );
