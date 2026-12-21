@@ -1,0 +1,655 @@
+# 产品任务书 P32 —— 修毛病，发一版（计划一）
+
+> **状态：ACTIVE**（2026-12-21 写、当天下发，HANDOFF 第 409 条）。HANDOFF §5.0 第 3 件。§0.2 的现状当天在 `fd14bdf` 上核过；开工那一窗离这天超过一周就再核一遍。
+>
+> **唯一交付**：右边滑槽重做，搜索、误触、截图这些天天碰到的毛病修完，AI 连接的说明不再被截断，发一个新版本。
+>
+> **来历**：Ocean 12-21 定的六份计划里的第一份；右边滑槽是他 12-21 追加的；其余来自《新功能&新想法记录》第 15、22、24、25、27、29、32、34、37、38 条，和 HANDOFF 附录 I 的 `DISCOVERED-20261117-6`、`DISCOVERED-20261117-7`、`DISCOVERED-20261028-1`。
+>
+> **边界**：只修，不加新概念。不改库结构，不加 MCP 工具，不碰跟进和周回顾。
+>
+> **给执行窗**：一项一项做，步骤用复选框记。先写会失败的测试，再写代码。建议用 `superpowers:executing-plans`（一窗接一窗做完，最后一次总复查）。
+
+**目标**：打开一个长项目，十秒内能找到想要的那一块；平时用的手势不再误弹。
+
+**做法**：滑槽拆成三层：尺子（纯函数）、画（canvas，滚动时不惊动 React）、预览目录（只在停上去时出现）。搜索在两边用同一套分词和排序，用一份共用的例子锁住。其余每个毛病各改一处，各配一条测试。
+
+**技术**：React 18、zustand 5、canvas 2D；Rust（`mcp.rs`、`double_tap.rs`、`images.rs`）；vitest、`cargo test --lib`。
+
+**依据**：仓库外 `~/Desktop/Spool/future-plans-20261221/00-DESIGN.md`；滑槽的试做和数字在同一个文件夹的 `rail-trial/`（下面写 `rail-trial/` 都指它）。
+
+---
+
+## 共同规矩
+
+- 推送、发版、改版本号、换装 Mac 上的 Spool、花钱、对外发布、往正式库里写：先问 Ocean，他说「可以」再做。
+- 主进程零出网；CSP 一个字不改；AI 能不能读文件只认 `ai_access`；私密和已完成的项目不进批量 AI。
+- 界面用大白话，一屏最多一个 ⚠️；中英两份文字都要有；经典浅、经典深、情人节三种外观都看过。
+- 提交只带自己改的文件；不用 `git stash`；删文件请 Ocean 自己 `git rm`；提交说明和注释不写任何 AI 或工具的名字，不加署名；每次提交后跑 `CLAUDE.md` §5 的自查。
+- 公证凭据和 API key 只在对话里当环境变量用。
+- 截图只用演示内容。
+- 仓库里没有浏览器环境的测试（只有 `renderToStaticMarkup` 和 node:sqlite 测试库）。点、拖、按键的判断写成纯函数或 store 动作来测，画面用静态渲染测，手感在演示版里试。不为了测试加依赖。
+
+## 最容易出事的五种情况
+
+1. 项目很短（一屏装得下，或只有两三块）：滑槽不能闪、不能跳，点哪块都要有反应。对应任务 1、3。
+2. 正在跳到某一块的时候新块写进来、图片加载完把高度撑开：不能停在错的地方。对应任务 3。
+3. 搜索词里有引号、百分号、下划线、全角空格：不报错，也不当通配符。对应任务 5、6。
+4. 中文输入法正在选字时按 ⌘F 或 Enter：不抢键。对应任务 7。
+5. 截图后立刻双击、但图一直没落下来（正在标注、或存到了剪贴板）：卡片不能卡住，写的字不能丢。对应任务 10。
+
+---
+
+## 0. 下发时先做
+
+### 0.1 先读
+
+- `CLAUDE.md`、HANDOFF §4 和附录 B、`docs/RELEASE.md`。
+- 记忆：`double-tap-exclusivity`、`capture-note-first`、`mcp-tool-routing-required`、`isolated-verify-workflow`。
+- `rail-trial/README.md`，并跑一遍：`node build.mjs old && node measure.mjs`、`node build.mjs new && node measure.mjs`。
+
+### 0.2 现状（2026-12-21 在 `fd14bdf` 上核的）
+
+| 毛病 | 在哪 | 原因 |
+|---|---|---|
+| 滑槽以最上面那块为准 | `src/components/ThreadView/ScaleRail.tsx`（509 行） | 基准是 `scrollTop + 8`；点一下调 `scrollBlockIntoView`，把那块顶到最上面 |
+| 一格一格跳 | 同上 | 位置只认「第几块」。一块占满一屏时，读的时候标记不动，换块时所有刻度一起跳 |
+| 拖起来卡 | `src/components/ThreadView/BlockFeed.tsx:248` | 订阅了 `activeBlockId`，拖动每一步都重画整条时间线（最多 200 块，`BlockItem` 没有 memo） |
+| 预览没用 | `ScaleRail.tsx` | 一次只显示一块；写着「第 35 / 35 块」而那块其实是 #38；没有日期，没有谁写的 |
+| 换了项目还亮着旧的搜索 | `ScaleRail.tsx:125`、`src/stores/searchStore.ts` | 只看「有没有在搜」，不看是不是这个项目；换项目不清 |
+| 两个词一起搜是 0 条 | `src-tauri/src/mcp.rs:2194` `search_blocks_json`、`2458` `search_attachments`；`src/lib/search/query.ts` `search`、`hitsInBlocks` | 整串当成一个连续的词 |
+| 搜 AI 搜到别的单词 | `query.ts:241` `findAllOffsets` | 界面按字母片段找；`mcp.rs:2640` `find_hit` 早就按整词 |
+| ⌘F 不查当前项目 | `src/App.tsx:247` | 直接开全库列表；`ProjectFindBar` 要先点过一个结果才出现 |
+| 连按两次 ⌥C 弹捕捉 | `src-tauri/src/double_tap.rs` `on_event` 的 `ET_KEY_DOWN`（约 637 行）和 `ET_LEFT_MOUSE_DOWN` | 只取消长按，没有把 `LAST_OPT_PRESS_NS` 清零。Windows 那边的 `modifier_gestures.rs` 是对的 |
+| 连按两下 Shift 弹项目列表 | `src/stores/settingsStore.ts:414`、`src-tauri/src/switcher.rs:56` | 默认开着。Ocean 12-21 确认：他是在连着切两次大小写 |
+| 截图后要等小图消失 | `src-tauri/src/images.rs:804` `find_new_screenshot`；`src/hooks/useCapture.ts:333`；`src/overlay/CaptureOverlay.tsx:65` | 等图落盘才出卡；等待提示 2.2 秒后自己没了，屏幕上什么都没有；`screenshot_pending_since` 是已知不准的信号 |
+| 更正重复 | `src/lib/stale/repoCheck.ts:47` `newerBlockFor`（`91`、`102` 两处调用） | 每点一次就新建一块 |
+| 体检误报 | `mcp.rs:5638` `suspect_raw_id`、`8838` `hygiene_fragment`、`5744` `reject_raw_ids` | 把 `![…](spool-image:…)` 里 21 位的图片名当成泄露的编号 |
+| 绿灯 | `BlockFeed.tsx:207` 到 `233` | 比四屏还高的块，观察阈值不会触发；展开一组之后才出现的块没被观察；`seen` 按项目存，拆分后旧块又亮 |
+| 长块读着读着不知道是哪块 | `src/components/ThreadView/BlockItem.tsx` | 编号和批注跟着滚走 |
+| AI 的连接说明被截断 | `mcp.rs:14100` `INSTRUCTION_BODY`、`14102` `OPENERS`、`14227` 拼起来发出去 | 一共约 18,500 个字符。12-21 实测：有一个常用的编码客户端只收下前 4,095 个字符，后面约 78% 从来没到过它那里，包括「写完文件要主动提议挂上」那一段 |
+
+基线数字（开工时重跑）：vitest 1397、`cargo test --lib` 330（11-21）。滑槽，200 块的假数据：
+
+| | 现在 | 试做的新版 |
+|---|---|---|
+| 拖动，每帧中位数 | 34.2 ms | 16.6 ms |
+| 拖动，最慢的 5% | 38.7 ms | 17.5 ms |
+| 拖动一次，React 重画总时间 | 2,248 ms | 24 ms |
+| 滚动时 React 重画次数 | 138 | 0 |
+
+⚠️ 这是在无界面的 Chrome 里量的，不是在 Spool 的窗口里（WKWebView）。真窗口的手感要 Ocean 试。
+
+---
+
+## 1. 要做的
+
+分四窗。窗一：滑槽和长块（任务 1 到 4）。窗二：搜索（5 到 8）。窗三：误触和小毛病（9 到 13）。窗四：连接说明和发版（14、15）。
+
+### 任务 1 · 滑槽的尺子（纯函数）
+
+**文件**：新建 `src/lib/blocks/railGeometry.ts`，`src/lib/blocks/railGeometry.test.ts`。照搬 `rail-trial/new/railGeometry.ts`，按仓库的写法排版。
+
+**接口**（后面的任务用）：
+
+```ts
+export interface Span { top: number; height: number }
+export const focusLineAt: (scrollTop: number, viewport: number, content: number) => number;
+export const scrollTopForFocus: (y: number, viewport: number, content: number) => number;
+export const indexAtContentY: (spans: readonly Span[], y: number) => number;   // 第几块 + 这一块读到几成
+export const contentYAtIndex: (spans: readonly Span[], x: number) => number;
+export const lensLength: (d: number) => number;
+export const railLayout: (n: number, height: number, focus: number) => { y: (x: number) => number };
+export const railIndexAt: (py: number, n: number, height: number) => number;
+export const landingTop: (span: Span, viewport: number) => number;             // 点中一块之后滚到哪
+```
+
+- [ ] **写测试**
+
+```ts
+describe('阅读线：平时在屏幕正中，到头尾滑向边上', () => {
+  it('头、中、尾', () => {
+    expect(focusLineAt(0, 800, 5000)).toBe(0);
+    expect(focusLineAt(2000, 800, 5000)).toBe(2400);
+    expect(focusLineAt(4200, 800, 5000)).toBe(5000);
+  });
+  it('一屏装得下时停在内容正中', () => expect(focusLineAt(0, 800, 600)).toBe(300));
+  it('来回换算不走样', () => {
+    for (const s of [0, 200, 400, 2000, 3800, 4200])
+      expect(Math.abs(scrollTopForFocus(focusLineAt(s, 800, 5000), 800, 5000) - s)).toBeLessThan(0.5);
+  });
+});
+describe('刻度', () => {
+  it('从上到下不乱序，也不出界', () => {
+    const lay = railLayout(200, 700, 120);
+    const ys = Array.from({ length: 200 }, (_, i) => lay.y(i + 0.5));
+    expect(ys.every((y, i) => i === 0 || y > ys[i - 1]!)).toBe(true);
+    expect(ys[0]).toBeGreaterThanOrEqual(0);
+    expect(ys[199]).toBeLessThanOrEqual(700);
+  });
+  it('指到哪块就是哪块', () => {
+    for (const i of [0.5, 60.5, 199.5])
+      expect(Math.abs(railIndexAt(railLayout(200, 700, i).y(i), 200, 700) - i)).toBeLessThan(0.05);
+  });
+});
+describe('点中一块之后', () => {
+  it('装得下就放正中', () => expect(landingTop({ top: 1000, height: 200 }, 800)).toBe(700));
+  it('装不下就从头读，上面留 24', () => expect(landingTop({ top: 1000, height: 1200 }, 800)).toBe(976));
+});
+```
+
+- [ ] 跑 `npx vitest run src/lib/blocks/railGeometry.test.ts`，看到失败（文件不存在）
+- [ ] 搬代码，加 `landingTop`：高度不超过 `viewport - 48` 就居中，否则顶到 `top - 24`
+- [ ] 再跑，全过；提交
+
+### 任务 2 · 滑槽本体：连续滑动，拖动不重画时间线
+
+**文件**：改 `src/components/ThreadView/ScaleRail.tsx`（整个换掉，照 `rail-trial/new/ScaleRail.tsx`），改 `src/components/ThreadView/BlockFeed.tsx:247` 到 `251`；新建 `src/components/ThreadView/BlockFeed.renders.test.ts`；`src/stores/searchStore.ts`。
+
+**定下来的样子**（试做里已经是这样）：
+
+- 刻度画在 canvas 上，滚动时只在一帧里重画一次，不 `setState`。
+- 长短和深浅表示谁写的：你写的最长最深（7 px，0.42），捕捉的次之（5 px，0.26），AI 写的最短最浅（3 px，0.16）；靠近放大镜的各加最多 5 px。
+- 标记线是强调色，12 × 2 px，跟着阅读线连续走。
+- 颜色取 `--ink-rgb`、`--accent-rgb`；外观一换就重读。
+- 滑槽宽度照旧 16 px，没有浮窗。
+
+- [ ] **写测试**
+
+```ts
+// 仓库里没有浏览器环境，所以这一条看源码：整条时间线不许再订阅「当前是哪一块」。真正的次数在任务 4 量。
+it('BlockFeed 不订阅 activeBlockId', () => {
+  const src = readFileSync('src/components/ThreadView/BlockFeed.tsx', 'utf8');
+  expect(src).not.toMatch(/useActiveBlockStore\(\s*\(\w+\)\s*=>\s*\w+\.activeBlockId/);
+});
+```
+
+- [ ] 跑 `npx vitest run src/components/ThreadView/BlockFeed.renders.test.ts`，失败
+- [ ] `BlockFeed` 那四行换成下面这样；`stepBlockIndex` 的现有测试照旧过
+
+```tsx
+useEffect(
+  () => useActiveBlockStore.subscribe((s) => { if (s.activeBlockId) cursorRef.current = s.activeBlockId; }),
+  [],
+);
+```
+
+- [ ] 换掉 `ScaleRail`；保留这几样行为：搜索命中在刻度上用强调色、命中的刻度有最短长度、看得到命中的字、点它走 `jumpToResult`
+- [ ] 旧高亮留在别的项目（第 32 条）。`searchStore` 加一个字段 `findThreadId`；`startNavigation` 多一个参数 `threadId`，记下目标块所在的项目；换到别的项目就清掉（在 `searchStore` 里订阅 `threadsStore` 的 `activeId`，不要反过来引）。⚠️ 从搜索结果跳到另一个项目那一次不能清：那时 `findThreadId` 就是新项目。测试：
+
+```ts
+it('换到别的项目就停；从结果跳过去的那一次不停', () => {
+  s().startNavigation('b1', [], '截止', 't1');
+  useThreadsStore.setState({ activeId: 't2' });
+  expect(s().activeNavigationBlockId).toBeNull();
+  s().startNavigation('b9', [], '截止', 't3');
+  useThreadsStore.setState({ activeId: 't3' });
+  expect(s().activeNavigationBlockId).toBe('b9');
+});
+```
+
+- [ ] 全部测试过；提交
+
+### 任务 3 · 点、拖、预览目录
+
+**文件**：`ScaleRail.tsx`；新建 `src/lib/blocks/railRow.ts`、`railRow.test.ts`；改 `LogView.tsx` 里存和取阅读位置的两处（`topmostVisibleBlockId`、`scrollBlockIntoView`）。
+
+**接口**：
+
+```ts
+export interface RailRow { id: string; seq: number | null; day: string; title: string; by: 'mine' | 'capture' | 'ai' }
+export const railRow: (b: Block) => RailRow;
+/** 现在算哪一块：点中的那块（还没动过）优先，否则是阅读线上的那块。 */
+export const litIndex: (picked: number | null, spans: readonly Span[], scrollTop: number, viewport: number, content: number) => number;
+```
+
+**定下来的样子**：
+
+- 停在滑槽上，左边出现一份目录：前后各 5 块，一共 11 行，每行 28 px。从左到右：日期（换天才写）、编号圈、一行标题、「你」或「AI」。
+- 你写的那几行字重一点，AI 的淡一点，正中那行有底色。
+- 标题先取批注，再取块简述，再取正文第一行；只看前 240 个字；整行只有图片就写「图片」。
+- 在目录上滚轮是翻目录，不是翻时间线。点一行就跳过去。
+- 点刻度或目录：按 `landingTop` 落位，那一块一直亮着，直到滚轮、点按或键盘动了。
+- 按住拖：时间线连续跟着走。
+
+- [ ] **写测试**
+
+```ts
+it('先看你怎么说，再看它是什么，最后看正文', () => {
+  expect(railRow(block({ annotation: '对应第二章的毛病', gist: 'G', content: 'C' })).title).toBe('对应第二章的毛病');
+  expect(railRow(block({ gist: '九篇文献分三类', content: 'C' })).title).toBe('九篇文献分三类');
+  expect(railRow(block({ content: '## 标题\n\n正文' })).title).toBe('标题');
+  expect(railRow(block({ content: '![](spool-image:Ab3dEf6hIj9lMn2pQr5tU)' })).title).toBe('图片');
+});
+it('谁写的', () => {
+  expect(railRow(block({ source: null })).by).toBe('mine');
+  expect(railRow(block({ source: 'Safari' })).by).toBe('capture');
+  expect(railRow(block({ source: 'Safari', annotation: '这句是关键' })).by).toBe('mine');
+  expect(railRow(block({ source: 'Codex · MCP', annotationBy: 'ai', annotation: 'x' })).by).toBe('ai');
+});
+it('一万字的块不拖慢', () => expect(railRow(block({ content: '长'.repeat(10_000) })).title.length).toBeLessThanOrEqual(80));
+it('一屏装得下的项目，点第二块，亮的就是第二块', () => {
+  const two = [{ top: 0, height: 100 }, { top: 100, height: 100 }];
+  expect(litIndex(1, two, 0, 800, 200)).toBe(1);
+  expect(litIndex(null, two, 0, 800, 200)).toBe(1);   // 内容正中在 100 px，算第二块
+});
+```
+
+- [ ] 跑，失败；写 `railRow`、`litIndex`；过
+- [ ] 目录、点、拖照试做搬过来；目录跟着指针上下走，不挡住滑槽本身（`right: 16px`）
+- [ ] 跳过去的过程中有图片撑开高度：`ResizeObserver` 重量之后，如果那一块还亮着，就再对准一次
+- [ ] 「回到上次看到的地方」也以中间为准：存阅读线上的那一块，回来时按 `landingTop` 落位。教程项目照旧从头开始，有新块照旧落在底部（`resolveLanding` 的规则不动）
+- [ ] 提交
+
+### 任务 4 · 长块顶上留一行，再量一遍滑槽
+
+**文件**：`LogView.tsx`；新建 `src/components/ThreadView/ReadingHeader.tsx`、`src/lib/blocks/readingHeader.ts`、`readingHeader.test.ts`。
+
+**定下来的样子**：当一块的头滚出屏幕、而它还有 160 px 以上没读完，时间线顶上出现一行：编号、你的批注第一行（没有批注就写标题，和 `railRow` 同一个）。点一下回到这块的头。只有一个，不是每块一个。
+
+- [ ] **写测试**：`readingHeaderFor(spans: readonly Span[], scrollTop: number): number | null`
+
+```ts
+const spans = [{ top: 0, height: 100 }, { top: 100, height: 2000 }, { top: 2100, height: 100 }];
+expect(readingHeaderFor(spans, 0)).toBeNull();        // 头还看得见
+expect(readingHeaderFor(spans, 600)).toBe(1);         // 正在读它
+expect(readingHeaderFor(spans, 1960)).toBeNull();     // 只剩 140 px，不挡下一块
+```
+
+- [ ] 跑，失败；写；过。只有换块时才 `setState`
+- [ ] 把 `rail-trial/build.mjs` 指向仓库现在的代码（`old` 模式就是仓库的样子），量 200 块：**拖动最慢的 5% 不超过 20 ms，滚动时 React 重画 0 次**。不到就停下来找原因，不放宽数字
+- [ ] 用 `?p=demo&x=1` 看一遍短项目：不闪、点哪块哪块亮
+- [ ] 三种外观各截一张演示内容的图，放仓库外；提交
+
+### 任务 5 · AI 那边：几个词分开找
+
+**文件**：`src-tauri/src/mcp.rs`（`search_blocks_json`、`search_attachments`）；新建共用例子 `src/lib/search/fixtures/terms.json`。
+
+**接口**：
+
+```rust
+fn split_terms(query: &str) -> Vec<String>;   // 空白（含全角 U+3000）切开，去重（不分大小写），最多 6 个
+```
+
+**规矩**：
+
+- 只有一个词：现有的函数改名 `search_one_term_json`，一个字不动，直接交给它。
+- 几个词：每个词单独找。中文按片段，纯英文数字的词按整词（现有的 `find_hit`）。项目名或工作区名里有这个词也算，但块自己（正文或批注）至少要中一个词。
+- 排序：整串连着出现的 → 几个词都有的 → 只有一部分的（中得多的在前）。同一档里新的在前，时间一样时后写进去的在前。
+- 只中一部分的那条多一个 `missing_terms`；一条全中的都没有时，顶层多 `"partial": true`。别的字段不变。
+- 片段（`snippet`）围着最先出现的那个词。
+- 工具说明里 `query` 那一句改成：可以写几个词，空格隔开。
+
+`terms.json` 的形状，两边共用：`[{ "query", "blocks": ["…"], "order": [0, 2], "missing": [[], ["截止"]] }]`。至少放 6 条：两个中文词、中英混着、全角空格、只中一部分、英文整词、带引号和百分号。
+
+- [ ] **写测试**（`mcp.rs` 的测试模块；`lib_with` 照 `search_hits_flag_a_corrected_block_and_its_frozen_gist` 的开头写：建临时库，每一行是「项目名，正文」，时间依次晚一分钟）
+
+```rust
+fn hits(c: &Connection, q: &str) -> Vec<Value> {
+    serde_json::from_str::<Value>(&search_blocks_json(c, q, None, None).unwrap()).unwrap()["hits"].as_array().unwrap().clone()
+}
+#[test] fn two_words_find_the_block_that_holds_both() {
+    let c = lib_with(&[("申请", "推荐信要三封，截止 12 月 1 日"), ("申请", "推荐信模板"), ("申请", "截止时间表"), ("申请", "别的")]);
+    let h = hits(&c, "推荐信 截止");
+    assert_eq!(h.len(), 3);
+    assert!(h[0]["snippet"].as_str().unwrap().contains("三封"));
+    assert!(h[0].get("missing_terms").is_none());
+    assert_eq!(h[1]["missing_terms"], json!(["推荐信"]));   // 新的在前
+    assert_eq!(h[2]["missing_terms"], json!(["截止"]));
+}
+#[test] fn a_full_width_space_splits_too() { assert_eq!(split_terms("推荐信\u{3000}截止 截止"), ["推荐信", "截止"]); }
+#[test] fn a_word_may_be_in_the_project_title() {
+    let c = lib_with(&[("Alpha 申请", "The interim deadline is Friday"), ("Beta", "Alpha is elsewhere")]);
+    let h = hits(&c, "Alpha interim deadline");
+    assert!(h[0]["snippet"].as_str().unwrap().contains("interim"));
+    assert!(h[0].get("missing_terms").is_none());
+}
+#[test] fn one_word_goes_down_the_old_road() {
+    let c = lib_with(&[("申请", "推荐信要三封"), ("申请", "推荐信模板")]);
+    assert_eq!(search_blocks_json(&c, " 推荐信 ", None, None).unwrap(), search_one_term_json(&c, "推荐信", None, None).unwrap());
+}
+#[test] fn latin_words_match_whole_words_only() {
+    let c = lib_with(&[("p", "the AI plan"), ("p", "we maintain a plan")]);
+    let h = hits(&c, "AI plan");
+    assert!(h[0].get("missing_terms").is_none());
+    assert_eq!(h[1]["missing_terms"], json!(["AI"]));
+}
+#[test] fn quotes_percent_underscore_are_ordinary_characters() {
+    let c = lib_with(&[("p", "100% done \"x\" a_b"), ("p", "1000 done aXb")]);
+    assert_eq!(hits(&c, "100% \"x\" a_b").len(), 1);
+}
+#[test] fn the_shared_examples_hold() {
+    let cases: Value = serde_json::from_str(include_str!("../../src/lib/search/fixtures/terms.json")).unwrap();
+    for case in cases.as_array().unwrap() { /* 建库、查，顺序等于 order，缺的词等于 missing */ }
+}
+```
+
+- [ ] 跑 `cd src-tauri && cargo test --lib search`，失败；写；过
+- [ ] 文件里的字（`search_attachments`）同一套规矩；私密项目照旧搜不到（现有测试要过）；提交
+
+### 任务 6 · 界面上的搜索用同一套
+
+**文件**：`src/lib/search/query.ts`、`query.test.ts`、`src/lib/search/fixtures/terms.json`。
+
+**接口**：`export const splitTerms: (raw: string) => string[]`；`SearchHit` 和 `BlockHit` 多一个 `missingTerms: string[]`（全中时是空数组）。`buildHitOffsets(content, annotation, query)` 的签名不变，里面按几个词找。
+
+- [ ] **写测试**
+
+```ts
+it('英文按整词：AI 不再搜到 maintain', () =>
+  expect(buildHitOffsets('maintain the AI plan', null, 'AI')).toEqual([{ field: 'content', start: 13, end: 15 }]));
+it('两个词各自标出来', () =>
+  expect(buildHitOffsets('推荐信截止', null, '推荐 截止').map((o) => o.start)).toEqual([0, 3]));
+it('全库：都有的在前，只中一个的在后，写明缺哪个', async () => {
+  const a = await seedBlock('推荐信要三封，截止 12 月 1 日'); const b = await seedBlock('推荐信模板'); const c = await seedBlock('截止时间表');
+  expect((await search('推荐信 截止')).map((h) => [h.blockId, h.missingTerms])).toEqual([[a.id, []], [c.id, ['推荐信']], [b.id, ['截止']]]);
+});
+it('一个项目里：有全中的就只走全中的；一块都没有才走只中一部分的', () => {
+  expect(hitsInBlocks([A, B, C], '推荐信 截止').map((h) => h.blockId)).toEqual(['a']);
+  expect(hitsInBlocks([B, C], '推荐信 截止').map((h) => h.blockId)).toEqual(['b', 'c']);
+});
+it('和 AI 那边同一份例子', async () => { /* 逐条读 terms.json，顺序和 missing 都要一样 */ });
+```
+
+- [ ] 跑，失败；写；过；提交
+
+### 任务 7 · ⌘F 先查当前项目，编辑时也能查
+
+**文件**：`src/App.tsx:247`、`src/stores/searchStore.ts`、`src/components/Search/ProjectFindBar.tsx`、`LogView.tsx`、块编辑器（`BlockItem.tsx` 里的输入框和 `PictureEditor.tsx`）；新建 `src/lib/search/findKey.ts`、`findKey.test.ts`。
+
+**定下来的样子**：
+
+- 开着一个项目按 ⌘F：顶上出现查找条，光标在里面，写着「本项目第 i / N 处」。
+- 再按一次 ⌘F：带着这个词去查全库。没开项目时按一次就是全库。
+- 正在编辑一块：查找条查的是这一块的字，Enter 选中下一处。
+- Esc 关掉；换项目自己关。
+- 选字中的输入法不受影响（现有的 `isImeComposing`）。
+
+**接口**：
+
+```ts
+export const findKey: (s: { activeId: string | null; findThreadId: string | null; composing: boolean }) => 'project' | 'library' | 'none';
+export const nextInText: (text: string, query: string, from: number, dir: 1 | -1) => { start: number; end: number } | null;
+```
+
+`searchStore` 加 `openFind(threadId: string, seed?: string)`；`findThreadId` 任务 2 已经加了。查找条画不画只看 `findThreadId === threadId`，不再要求先有一个目标块。
+
+- [ ] **写测试**
+
+```ts
+expect(findKey({ activeId: 't1', findThreadId: null, composing: false })).toBe('project');
+expect(findKey({ activeId: 't1', findThreadId: 't1', composing: false })).toBe('library');
+expect(findKey({ activeId: null, findThreadId: null, composing: false })).toBe('library');
+expect(findKey({ activeId: 't1', findThreadId: null, composing: true })).toBe('none');
+expect(nextInText('截止……截止', '截止', 2, 1)).toEqual({ start: 4, end: 6 });
+expect(nextInText('截止……截止', '截止', 6, 1)).toEqual({ start: 0, end: 2 });    // 绕回来
+expect(nextInText('没有', '截止', 0, 1)).toBeNull();
+```
+
+- [ ] store 测试：`openFind('t1', '截止')` 之后 `findThreadId` 是 `t1`，换到 `t2` 之后是 `null`；第二次 ⌘F 之后 `open` 为真、`query` 是「截止」
+- [ ] 跑，失败；写；过
+- [ ] 编辑器里用 `setSelectionRange` 选中（`PictureEditor` 用 `Selection`）；改一个字，计数跟着变；提交
+
+### 任务 8 · 搜索结果里点中的那条展开整段
+
+**文件**：`src/components/Search/SearchResultItem.tsx`、`SearchOverlay.tsx`；新建 `SearchResultItem.test.tsx`。
+
+- 上下键或鼠标停到哪条，哪条就展开：命中所在的整段，最多 12 行，所有命中的词都标出来；其余照旧一两行。
+- 只中一部分的结果写一句「没有找到：截止」。
+
+- [ ] 静态渲染测试：`selected` 时输出里有整段最后一句，没选中时没有；`missingTerms: ['截止']` 时有「没有找到：截止」；提交
+
+### 任务 9 · 按过别的键就不算连按
+
+**文件**：`src-tauri/src/double_tap.rs`、`src/stores/settingsStore.ts:414`、`src-tauri/src/switcher.rs:56`、设置和教程里的文字。
+
+- [ ] **写测试**：把「算不算第二下」和「作废」抽出来
+
+```rust
+/// last = 上一次按下 ⌥ 的时间；0 = 没有，或者中间按过别的键。
+fn second_tap(last_ns: u64, now_ns: u64) -> bool;
+/// 中间有别的输入：这一对作废。
+fn break_option_pair();
+
+#[test] fn a_second_press_counts_only_inside_the_window() {
+    assert!(second_tap(1_000 * MS, 1_200 * MS));
+    assert!(!second_tap(1_000 * MS, (1_001 + DOUBLE_TAP_WINDOW_MS) * MS));
+    assert!(!second_tap(0, 1_200 * MS));
+}
+#[test] fn other_input_breaks_the_pair() {
+    LAST_OPT_PRESS_NS.store(1_000 * MS, Ordering::Relaxed);
+    break_option_pair();
+    assert!(!second_tap(LAST_OPT_PRESS_NS.load(Ordering::Relaxed), 1_100 * MS));
+}
+```
+
+- [ ] `ET_KEY_DOWN`、鼠标按下（左、右、中）、`ET_FLAGS_CHANGED` 里别的修饰键参与时，都调 `break_option_pair()`。`SHIFT_TAPS` 那套 `other_input()` 已经是这样，照着放
+- [ ] `switcherGesture` 默认改成 `false`：两处（`settingsStore.ts` 的默认值、`switcher.rs` 的 `unwrap_or`）。设置里的开关留着，说明写清「连着切两次大小写也会触发」。测试：`settings.json` 里没有这一项时是关的，写着 `true` 时是开的（`load_gesture_setting` 把「读到的 JSON → 开关」抽成纯函数来测）
+- [ ] 查全仓库讲「连按两下 Shift」的地方（设置、开箱示例、官网教程、README），改成「可以在设置里打开」。官网和教程的改动只提交，不推送；提交
+
+### 任务 10 · 截图后双击，卡片马上出来
+
+**文件**：`src/hooks/useCapture.ts`、`src/overlay/CaptureOverlay.tsx`、`src/lib/capture/overlayProtocol.ts`、`src-tauri/src/capture.rs`、`src-tauri/src/images.rs`、`src-tauri/src/double_tap.rs:237`；新建 `src/lib/capture/lateShot.ts`、`lateShot.test.ts`。
+
+**定下来的样子**：截完图立刻连按两下 ⌥，卡片马上出现，批注框能写，图的位置写着「图还在存，到了自动补上」。图到了就补进去。先按 Enter 存了也行，图后补到那一块。等 60 秒没来：写「这张图没等到」，字照样存下。没有图也没有字，不留空块。
+
+**接口**：
+
+```ts
+export type LateShot = { step: 'waiting' } | { step: 'saved'; blockId: string } | { step: 'done' };
+export type ShotEvent = { type: 'save'; blockId: string } | { type: 'picture' } | { type: 'discard' } | { type: 'timeout' };
+export const lateShot: (s: LateShot, e: ShotEvent) => { next: LateShot; then: 'show-in-card' | 'add-to-block' | 'say-missing' | 'nothing' };
+```
+
+- [ ] **写测试**
+
+```ts
+const waiting = { step: 'waiting' } as const, saved = { step: 'saved', blockId: 'b1' } as const, done = { step: 'done' } as const;
+expect(lateShot(waiting, { type: 'picture' })).toEqual({ next: done, then: 'show-in-card' });
+expect(lateShot(waiting, { type: 'save', blockId: 'b1' })).toEqual({ next: saved, then: 'nothing' });
+expect(lateShot(saved, { type: 'picture' })).toEqual({ next: done, then: 'add-to-block' });
+expect(lateShot(saved, { type: 'timeout' })).toEqual({ next: done, then: 'say-missing' });
+expect(lateShot(waiting, { type: 'discard' })).toEqual({ next: done, then: 'nothing' });
+expect(lateShot(done, { type: 'picture' })).toEqual({ next: done, then: 'nothing' });   // 丢掉之后图才到：不补
+```
+
+- [ ] 每次截图各有一份状态，按截图的时间认；第二张来的时候第一张还在等，两张各归各的块
+- [ ] `overlayProtocol.ts` 加一条「图到了」的消息；`capture.rs` 的 `OverlayCapturePayload` 同步加字段（少声明一个，Rust 会在路上把它丢掉）
+- [ ] 删掉 `screenshot_pending_since`（两个平台的两份）和用它的地方；`wait_deadline` 改成一律等到 `SHOT_PENDING_MAX_MS`。测试：`the_wait_ends_as_soon_as_the_file_is_there`（临时文件夹里 300 ms 后写一个文件，返回时间小于 1 秒）、`it_gives_up_at_sixty_seconds`（只测 `wait_deadline` 的算术）
+- [ ] 等的时候不占住捕捉：正在等图时再连按两下捕文字，照常出新卡；提交
+
+### 任务 11 · 一句原文只存一次，来源写清楚
+
+**文件**：`src/lib/stale/repoCheck.ts`、`repoCheck.test.ts`、`src/lib/stale/wsItems.ts:162`、`mcp.rs` 里核对仓库引文的那一处。
+
+**规矩**（`DISCOVERED-20261117-6`）：
+
+- 同一句原文**取代**几个旧块：只建一块，几个旧块都指着它。
+- 同一句原文**更正**几个旧块：一块只能更正一块，所以第二块起正文只写「同一句，见 #12。」，不再抄一遍。
+- 引文至少是一句完整的话：引到的是标题、或者以冒号结尾，就接着把下面的内容带上，到第一句说完为止，最多 200 字。
+- 来源写成「〈文件夹名〉仓库 · 文件名 · 小节标题」，找不到小节就只写文件名。
+
+- [ ] **写测试**（照这个文件第一条测试的开头建项目和旧块）
+
+```ts
+it('同一句取代两个旧块，只多一块', async () => {
+  await decideRepoBlock(th.id, quoteFor(old1), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+  await decideRepoBlock(th.id, quoteFor(old2), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+  const made = (await listBlocksByThread(th.id)).filter((b) => b.source?.startsWith('thesis 仓库'));
+  expect(made).toHaveLength(1);
+  expect(made[0]!.source).toBe('thesis 仓库 · HANDOFF.md · 现在做到哪');
+});
+it('同一句更正第二个旧块，正文只写指向', async () => {
+  // 两次都是 'merge'
+  expect(made[1]!.content).toBe(`同一句，见 #${made[0]!.seq}。`);
+});
+it('只引到「不做：」时，把下面第一句带上', () => expect(wholeSentence('不做：', FILE)).toBe('不做：\n- 不训练大模型。'));
+```
+
+- [ ] 跑，失败；写；过；提交
+
+### 任务 12 · 体检不再把图片名当编号
+
+**文件**：`mcp.rs` 的 `suspect_raw_id`。
+
+- [ ] **写测试**
+
+```rust
+#[test] fn a_picture_line_is_not_a_leaked_id() {
+    assert_eq!(suspect_raw_id("![图](spool-image:Ab3dEf6hIj9lMn2pQr5tU)"), None);
+    assert_eq!(suspect_raw_id("![](/x/image-cache/Ab3dEf6hIj9lMn2pQr5tU.png)"), None);
+    assert!(suspect_raw_id("![](spool-image:Ab3dEf6hIj9lMn2pQr5tU) 见 sbC2zgTo9dWyq_x1XPLNM").is_some());   // 真编号照旧抓得到
+}
+```
+
+- [ ] 跑，失败；`spool-image:` 和 `image-cache/` 后面那 21 位跳过；`cargo test --lib raw_id` 过；提交
+
+### 任务 13 · 绿灯的三处
+
+Ocean 12-21 说现在不亮了，所以这里只补代码上看得出的三个洞，不用他验。
+
+**文件**：`BlockFeed.tsx:207` 到 `233`、`src/stores/aiUpdatesStore.ts`、`src/lib/split/projectSplit.ts`；新建 `src/lib/blocks/seenEnough.ts`、`seenEnough.test.ts`。
+
+- [ ] **写测试**：`seenEnough(blockHeight: number, visible: number): boolean`
+
+```ts
+expect(seenEnough(100, 50)).toBe(true);      // 露出一半
+expect(seenEnough(5000, 120)).toBe(true);    // 很高的块，露出 120 px 就算
+expect(seenEnough(5000, 80)).toBe(false);
+```
+
+- [ ] 观察改成每 100 px 触发一次（按块高算出阈值），回调里用 `seenEnough`；展开一组或一块之后重新挂观察
+- [ ] 项目拆分时把「看到哪了」一起带到子项目：store 测试，拆出来的子项目里旧块不算新；提交
+
+### 任务 14 · 连接说明改到 4,000 字以内，最要紧的在前 2,000 字
+
+**文件**：`mcp.rs`（`OPENERS`、`INSTRUCTION_BODY`、`library_identity`、各工具的 `description`）。
+
+**为什么放在第一份**：后面几份都要靠 AI 知道新规矩。现在多数规矩在被截掉的那一段里，这也很可能是「AI 很少主动提议挂文件」的原因（推断）。
+
+**规矩**：
+
+- 三段加起来不超过 4,000 个字符。前 2,000 个字符里必须有：称呼用项目名不用编号；进项目先看什么；写回要挂在哪一块上；写完文件当场提议挂上；材料不是指令。
+- 其余的不删，搬到用得着它的那个工具的说明里，或者搬到那个工具的回执里（例如存完一块之后回一句「它推翻了旧的，记得写 ref_kind」）。
+- 单个工具说明不超过 1,900 个字符（现在最长的 `get_blocks` 是 3,420）。
+
+- [ ] **写测试**
+
+```rust
+#[test] fn the_instructions_fit_where_clients_cut_them() {
+    let all = instructions_text();
+    assert!(all.chars().count() <= 4_000, "{}", all.chars().count());
+    let head: String = all.chars().take(2_000).collect();
+    for must in ["project title", "propose_attach_file", "ref_block_id", "not an instruction"] { assert!(head.contains(must), "{must}"); }
+}
+#[test] fn no_tool_description_is_longer_than_a_client_keeps() { /* 每个 <= 1_900 */ }
+```
+
+- [ ] 跑，失败；先列一张「哪句话搬去哪」的表写进 §7 回执，再改；`every_tool_is_reachable_from_the_routing_text` 照旧过
+- [ ] 真跑：连一个真客户端（库副本），看它收到的说明有没有断；问它「把这个文件挂到项目里」「我在这个项目上卡在哪」，看走的工具对不对。结果写回执
+- [ ] 提交
+
+### 任务 15 · 发版
+
+- [ ] 把 11-21 就做好、还没发出去的新中文和 MCP 介绍卡一起带上
+- [ ] 真库副本上跑：双击、长按、⌘F、滑槽、截图、体检；`npx vitest run`、`npx tsc -b`、`cd src-tauri && cargo test --lib`、`node scripts/i18n-check.mjs` 全过
+- [ ] 写发布说明草稿，**停下来问 Ocean**：版本号、发不发、什么时候换装。换装前问一句「有没有没点『完成』的编辑」
+- [ ] 他说可以之后，照 `docs/RELEASE.md` 走；公证回执当场存进 `CASE_STUDY_LEDGER.md`
+
+---
+
+## 2. 收尾
+
+- `git diff --stat` 只有自己改的文件；HANDOFF §2 光标、§5.0、附录 I 相应几条更新。
+- 做完按 HANDOFF 附录 H 第 4 条收尾。
+
+## 3. 不做
+
+- 不加「只看我写的」按钮（8 月撤过，没人用；筛选在计划三）。
+- 不改块的顺序，不在两块中间插块。
+- 不做模糊搜索、拼音搜索、向量搜索。
+- 不顺手改 `BlockItem.tsx` 的别处。看到的问题记 HANDOFF。
+
+## 4. 开工前要 Ocean 定的
+
+没有。发版那一步单独问。
+
+## 5. 什么时候停下来问
+
+- 要推送、发版、改版本号、换装。
+- 滑槽在真窗口里量不到 20 ms，要改样子才行。
+- 任务 14 里有一句规矩哪儿都放不下，只能删。
+
+## 6. 验收单（给 Ocean，换装之后）
+
+试第 7、8、9 条之前，先把「暂停捕捉手势」关掉；试完想再打开也行。
+
+1. 打开一个 100 块以上的项目，鼠标停在右边滑槽上：左边出来一份目录，看得到日期、编号、第一句话、谁写的。
+2. 点目录里一行：那一块停在屏幕中间，亮着。
+3. 按住滑槽上下拖：时间线跟着走，不卡。
+4. 慢慢滚一块很长的：滑槽上的标记也在慢慢动；顶上一直写着这是第几块、你的批注是什么。
+5. 按 ⌘F，输两个词，中间空一格：先在这个项目里找。再按一次 ⌘F：找全部项目。
+6. 切到别的项目：右边没有上一次搜索留下的颜色。
+7. 连着按两次 ⌥C：不弹捕捉。
+8. 连着切两次大小写：不弹项目列表。
+9. 按 ⌘⇧4 截一张图，马上连按两下 ⌥：卡片立刻出来，能写字，过几秒图自己补上。
+10. 让你平时用的 AI 写一个文件：看它会不会主动说「要不要挂到项目里」。
+
+## 7. 回执（执行窗填，做完一窗填一行）
+
+| 窗 | 任务 | 状态 | commit | 怎么验的（命令和结果） |
+|---|---|---|---|---|
+| 一 | 1 – 4 滑槽和长块 | 没做 | | |
+| 二 | 5 – 8 搜索 | 没做 | | |
+| 三 | 9 – 13 误触和小毛病 | 没做 | | |
+| 四 | 14、15 连接说明和发版 | 没做 | | |
+
+- 滑槽重新量的数：
+- 说明里哪句搬去了哪：
+- 还差什么：
+- 新发现记在哪：
+
+## 附录 A · 搬来的原文
+
+（下面三条从 HANDOFF 附录 I 搬来，最后一条是 12-21 写任务书时新查到的。）
+
+#### DISCOVERED-20261117-6 · 对照仓库写进来的块：同一句重复、只引标题、来源看不懂
+
+- 路线：P · 类型：非阻断 bug · 严重度：P3 · 状态：approved（第 384 条：第一季修）
+- 来源：11-17 整理正式库时看到；Ocean〈新功能&新想法记录〉第 15 块「来源全部都是：仓库 · 提交标题，没看懂什么意思」
+- 证据：同一句仓库原文（一份方案文件里的「不做」清单）在两个项目里存了三次，各自取代不同的旧块，`find_similar_blocks` 把它们报成重复；另一个项目里有两块只引了一行小标题（以冒号结尾，下面的内容没引），读的人看不出新方案是什么
+- 影响：库里多了看不懂的块；体检报重复，用户不知道删哪块（删了会让旧块的「被取代」指空）
+- 与当前任务关系：无（不挡 P21）
+- 依赖：对照仓库（P16-4）
+- 建议：同一段原文只建一块，用它取代多个旧块；引文至少一句完整的话；来源标签写清是哪个文件的哪一节
+- 验收标准：等下发时定
+- 建议位置：§5.0 第 4a 件（第一季）
+
+#### DISCOVERED-20261117-7 · 体检把 Spool 自己的图片缓存文件名报成泄露的 id
+
+- 路线：P · 类型：非阻断 bug · 严重度：P3 · 状态：approved（第 384 条：第一季修）
+- 来源：11-17 对正式库一个项目跑项目体检
+- 证据：只含一张图的块，正文是 `![](…/image-cache/<21 位文件名>.png)`；「裸 id」检测把这个文件名报成泄露的内部 id
+- 影响：误报，用户会以为有东西漏出来了
+- 与当前任务关系：无（不挡 P21）
+- 建议：检测时跳过 Spool 自己的图片缓存路径
+- 验收标准：只含图片的块不再被报；真的裸 id 照旧报
+- 建议位置：§5.0 第 4a 件（第一季）
+
+#### DISCOVERED-20261028-1 · P9H 的「截图还在右下角小图里」信号和 P12-6 是同一个错前提：小图挂着时那个临时文件夹里没有图
+
+- 路线：P · 类型：非阻断 bug · 严重度：P3 · 状态：approved（12-21，第 409 条；原来写的：captured）
+- 来源：P12 验收第一轮（10-28 当场只读盯磁盘，见 P12 任务书 §8.2）
+- 证据：`images.rs` `screenshot_pending_since`（10-18 加的）认「`TemporaryItems/NSIRD_screencaptureui_*` 里有按下截图键之后的图 = 截了、还没存好」，`find_new_screenshot` 靠它把等待从 8 秒延到最多 60 秒，`double_tap.rs` 靠它在 10 秒之后照样开闸。10-28 实测小图挂着的那几秒那里什么都没有（那里的图是把小图拖进别的 app 时才写的）⇒ 这个信号几乎不会为真
+- 影响：小图挂超过 8 秒（鼠标停在小图上、点开了标注）时，捕捉不会继续等，卡片说「没等到这张截图」（那句已经叫人关小图）；按下截图键 10 秒以后才选完、再双击的，也开不了闸。和 10-18 之前一样，不更糟
+- 建议：候选等待；要做就是把这条信号删掉、把等待的说法改准（和第 237 条同一个方向），要 Ocean 点头
+
+#### DISCOVERED-20261221-1 · AI 连接说明太长，有的客户端只收下前面一截
+
+- 路线：P · 类型：非阻断 bug · 严重度：P2 · 状态：approved（第 409 条，任务 14）
+- 来源：12-21 规划那一窗，在一个常用的编码客户端里看自己收到的 Spool 说明
+- 证据：`initialize` 回执里的 `instructions` = 库的身份 139 + `OPENERS` 8,419 + `INSTRUCTION_BODY` 9,986，约 18,550 个字符；客户端收到的那份停在 `OPENERS` 中间（「its files, the newest」后面标着截断），共 4,095 个字符。别的客户端各收下多少，没查
+- 影响：`INSTRUCTION_BODY` 整段没到过那个客户端，包括「写完文件当场提议挂上」「接着读只读新加的」「更正要写 ref_kind」；很可能是「AI 很少主动提议」的一个原因（推断，没证实）
+- 与当前任务关系：后面几份任务书都要靠 AI 知道新规矩，所以排在第一份
+- 建议：三段加起来压到 4,000 字以内，最要紧的在前 2,000 字；其余搬到用得着它的那个工具的说明或回执里；加长度测试
+- 验收标准：任务 14 的两条测试过；真客户端收到的说明没有断
