@@ -621,6 +621,8 @@ const EN: Record<string, string> = {
   // 都没有的时候（只有附件、或者刚建出来）。
   '你': 'You',
   '（这个块没有文字）': '(no text in this block)',
+  // 长块读到中间，时间线顶上那一行（编号和批注）的提示。
+  '回到这一块的开头': 'Back to the start of this block',
   // V3 二轮 (Ocean 2026-08-25 验收) — the block editing panel.
   '正在编辑这个块 · 按 Esc 丢弃': 'Editing this block · Esc to discard',
   // P9D-1: the panel reopened on text that was never saved (Spool quit before 完成).

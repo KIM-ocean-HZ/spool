@@ -15,6 +15,7 @@ import ProjectFindBar from '../Search/ProjectFindBar';
 import BlockFeed from './BlockFeed';
 import Composer from './Composer';
 import MergeToolbar from './MergeToolbar';
+import ReadingHeader from './ReadingHeader';
 import ScaleRail from './ScaleRail';
 
 interface Props {
@@ -207,6 +208,9 @@ export default function LogView({ threadId }: Props) {
           dim hit earlier in this batch. ⛔ Do not move ScaleRail back inside. */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div ref={scrollRef} className="no-native-scrollbar flex-1 overflow-y-auto">
+          {/* P32: the number and note of a long block whose head has scrolled off. Inside the
+            scroll container, unlike the rail, so the wheel still works on top of it. */}
+          <ReadingHeader scrollRef={scrollRef} threadId={threadId} />
           {/* scrollRef is forwarded so BlockFeed's §20.1 drag-marquee selection can
             auto-scroll near the top/bottom edges and resolve block positions against
             the same scroll container. */}
