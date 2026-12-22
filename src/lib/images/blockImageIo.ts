@@ -59,11 +59,6 @@ export const imageFull = (id: string): Promise<string> => invoke<string>('block_
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|tiff?|heic)$/i;
 export const isImagePath = (path: string): boolean => IMAGE_EXT.test(path);
 
-/** How long a capture waits for a ⌘⇧4 screenshot to be written (the floating thumbnail holds
- *  it back about five seconds). The least it waits: while the picture is still in the thumbnail
- *  Rust keeps waiting, up to a minute (images.rs `find_new_screenshot`). */
-export const SHOT_WAIT_MS = 8_000;
-
 /** 2026-10-18 — a ⌘C pressed after a screenshot chord: did it bring anything new to the clipboard?
  *  false = it did not, and the screenshot is what to capture. Any failure or a slow clipboard
  *  answers true, which is the behaviour from before (the clipboard wins). */
@@ -73,10 +68,11 @@ export const clipboardChangedSinceShot = (): Promise<boolean> =>
     new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1_500)),
   ]);
 
-/** The screenshot taken at `sinceMs`, once it is a file; null = none came in time.
+/** The screenshot taken at `sinceMs`, once it is a file (the floating thumbnail holds it back about five
+ *  seconds); null = none came within a minute (images.rs `find_new_screenshot`).
  *  Rejects with 'denied' when the Desktop permission was refused. */
-export const findNewScreenshot = (sinceMs: number, timeoutMs = SHOT_WAIT_MS): Promise<string | null> =>
-  invoke<string | null>('find_new_screenshot', { sinceMs, timeoutMs });
+export const findNewScreenshot = (sinceMs: number): Promise<string | null> =>
+  invoke<string | null>('find_new_screenshot', { sinceMs });
 
 export const screenshotGoesToClipboard = (): Promise<boolean> =>
   invoke<boolean>('screenshot_goes_to_clipboard').catch(() => false);

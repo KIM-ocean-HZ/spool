@@ -429,6 +429,7 @@ pub fn run() {
             capture::show_capture_overlay,
             capture::show_undo_overlay,
             capture::update_overlay_source,
+            capture::update_overlay_shot,
             capture::show_capture_notice,
             capture::set_shortcuts,
             capture::set_shortcut_recording,

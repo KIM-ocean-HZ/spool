@@ -1818,10 +1818,8 @@ const EN: Record<string, string> = {
   '无法保存图片：{msg}': 'The image could not be stored: {msg}',
   '移除这一项': 'Remove this one',
   '一张图片（{w}×{h}）': 'An image ({w}×{h})',
-  '正在等待截图保存…角落里的缩略图消失后就会显示': 'Waiting for the screenshot to be saved… it appears once the thumbnail in the corner goes away',
-  '正在等待截图保存…角落里的缩略图消失后就会显示。想跳过等待，可在 ⌘⇧5 的「选项」中关闭「显示浮动缩略图」':
-    'Waiting for the screenshot to be saved… it appears once the thumbnail in the corner goes away. To skip the wait, turn off “Show Floating Thumbnail” under Options in ⌘⇧5',
-  '没有收到截图——等角落里的缩略图消失后，再连按两下 ⌥；或者在 ⌘⇧5 的「选项」中关闭「显示浮动缩略图」': 'The screenshot did not arrive — wait for the thumbnail in the corner to go away, then double-tap ⌥ again; or turn off “Show Floating Thumbnail” under Options in ⌘⇧5',
+  '图还在存，到了自动补上': 'The screenshot is still being saved — it will be added automatically',
+  '这张图没等到': 'The screenshot never arrived',
   'Spool 无法读取桌面上的截图——请在「系统设置」→「隐私与安全性」→「文件和文件夹」中为 Spool 开启「桌面文件夹」': 'Spool cannot read screenshots on the Desktop — turn on “Desktop Folder” for Spool in System Settings → Privacy & Security → Files and Folders',
   '这一版漏掉了数字或日期，不能存入资料库——请先使用上方的「补回」。':
     'This version has dropped a number or a date, so it may not enter your library \u2014 use \u201cAdd back\u201d above first.',

@@ -1166,6 +1166,10 @@ pub struct OverlayCapturePayload {
     /// （Ocean 10-08 验收时就是这么看到 `![](spool-image:…)` 的）。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image: Option<OverlayCaptureImage>,
+    /// P32 任务 10: the card is up before its screenshot is — the wall ms of the chord, which is how
+    /// the two sides name this one (`update_overlay_shot` brings the picture). ⚠️ Same trap as above.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shot_at: Option<u64>,
 }
 
 /// Mirrors `CaptureOverlayPayload.image` in overlayProtocol.ts.
@@ -1379,7 +1383,8 @@ static ACTIVATE_ON_SHOWN: AtomicBool = AtomicBool::new(false);
 // Every platform — the Windows branch of on_overlay_shown claims it too.
 static CARD_CLAIMS_UNDO: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-// P9F F4: whether the capture card on screen is the long-press one (`note_mode`). Set by every
+// P9F F4: whether the capture card on screen is the long-press one (`note_mode`) — or, P32 任务 10,
+// one still waiting for its screenshot: neither has saved anything yet. Set by every
 // show_capture_overlay, read by on_overlay_shown's late claim.
 static NOTE_CARD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -1701,7 +1706,7 @@ pub fn show_capture_overlay<R: Runtime>(
     };
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     let will_activate = false;
-    let note_mode = payload.note_mode;
+    let note_mode = payload.note_mode || payload.shot_at.is_some();
     NOTE_CARD.store(note_mode, std::sync::atomic::Ordering::SeqCst);
     let payload = serde_json::to_value(payload).map_err(|e| e.to_string())?;
     let (origin_x, origin_y) = send_overlay_show(&app, "show", payload, will_activate)?;
@@ -1939,6 +1944,14 @@ pub fn update_overlay_source(block_id: String, source: String) -> Result<(), Str
     Ok(())
 }
 
+// P32 任务 10: the picture a card was waiting for — stored by the main window, or not coming. Passed on
+// as it is: both ends are ours (overlayProtocol.ts `OverlayShotUpdate`).
+#[tauri::command]
+pub fn update_overlay_shot(payload: serde_json::Value) -> Result<(), String> {
+    crate::overlay::send(&serde_json::json!({ "t": "shot", "payload": payload }));
+    Ok(())
+}
+
 // Show a failure notice in the overlay (clipboard empty / no capture target / generic
 // error). Routing failure feedback through the overlay — not the main window — is what
 // makes capture reliable even when the main window is hidden, which is the dominant
@@ -1946,7 +1959,7 @@ pub fn update_overlay_source(block_id: String, source: String) -> Result<(), Str
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OverlayNoticePayload {
-    pub kind: String, // "empty" | "no-target" | "error"
+    pub kind: String, // "empty" | "no-target" | "error" | "late-shot"
     pub msg: Option<String>,
 }
 
@@ -2236,20 +2249,22 @@ mod tests {
         let sent = serde_json::json!({
             "blockId": "b", "threadId": "t", "workspaceId": "w", "workspaceTitle": "W",
             "threadTitle": "T", "preview": "一张图片（4×3）", "fullContent": "![](spool-image:i1)",
-            "source": null, "prevSourceApp": null, "copyId": "c1",
+            "source": null, "prevSourceApp": null, "copyId": "c1", "shotAt": 1_800_000_000_123_u64,
             "image": { "thumb": "data:image/png;base64,AA==", "count": 1, "captionFor": "i1" }
         });
         let payload: OverlayCapturePayload = serde_json::from_value(sent.clone()).unwrap();
         let back = serde_json::to_value(payload).unwrap();
         assert_eq!(back["image"], sent["image"]);
         assert_eq!(back["copyId"], sent["copyId"]);
-        // A text capture has no `image` and sends none.
+        assert_eq!(back["shotAt"], sent["shotAt"]);
+        // A text capture has no `image` (or screenshot on its way) and sends none.
         let text: OverlayCapturePayload = serde_json::from_value(serde_json::json!({
             "blockId": "b", "threadId": "t", "workspaceId": "w", "workspaceTitle": "W",
             "threadTitle": "T", "preview": "p", "fullContent": "p", "source": null, "prevSourceApp": null
         }))
         .unwrap();
-        assert!(serde_json::to_value(text).unwrap().get("image").is_none());
+        let text = serde_json::to_value(text).unwrap();
+        assert!(text.get("image").is_none() && text.get("shotAt").is_none());
     }
 
     // 2026-10-18 (〈HAI- Lecture5〉): what System Events prints for `{name, unix id}`.

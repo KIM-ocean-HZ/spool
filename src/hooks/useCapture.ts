@@ -34,6 +34,7 @@ import { getCaptureTargetThread } from '@/lib/db/threads';
 import { useBlocksStore } from '@/stores/blocksStore';
 import { useBreakStore } from '@/stores/breakStore';
 import { buildPreview, useCaptureStore } from '@/stores/captureStore';
+import { expectPicture, onLateShotAction, sameShotAgain, shotProblem } from '@/stores/lateShots';
 import { useThreadsStore } from '@/stores/threadsStore';
 import { toast } from '@/stores/toastStore';
 import { buildCaptureUndo, useUndoStore } from '@/stores/undoStore';
@@ -51,6 +52,8 @@ const FRONTMOST_HOT_PATH_MS = 80;
 // two sequential osascript calls (frontmost process, then browser tab title).
 const FRONTMOST_BACKFILL_MS = 2200;
 const CLIPBOARD_RETRY_DELAYS_MS = [120, 240]; // up to 3 attempts total
+// P32 任务 10: how long a double-tap looks for a screenshot's file before the card comes up without it.
+const SHOT_READY_MS = 150;
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -91,6 +94,49 @@ const tooMuchText = (n: number): string =>
 const showNoticeInOverlay = (payload: OverlayNotice): void => {
   void invoke(SHOW_OVERLAY_NOTICE_COMMAND, { payload }).catch((e) => {
     console.error('[capture] show_capture_notice failed', e, 'notice was:', payload);
+  });
+};
+
+/** P32 任务 10: the capture card for a screenshot whose file is not there yet (the floating thumbnail holds
+ *  it back). The picture follows on its own — stores/lateShots.ts. */
+const showWaitingCard = async (
+  atMs: number,
+  picture: Promise<string | null>,
+  frontmost: Promise<ForegroundApp | null>,
+): Promise<void> => {
+  const target = await getCaptureTargetThread();
+  if (!target) {
+    showNoticeInOverlay({ kind: 'no-target' });
+    return;
+  }
+  const ws = useWorkspacesStore.getState().workspaces.find((w) => w.id === target.workspaceId);
+  const hot = await Promise.race([frontmost, sleep(FRONTMOST_HOT_PATH_MS).then(() => null)]);
+  const payload: CaptureOverlayPayload = {
+    blockId: '', // nothing is stored yet
+    threadId: target.id,
+    workspaceId: target.workspaceId,
+    workspaceTitle: ws?.title.trim() || t('收件箱'),
+    threadTitle: target.title.trim() || t('无标题'),
+    preview: '',
+    fullContent: '',
+    source: null,
+    prevSourceApp: hot?.app ?? null,
+    shotAt: atMs,
+  };
+  let cardUp = true;
+  await invoke(SHOW_OVERLAY_COMMAND, { payload }).catch((e) => {
+    console.error('[capture] show_capture_overlay failed', e);
+    cardUp = false;
+  });
+  expectPicture({
+    atMs,
+    threadId: target.id,
+    cardUp,
+    picture,
+    source: Promise.race([
+      frontmost.then((f) => f?.source ?? null),
+      sleep(FRONTMOST_BACKFILL_MS).then(() => null),
+    ]),
   });
 };
 
@@ -193,6 +239,14 @@ const applyOverlayAction = (action: OverlayAction): void => {
         });
       })();
     }
+    return;
+  }
+  if (action.kind === 'late-shot') {
+    onLateShotAction(action);
+    return;
+  }
+  if (action.kind === 'notice-again') {
+    showNoticeInOverlay(action.notice);
     return;
   }
   if (action.kind === 'undo') {
@@ -315,7 +369,8 @@ export function useCapture(): void {
         const frontmostPromise: Promise<ForegroundApp | null> = readForegroundApp();
         try {
           // ⭐ P7-7（Ocean 2026-09-30 §9.2 第 11 条：截完图直接双击 ⌥ 就能捕到）—— 一张图片也能捕。
-          //   · ⌘⇧4 / ⌘⇧3（存成文件）：等那张截图写出来（右下角缩略图挂着时大约 5 秒），读它。
+          //   · ⌘⇧4 / ⌘⇧3（存成文件）：那张截图已经写出来了就读它；还没有（右下角缩略图挂着时大约 5 秒），
+          //     卡片先出来，图后补（P32 任务 10）。
           //   · ⌃⌘⇧4 这类进剪贴板的截图：先拿剪贴板里的图 —— 剪贴板上要是还有字，那是更早的事。
           //   · 别的（⌘C 打开的闸）：照旧先拿字；没有字、剪贴板里是图片，才捕这张图。
           // 2026-10-18：截图之后又按了 ⌘C —— 那下 ⌘C 带来了新东西才捕字（shot.ts）。
@@ -330,19 +385,18 @@ export function useCapture(): void {
           let text = pictureFirst || shotToFile || copiedFiles.length > 0 ? '' : await readClipboardWithRetry();
           let image: ImageSource | null = copiedFiles.length > 0 ? { kind: 'paths', paths: copiedFiles } : null;
           if (shotToFile) {
-            showNoticeInOverlay({ kind: 'shot-waiting' });
+            if (sameShotAgain(shot.atMs)) return;
+            const looking = findNewScreenshot(shot.atMs);
             let path: string | null;
             try {
-              path = await findNewScreenshot(shot.atMs);
+              path = await Promise.race([looking, sleep(SHOT_READY_MS).then(() => null)]);
             } catch (err) {
-              const denied = String(err) === 'denied';
-              showNoticeInOverlay(
-                denied ? { kind: 'shot-denied' } : { kind: 'error', msg: t('捕捉失败：{msg}', { msg: String(err) }) },
-              );
+              showNoticeInOverlay({ kind: 'error', msg: shotProblem(err) });
               return;
             }
             if (!path) {
-              showNoticeInOverlay({ kind: 'shot-missing' });
+              await showWaitingCard(shot.atMs, looking, frontmostPromise);
+              tlog('waiting card shown', t0);
               return;
             }
             image = { kind: 'paths', paths: [path] };

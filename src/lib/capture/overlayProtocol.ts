@@ -19,6 +19,9 @@ export const OVERLAY_SHOW_EVENT = 'overlay:show';
 export const OVERLAY_ACTION_EVENT = 'overlay:action';
 export const OVERLAY_SOURCE_UPDATE_EVENT = 'overlay:source-update';
 export const OVERLAY_NOTICE_EVENT = 'overlay:notice';
+// P32 任务 10: the picture a card was waiting for (`shotAt`) is stored, or is not coming. Carries
+// OverlayShotUpdate.
+export const OVERLAY_SHOT_EVENT = 'overlay:shot';
 // v2.9 §9.13: Rust emits this (from the mouse-down event tap) when the user clicks
 // outside the capture toast, so the overlay dismisses itself and lets work continue.
 export const OVERLAY_DISMISS_EVENT = 'overlay:dismiss';
@@ -52,6 +55,7 @@ export const SHOW_OVERLAY_COMMAND = 'show_capture_overlay';
 export const HIDE_OVERLAY_COMMAND = 'hide_capture_overlay';
 export const RESIZE_OVERLAY_COMMAND = 'resize_capture_overlay';
 export const UPDATE_OVERLAY_SOURCE_COMMAND = 'update_overlay_source';
+export const UPDATE_OVERLAY_SHOT_COMMAND = 'update_overlay_shot';
 export const SHOW_OVERLAY_NOTICE_COMMAND = 'show_capture_notice';
 export const SHOW_UNDO_OVERLAY_COMMAND = 'show_undo_overlay';
 export const SHOW_BREAK_OVERLAY_COMMAND = 'show_break_reminder';
@@ -153,11 +157,22 @@ export interface CaptureOverlayPayload {
    *  is the block's annotation either way. ⚠️ capture.rs `OverlayCapturePayload` must declare
    *  every field here, or Rust drops it on the way to the overlay. */
   image?: { thumb: string | null; count: number; captionFor: string | null };
+  /** P32 任务 10: the card is up before its screenshot is — nothing is saved yet (`blockId` is ''). The
+   *  moment of the chord, which is how both sides name it; gone once the picture is on the card. */
+  shotAt?: number;
 }
 
 export interface OverlaySourceUpdate {
   blockId: string;
   source: string;
+}
+
+/** P32 任务 10: one of the two — what the card needs to become an ordinary picture card, or what to say
+ *  where the picture would have been. */
+export interface OverlayShotUpdate {
+  atMs: number;
+  stored?: Pick<CaptureOverlayPayload, 'blockId' | 'preview' | 'fullContent' | 'source' | 'image'>;
+  problem?: string;
 }
 
 // Failure feedback shown in the overlay (so the user sees it even when the main
@@ -176,11 +191,11 @@ export interface OverlayReview {
   actions: number;
 }
 
-// P7-7: 'shot-waiting' = a ⌘⇧4 screenshot is not written yet (the floating thumbnail holds
-// it back); the capture card replaces this notice when it arrives. 'shot-missing' = it never
-// came; 'shot-denied' = the Desktop permission was refused.
+// P32 任务 10: 'late-shot' = something about a screenshot whose card is already gone (it never came, it
+// could not be stored). It can turn up a minute later, over another card being written on — so unlike
+// the others it waits for that one to finish.
 export interface OverlayNotice {
-  kind: 'empty' | 'no-target' | 'error' | 'shot-waiting' | 'shot-missing' | 'shot-denied';
+  kind: 'empty' | 'no-target' | 'error' | 'late-shot';
   msg?: string;
 }
 
@@ -227,6 +242,19 @@ export type OverlayAction =
   // 这一条只是让主窗把它并进自己的 store —— 和 'redirect' 里的 newBlock 同一个道理。
   // P3-4: `copyId` only when the body still came from the copy — main backfills the source.
   | { kind: 'note-created'; block: Block; threadId: string; copyId?: string }
+  // P32 任务 10: from a card whose screenshot is still on its way — its project or pin was changed, it
+  // closed (with what was written on it), or the capture was thrown away. ⚠️ The other way round from
+  // everything else here: nothing is in the library yet, and it is main that stores it (stores/lateShots.ts).
+  | {
+      kind: 'late-shot';
+      event: 'changed' | 'closed' | 'discarded';
+      atMs: number;
+      threadId: string;
+      pinned: boolean;
+      note: string;
+    }
+  // …and a 'late-shot' notice that came while another card was being written on, now that it has gone.
+  | { kind: 'notice-again'; notice: OverlayNotice }
   // 休息提醒 (2026-08-22): the user clicked the break card. Main brings its window up and
   // puts the lock on — in that order, so the five minutes start where the user can see them.
   | { kind: 'break-open' }

@@ -6,7 +6,9 @@ import {
   OVERLAY_BREAK_EVENT,
   OVERLAY_LANGUAGE_EVENT,
   OVERLAY_SCHEME_EVENT,
+  OVERLAY_SHOT_EVENT,
   OVERLAY_THEME_EVENT,
+  UPDATE_OVERLAY_SHOT_COMMAND,
 } from './overlayProtocol';
 
 // 情人节限定版 (2026-08-19). The 经典-toast-in-a-情人节-build bug (Ocean:「捕捉浮窗仍然是
@@ -19,10 +21,9 @@ import {
 // halves of the wire are still called the same thing, and the theme is still pushed in the SAME
 // handler as the language. Deleting either emit — or renaming one side — turns the toast 经典
 // again with nothing else going red.
-const overlayRs = readFileSync(
-  fileURLToPath(new URL('../../../src-tauri/src/overlay.rs', import.meta.url)),
-  'utf8',
-);
+const rust = (file: string) =>
+  readFileSync(fileURLToPath(new URL(`../../../src-tauri/src/${file}`, import.meta.url)), 'utf8');
+const overlayRs = rust('overlay.rs');
 
 describe('overlay wire protocol ↔ overlay.rs', () => {
   it('names the same events on both sides', () => {
@@ -62,5 +63,17 @@ describe('overlay wire protocol ↔ overlay.rs', () => {
     expect(handlers![1]).toContain(FIX_CARD_COMMAND);
     expect(overlayRs).toContain(`fn ${FIX_CARD_COMMAND}(fixed: bool)`);
     expect(overlayRs).toContain('"fixed" => crate::capture::on_overlay_fixed(');
+  });
+
+  // P32-10 (2026-12-22). The card that waits for its screenshot is told how that ended by the main
+  // window, through Rust. A name that no longer matches fails into a console.warn, and the card says
+  // 「图还在存」 for ever while the picture is already in the project.
+  it('carries the late screenshot from the main window to the card', () => {
+    const handlers = /generate_handler!\[([\s\S]*?)\]/.exec(rust('lib.rs'));
+    expect(handlers![1]).toContain(`capture::${UPDATE_OVERLAY_SHOT_COMMAND},`);
+    expect(rust('capture.rs')).toMatch(
+      new RegExp(`fn ${UPDATE_OVERLAY_SHOT_COMMAND}\\(payload: [\\s\\S]{0,120}"t": "shot", "payload": payload`),
+    );
+    expect(overlayRs).toMatch(new RegExp(`"shot" => \\{[\\s\\S]{0,200}"${OVERLAY_SHOT_EVENT}"`));
   });
 });

@@ -213,36 +213,33 @@ fn wall_ms() -> u64 {
 // SHOT_LINGER_MS of the chord, and only once the file has landed: the floating thumbnail holds
 // it back ~5 s, and the overlay already tells the user to wait for the thumbnail to go.
 // ⭐ 2026-10-18: ⌘⇧3/4 too (their picture is taken when the selection is done, not at the chord —
-// a careful selection plus the thumbnail's 5 s is already most of the 10 s), and a picture still
-// sitting in the thumbnail (images.rs `screenshot_pending_since`) counts as well as a landed one.
+// a careful selection plus the thumbnail's 5 s is already most of the 10 s). P32 任务 10: there is no
+// asking whether one is still in the thumbnail — it is on no disk then — so past the 10 s only a file
+// that has landed counts.
 const SHOT_LINGER_MS: u64 = 5 * 60_000;
 
 /// The question above, given when the newest screenshot since the chord landed (`landed_ms`,
-/// None = none yet) and whether one is in the thumbnail now. All wall-clock ms.
+/// None = none yet). All wall-clock ms.
 fn late_shot_opens(
     kind: Option<ShotKind>,
     chord_ms: u64,
     landed_ms: Option<u64>,
-    pending: bool,
     now_ms: u64,
     window_ms: u64,
 ) -> bool {
     matches!(kind, Some(ShotKind::File | ShotKind::Toolbar))
         && now_ms.saturating_sub(chord_ms) <= SHOT_LINGER_MS
-        && (pending || landed_ms.is_some_and(|at| now_ms.saturating_sub(at) <= window_ms))
+        && landed_ms.is_some_and(|at| now_ms.saturating_sub(at) <= window_ms)
 }
 
-/// Look at the screenshot folders from inside the tap — on a helper thread, given at most 300 ms:
+/// Look at the screenshot folder from inside the tap — on a helper thread, given at most 300 ms:
 /// the tap is in the path of every key on the machine and macOS switches off a tap that stalls.
-fn late_shot_seen(chord_ms: u64) -> (Option<u64>, bool) {
+fn late_shot_seen(chord_ms: u64) -> Option<u64> {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
-        let _ = tx.send((
-            crate::images::screenshot_landed_since(chord_ms),
-            crate::images::screenshot_pending_since(chord_ms),
-        ));
+        let _ = tx.send(crate::images::screenshot_landed_since(chord_ms));
     });
-    rx.recv_timeout(std::time::Duration::from_millis(300)).unwrap_or((None, false))
+    rx.recv_timeout(std::time::Duration::from_millis(300)).ok().flatten()
 }
 
 // Copy-gate (2026-07-08): Claude Desktop's quick-entry popup ALSO triggers on a
@@ -294,11 +291,27 @@ pub fn clipboard_at_shot() -> Option<Option<u64>> {
     }
 }
 
-// P7-7: the last screenshot chord — when (event clock, for the gate; wall clock, to find the
-// file it writes) and which kind (`ShotKind as u8`, 0 = never).
+// P7-7: the last screenshot chord — when (event clock, for the gate) and which kind
+// (`ShotKind as u8`, 0 = never).
 static LAST_SHOT_NS: AtomicU64 = AtomicU64::new(0);
-static LAST_SHOT_WALL_MS: AtomicU64 = AtomicU64::new(0);
 static LAST_SHOT_KIND: AtomicU8 = AtomicU8::new(0);
+// …and the last few on the wall clock (ms), oldest first: the file one writes is found by the time it was
+// taken, which lies between its chord and the next one (P32 任务 10, images.rs `newest_shot_in`).
+static SHOT_CHORDS_MS: Mutex<Vec<u64>> = Mutex::new(Vec::new());
+const SHOT_CHORDS_KEPT: usize = 8;
+
+fn note_shot_chord(at_ms: u64) {
+    let mut chords = SHOT_CHORDS_MS.lock().unwrap();
+    if chords.len() == SHOT_CHORDS_KEPT {
+        chords.remove(0);
+    }
+    chords.push(at_ms);
+}
+
+/// The first screenshot chord after `since_ms` (wall ms), if there has been one.
+pub fn next_shot_chord(since_ms: u64) -> Option<u64> {
+    SHOT_CHORDS_MS.lock().unwrap().iter().copied().find(|&at| at > since_ms)
+}
 
 // ⭐ P3 验收（Ocean 2026-10-02「复制后的内容已经被存了，或者说被 discard 了之后就不应该出现在
 // 第二次的操作中，也就是说这个快捷方式只能是单次操作」）：已经用掉的那一下 ⌘C 的时刻。
@@ -691,8 +704,8 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
                 // observed, never consumed — the system still takes the screenshot.
                 let now = unsafe { CGEventGetTimestamp(event_ptr as *const c_void) };
                 LAST_SHOT_NS.store(now, Ordering::Relaxed);
-                LAST_SHOT_WALL_MS.store(wall_ms(), Ordering::Relaxed);
                 LAST_SHOT_KIND.store(kind as u8, Ordering::Relaxed);
+                note_shot_chord(wall_ms());
                 // 2026-10-18: what the clipboard holds right now, before anything after the chord
                 // — a later ⌘C is measured against it. Off the tap: a clipboard read can block.
                 thread::spawn(move || {
@@ -858,17 +871,17 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
                     let copy_open = gate_open(copied, now, COPY_GATE_WINDOW_MS);
                     let mut shot_open = gate_open(shot_ns, now, COPY_GATE_WINDOW_MS);
                     // P9H-7 ① + 2026-10-18: a screenshot taken a while after its chord — the file
-                    // that landed just now, or the picture still in the thumbnail, opens it too.
-                    // The cheap checks first: the folders are only looked at after a chord.
+                    // that landed just now opens it too. The cheap check first (would one landing this
+                    // very moment do?): the folder is only looked at after a chord.
                     let kind = ShotKind::from_u8(LAST_SHOT_KIND.load(Ordering::Relaxed));
-                    let chord_ms = LAST_SHOT_WALL_MS.load(Ordering::Relaxed);
+                    let chord_ms = SHOT_CHORDS_MS.lock().unwrap().last().copied().unwrap_or(0);
                     let now_ms = wall_ms();
                     if !shot_open
                         && COPY_GATE_ACTIVE.load(Ordering::Relaxed)
-                        && late_shot_opens(kind, chord_ms, None, true, now_ms, COPY_GATE_WINDOW_MS)
+                        && late_shot_opens(kind, chord_ms, Some(now_ms), now_ms, COPY_GATE_WINDOW_MS)
                     {
-                        let (landed, pending) = late_shot_seen(chord_ms);
-                        shot_open = late_shot_opens(kind, chord_ms, landed, pending, now_ms, COPY_GATE_WINDOW_MS);
+                        let landed = late_shot_seen(chord_ms);
+                        shot_open = late_shot_opens(kind, chord_ms, landed, now_ms, COPY_GATE_WINDOW_MS);
                     }
                     if !COPY_GATE_ACTIVE.load(Ordering::Relaxed) || copy_open || shot_open {
                         // A ⌘C after the chord: the capture asks the clipboard whether it was new.
@@ -1186,6 +1199,22 @@ mod tests {
         assert_eq!(screenshot_chord(KEYCODE_C, true, true, false), None);
     }
 
+    // P32 任务 10: a picture is a chord's when it was taken before the next one — so the next one is kept.
+    #[test]
+    fn the_chord_after_a_screenshot_is_remembered() {
+        for at in [1_000, 7_000, 9_000] {
+            note_shot_chord(at);
+        }
+        assert_eq!(next_shot_chord(1_000), Some(7_000));
+        assert_eq!(next_shot_chord(7_000), Some(9_000));
+        assert_eq!(next_shot_chord(9_000), None);
+        for at in 0..20 {
+            note_shot_chord(10_000 + at);
+        }
+        assert_eq!(SHOT_CHORDS_MS.lock().unwrap().len(), SHOT_CHORDS_KEPT);
+        assert_eq!(next_shot_chord(10_018), Some(10_019));
+    }
+
     // P7-7: a screenshot opens the gate like ⌘C, same window. 2026-10-18: each is asked on its
     // own — a ⌘C after the screenshot no longer closes the screenshot's half (the capture then
     // asks the clipboard whether that ⌘C brought anything new).
@@ -1227,20 +1256,18 @@ mod tests {
         let toolbar = Some(ShotKind::Toolbar);
         let file = Some(ShotKind::File);
         // 40 s on the toolbar, the file landed 3 s ago.
-        assert!(late_shot_opens(toolbar, chord, Some(chord + 37_000), false, chord + 40_000, w));
+        assert!(late_shot_opens(toolbar, chord, Some(chord + 37_000), chord + 40_000, w));
         // It landed 11 s ago: like a ⌘C 11 s ago, too old.
-        assert!(!late_shot_opens(toolbar, chord, Some(chord + 29_000), false, chord + 40_000, w));
-        // Nothing has landed and nothing is in the thumbnail (the toolbar was cancelled).
-        assert!(!late_shot_opens(toolbar, chord, None, false, chord + 40_000, w));
-        // ⌘⇧4 with a slow selection: 9 s to select, double-tapped while the thumbnail is up.
-        assert!(late_shot_opens(file, chord, None, true, chord + 12_000, w));
-        // …or after it went and the file landed.
-        assert!(late_shot_opens(file, chord, Some(chord + 14_000), false, chord + 16_000, w));
+        assert!(!late_shot_opens(toolbar, chord, Some(chord + 29_000), chord + 40_000, w));
+        // Nothing has landed (the toolbar was cancelled, or the thumbnail is still up).
+        assert!(!late_shot_opens(toolbar, chord, None, chord + 40_000, w));
+        // ⌘⇧4 with a slow selection: 9 s to select, double-tapped once the file has landed.
+        assert!(late_shot_opens(file, chord, Some(chord + 14_000), chord + 16_000, w));
         // Not the clipboard kind (it writes no file), not without a chord.
-        assert!(!late_shot_opens(Some(ShotKind::Clipboard), chord, Some(chord + 37_000), true, chord + 40_000, w));
-        assert!(!late_shot_opens(None, chord, Some(chord + 37_000), true, chord + 40_000, w));
+        assert!(!late_shot_opens(Some(ShotKind::Clipboard), chord, Some(chord + 37_000), chord + 40_000, w));
+        assert!(!late_shot_opens(None, chord, Some(chord + 37_000), chord + 40_000, w));
         // Not forever: a file landing long after an old chord is not that chord's.
         let late = chord + SHOT_LINGER_MS + 1;
-        assert!(!late_shot_opens(toolbar, chord, Some(late - 1_000), true, late, w));
+        assert!(!late_shot_opens(toolbar, chord, Some(late - 1_000), late, w));
     }
 }

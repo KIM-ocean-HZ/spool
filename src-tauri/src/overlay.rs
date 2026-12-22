@@ -513,6 +513,10 @@ fn on_main_message(app: &AppHandle, msg: &serde_json::Value) {
             let payload = msg.get("payload").cloned().unwrap_or(serde_json::Value::Null);
             let _ = app.emit_to(WINDOW_LABEL, "overlay:source-update", payload);
         }
+        "shot" => {
+            let payload = msg.get("payload").cloned().unwrap_or(serde_json::Value::Null);
+            let _ = app.emit_to(WINDOW_LABEL, "overlay:shot", payload);
+        }
         "db-reply" => {
             let _ = app.emit_to(WINDOW_LABEL, "overlay:db-reply", msg.clone());
         }

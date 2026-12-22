@@ -31,6 +31,7 @@ import {
   OVERLAY_SCHEME_EVENT,
   OVERLAY_THEME_EVENT,
   OVERLAY_NOTICE_EVENT,
+  OVERLAY_SHOT_EVENT,
   OVERLAY_SHOW_EVENT,
   OVERLAY_SOURCE_UPDATE_EVENT,
   OVERLAY_UNDO_EVENT,
@@ -40,6 +41,7 @@ import {
   type OverlayBreak,
   type OverlayReview,
   type OverlayNotice,
+  type OverlayShotUpdate,
   type OverlaySourceUpdate,
   type OverlayUndoPayload,
 } from '@/lib/capture/overlayProtocol';
@@ -146,7 +148,8 @@ const startToastDrag = (e: ReactMouseEvent): void => {
 // mutually exclusive: only one ever shows at a time. Using a single state field
 // makes the "replace previous content" semantics atomic.
 type OverlayContent =
-  | { kind: 'toast'; data: CaptureOverlayPayload }
+  // P32 任务 10: `problem` = the screenshot this card was waiting for is not coming, and why.
+  | { kind: 'toast'; data: CaptureOverlayPayload; problem?: string }
   | { kind: 'notice'; data: OverlayNotice }
   | { kind: 'undo'; data: OverlayUndoPayload }
   | { kind: 'break'; data: OverlayBreak }
@@ -163,18 +166,6 @@ const noticeText = (n: OverlayNotice): string => {
       ? t('剪贴板是空的——请先按 ⌘C 复制内容，再连按两下 ⌥')
       : t('剪贴板是空的——请先按 Ctrl+C 复制内容，再连按两下 Ctrl');
   if (n.kind === 'no-target') return t('尚未设置捕捉目标——请打开 Spool，在任意项目顶部点击「捕捉到此」');
-  // P7-7 — a screenshot saved as a file (⌘⇧4) is written only once the thumbnail in the corner
-  // goes away; the capture card takes this notice's place when it arrives.
-  // P12 验收第一轮（Ocean 10-28 第 237 条）: measured again — while the thumbnail is up the picture is on
-  // no disk at all, so there is nothing to take early. The Mac line says how to not wait.
-  if (n.kind === 'shot-waiting')
-    return IS_MAC
-      ? t('正在等待截图保存…角落里的缩略图消失后就会显示。想跳过等待，可在 ⌘⇧5 的「选项」中关闭「显示浮动缩略图」')
-      : t('正在等待截图保存…角落里的缩略图消失后就会显示');
-  if (n.kind === 'shot-missing')
-    return t('没有收到截图——等角落里的缩略图消失后，再连按两下 ⌥；或者在 ⌘⇧5 的「选项」中关闭「显示浮动缩略图」');
-  if (n.kind === 'shot-denied')
-    return t('Spool 无法读取桌面上的截图——请在「系统设置」→「隐私与安全性」→「文件和文件夹」中为 Spool 开启「桌面文件夹」');
   return n.msg ?? t('捕捉失败');
 };
 
@@ -245,6 +236,15 @@ export default function CaptureOverlay() {
   const [captionOpen, setCaptionOpen] = useState(false);
   const [captionDraft, setCaptionDraft] = useState('');
   const pendingCaptionRef = useRef<{ blockId: string; imageId: string; caption: string } | null>(null);
+  // P32 任务 10: this card's screenshot is still on its way, and nothing is stored: the main window does that,
+  // from what is said here — on every way out of the card, like the two refs above, and when the project or
+  // the pin changes (the picture can land any moment). null on every other card, and once the picture is here.
+  const pendingShotRef = useRef<{ atMs: number; threadId: string; pinned: boolean; note: string } | null>(null);
+  const closeShot = useCallback((): void => {
+    const s = pendingShotRef.current;
+    pendingShotRef.current = null;
+    if (s) emitAction({ kind: 'late-shot', event: 'closed', ...s });
+  }, []);
 
   // v2.8 §20.6: flush a pending toast note to the DB + main window. Stable (reads only the
   // ref + module-level fns) so the dismiss listeners can call it without a stale draft, and
@@ -252,6 +252,7 @@ export default function CaptureOverlay() {
   // even after the toast unmounts. No-op unless the user actually typed a note. Clears the
   // ref first so the multiple dismiss paths can't double-write.
   const flushPendingNote = useCallback((): void => {
+    closeShot();
     // ⭐ 长按 ⌥ 那一路：这时候才建块。⚠️ 放在最前面，因为下面那一支要 `return`。
     const b = pendingBodyRef.current;
     pendingBodyRef.current = null;
@@ -295,12 +296,13 @@ export default function CaptureOverlay() {
     void updateBlockAnnotation(p.blockId, next)
       .then(() => emitAction({ kind: 'annotate', blockId: p.blockId, threadId: p.threadId, annotation: next }))
       .catch((e) => console.error('[overlay] annotation save failed', e));
-  }, []);
+  }, [closeShot]);
 
   /** 每一条「这张卡完事了」的出口都走这儿：Esc、点外面、×、完成、自己超时。
    *  ⚠️ 攒着一张休息卡的话，它顶上来接班，⛔ 这一步不许 `hideOverlay()` —— 窗口一藏，
    *  Rust 那边会把前台还回去，再弹一次就是第二次打扰。 */
   const leaveCard = useCallback((): void => {
+    closeShot();
     setExpanded(false);
     setFixed(false);
     const due: OverlayContent = pendingBreakRef.current
@@ -318,7 +320,11 @@ export default function CaptureOverlay() {
     }
     setContent(null);
     hideOverlay();
-  }, []);
+    // ⚠️ After the hide, and by way of the main window: a notice put up here in the card's place would keep
+    // the keyboard the card had, from someone who has just gone back to typing in their own app.
+    if (pendingNoticeRef.current) emitAction({ kind: 'notice-again', notice: pendingNoticeRef.current });
+    pendingNoticeRef.current = null;
+  }, [closeShot]);
   // ⭐⭐ 2026-08-25（Ocean:「休息弹窗会强制关闭我正在写批注的捕捉弹窗」）—— 到点的休息**等**。
   //
   // 捕捉弹窗一出来批注框就是开着的（note-first），而休息卡以前是直接 `setContent` 顶掉它的：
@@ -331,6 +337,9 @@ export default function CaptureOverlay() {
   /** P10-4: a 「周回顾更新了」 waits the same way — behind a capture card being written, and behind a
    *  break card too (that one is about the person; the review will still be there). */
   const pendingReviewRef = useRef<OverlayReview | null>(null);
+  /** P32 任务 10: a word about an earlier screenshot can come a minute after it, over a card being written
+   *  on. It waits for that card too. */
+  const pendingNoticeRef = useRef<OverlayNotice | null>(null);
   const breakUpRef = useRef(false);
   /** 现在这张卡是不是「人正在往里打字」的捕捉卡。⚠️ 用 ref：事件监听只挂一次,闭包里的
    *  `content` 会永远停在挂上去那一刻。 */
@@ -422,6 +431,8 @@ export default function CaptureOverlay() {
         pendingBodyRef.current = prefill
           ? { threadId: p.threadId, body: prefill, note: '', pinned: false, copyId: p.copyId ?? null }
           : null;
+        pendingShotRef.current =
+          p.shotAt === undefined ? null : { atMs: p.shotAt, threadId: p.threadId, pinned: false, note: '' };
         void refresh();
       });
       if (cancelled) dispose();
@@ -440,6 +451,13 @@ export default function CaptureOverlay() {
     let cancelled = false;
     void (async () => {
       const dispose = await listen<OverlayNotice>(OVERLAY_NOTICE_EVENT, (e) => {
+        if (e.payload.kind === 'late-shot' && capturingRef.current) {
+          pendingNoticeRef.current = e.payload;
+          // Rust has already sized the window for the notice (see the break listener below).
+          const el = cardRef.current;
+          if (el) resizeOverlay(Math.ceil(el.getBoundingClientRect().height) + SHADOW_ALLOWANCE);
+          return;
+        }
         // P9F F4: a notice replaces the card on screen, so what was written on it is saved
         // first — the same as a fresh capture does below. Left in the refs it would only be
         // saved by the next capture, and lost if Spool quit before one.
@@ -525,10 +543,43 @@ export default function CaptureOverlay() {
     let cancelled = false;
     void (async () => {
       const dispose = await listen<OverlayUndoPayload>(OVERLAY_UNDO_EVENT, (e) => {
+        closeShot();
         setContent({ kind: 'undo', data: e.payload });
         setHover(false);
         setPickerOpen(false);
         setExpanded(false);
+      });
+      if (cancelled) dispose();
+      else unlisten = dispose;
+    })();
+    return () => {
+      cancelled = true;
+      if (unlisten) unlisten();
+    };
+  }, []);
+
+  // P32 任务 10: the picture this card was waiting for — or word that it is not coming. For a card that has
+  // gone, or belongs to another capture, there is nothing to do: the main window keeps track of those.
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    let cancelled = false;
+    void (async () => {
+      const dispose = await listen<OverlayShotUpdate>(OVERLAY_SHOT_EVENT, (e) => {
+        const { atMs, stored, problem } = e.payload;
+        const s = pendingShotRef.current;
+        if (s?.atMs !== atMs) return;
+        if (stored) {
+          // An ordinary picture card from here on: what is written so far is that block's note.
+          pendingShotRef.current = null;
+          pendingNoteRef.current = s.note ? { blockId: stored.blockId, threadId: s.threadId, draft: s.note } : null;
+        }
+        setContent((c) =>
+          c?.kind !== 'toast'
+            ? c
+            : stored
+              ? { kind: 'toast', data: { ...c.data, ...stored, shotAt: undefined } }
+              : { ...c, problem },
+        );
       });
       if (cancelled) dispose();
       else unlisten = dispose;
@@ -583,6 +634,8 @@ export default function CaptureOverlay() {
       return;
     // P3-3：固定着的卡不自己走，框里有没有字都一样 —— 只有完成 / Esc / × 才走。
     if (content.kind === 'toast' && fixed) return;
+    // P32 任务 10: nor does one still waiting for its picture; the count starts when it comes, or will not.
+    if (content.kind === 'toast' && content.data.shotAt !== undefined && !content.problem) return;
     const ms =
       content.kind === 'notice'
         ? NOTICE_AUTO_DISMISS_MS
@@ -650,6 +703,7 @@ export default function CaptureOverlay() {
         pendingNoteRef.current = null;
         pendingBodyRef.current = null;
         pendingCaptionRef.current = null;
+        if (pendingShotRef.current) pendingShotRef.current.note = ''; // 图照样存，不要的是字
         leaveCard();
       }
     };
@@ -840,12 +894,26 @@ export default function CaptureOverlay() {
   const toast = content.data;
   /** ⭐ 这张卡是「长按 ⌥ 直接写」还是「双击 ⌥ 捕捉」。 */
   const isNote = toast.noteMode === true;
+  /** P32 任务 10: its screenshot is not here (yet) — nothing is stored, as on the long-press card. */
+  const noPicture = toast.shotAt !== undefined;
+  const changeShot = (change: { threadId?: string; pinned?: boolean }): void => {
+    if (!pendingShotRef.current) return;
+    pendingShotRef.current = { ...pendingShotRef.current, ...change };
+    emitAction({ kind: 'late-shot', event: 'changed', ...pendingShotRef.current });
+  };
 
   // v2.9 §9.13: route through the main window's shared undo machinery. The main window
   // reverses the op, then pushes the undo-confirmation card back into this overlay
   // (replacing this toast) — so we just emit and let that replacement happen; no local
   // hide (which would flash the window closed then open again).
   const onUndo = (): void => {
+    if (pendingShotRef.current) {
+      // Nothing is stored: there is nothing to reverse, only a picture to call off.
+      emitAction({ kind: 'late-shot', event: 'discarded', ...pendingShotRef.current });
+      pendingShotRef.current = null;
+      leaveCard();
+      return;
+    }
     emitAction({ kind: 'undo' });
   };
 
@@ -862,14 +930,14 @@ export default function CaptureOverlay() {
     }
     // ⭐ P3-2 长按那一路：块还没建，「改投」= 保存之前换目标。⛔ 不建块、不删块，也不动
     // 「当前捕捉项目」—— 只换这张卡上记着的那一个（标题跟着换），保存时 createBlock 用它。
-    if (isNote) {
+    if (isNote || noPicture) {
       const th = Object.values(threadsByWs)
         .flat()
         .find((x) => x.id === targetThreadId);
       if (!th) return;
       const ws = workspaces.find((w) => w.id === th.workspaceId);
       setContent({
-        kind: 'toast',
+        ...content,
         data: {
           ...toast,
           threadId: th.id,
@@ -879,9 +947,10 @@ export default function CaptureOverlay() {
         },
       });
       if (pendingBodyRef.current) pendingBodyRef.current = { ...pendingBodyRef.current, threadId: th.id };
+      changeShot({ threadId: th.id });
       setPickerOpen(false);
       // 点下拉的那一下把光标从正文框拿走了；还回去，接着 Enter 就能存。
-      bodyRef.current?.focus();
+      (isNote ? bodyRef : annotationRef).current?.focus();
       return;
     }
     const note = annotationDraft.trim();
@@ -926,10 +995,11 @@ export default function CaptureOverlay() {
     // ⭐ P3-2 长按那一路：块还没建，置顶只是记下来，保存时随 createBlock 一起写。
     // ⚠️ 以前这里照样去库里 togglePin('')（一行都不更新），而存下去的 pinned 只在正文框
     // 打字时才刷新 —— 打完字再点图钉，存进去的还是没置顶。
-    if (isNote) {
+    if (isNote || noPicture) {
       const next = !pinned;
       setPinned(next);
       if (pendingBodyRef.current) pendingBodyRef.current = { ...pendingBodyRef.current, pinned: next };
+      changeShot({ pinned: next });
       return;
     }
     const optimistic = !pinned;
@@ -991,6 +1061,7 @@ export default function CaptureOverlay() {
     pendingNoteRef.current = null;
     pendingBodyRef.current = null;
     pendingCaptionRef.current = null;
+    if (pendingShotRef.current) pendingShotRef.current.note = '';
     setCaptionDraft('');
     setAnnotationDraft('');
     setBodyDraft('');
@@ -1110,6 +1181,13 @@ export default function CaptureOverlay() {
             spellCheck={false}
             className="w-full resize-none rounded-md border border-line bg-paper px-2 py-1.5 font-ui text-[14px] leading-snug text-ink outline-none placeholder:text-muted/70 focus:border-line-strong"
           />
+        ) : noPicture ? (
+          <div
+            role="status"
+            className="flex min-h-16 items-center justify-center rounded border border-dashed border-line-strong px-3 py-2 text-center font-ui text-[12px] leading-snug text-ink-2"
+          >
+            {content.problem ?? tr('图还在存，到了自动补上')}
+          </div>
         ) : toast.image ? (
           // 第 1 条（Ocean 2026-10-08）：「双击 option 之后需要有图片预览，不知道存了什么图片」。
           <div className="flex items-end gap-2">
@@ -1165,6 +1243,7 @@ export default function CaptureOverlay() {
               if (isNote && pendingBodyRef.current) {
                 pendingBodyRef.current = { ...pendingBodyRef.current, note: e.target.value };
               }
+              if (pendingShotRef.current) pendingShotRef.current.note = e.target.value;
             }}
             onKeyDown={(e) => {
               if (isImeComposing(e.nativeEvent)) {

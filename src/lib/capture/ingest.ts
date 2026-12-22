@@ -53,7 +53,18 @@ export const ingestImageCapture = async (
 ): Promise<ImageIngestResult | null> => {
   const target = await getCaptureTargetThread();
   if (!target) return null;
-  const block = await createBlock({ threadId: target.id, kind: 'text', content: '', source: sourceLabel });
+  const { block, images } = await storeImageBlock(target.id, source, sourceLabel);
+  return { block, threadId: target.id, workspaceId: target.workspaceId, threadTitle: target.title, images };
+};
+
+/** The same into a given project: a late screenshot goes where its card says (stores/lateShots.ts). */
+export const storeImageBlock = async (
+  threadId: string,
+  source: ImageSource,
+  sourceLabel: string | null,
+  pinned = false,
+): Promise<{ block: Block; images: BlockImage[] }> => {
+  const block = await createBlock({ threadId, kind: 'text', content: '', source: sourceLabel, pinned });
   let images: BlockImage[];
   try {
     if (source.kind === 'clipboard') {
@@ -71,5 +82,5 @@ export const ingestImageCapture = async (
   // becomes the (first) picture's caption when it is saved.
   block.content = appendImageLines('', images.map((i) => i.id));
   await updateBlockContent(block.id, block.content);
-  return { block, threadId: target.id, workspaceId: target.workspaceId, threadTitle: target.title, images };
+  return { block, images };
 };

@@ -600,19 +600,43 @@ fn modified_ms(m: &std::fs::Metadata) -> u64 {
 /// key-down being observed a beat after the system started writing).
 const SHOT_SLACK_MS: u64 = 2_000;
 
-/// 「刚截的那张」: in `dir`, the newest image file marked as a screenshot and written no
-/// earlier than the chord. `Err` only when the folder cannot be read at all — on macOS that
-/// is the Desktop permission being refused ("denied").
-pub fn pick_new_screenshot(dir: &std::path::Path, since_ms: u64) -> Result<Option<std::path::PathBuf>, String> {
-    Ok(newest_shot_in(dir, since_ms, is_marked_screenshot)?.map(|(_, p)| p))
+/// When a screenshot was TAKEN (wall ms, to the second), from the time in its name — 「Screenshot … at
+/// 22.40.46.png」, 「截屏… 下午10.40.46.png」 — and when the file landed. The file's own dates only say when
+/// it landed, which the floating thumbnail holds back by seconds. Minutes and seconds are enough and are
+/// the same in every language and on a 12-hour clock; counting in quarter hours needs no time zone either
+/// (every zone is off UTC by a whole number of them). None = no time in the name.
+fn taken_ms(name: &str, landed_ms: u64) -> Option<u64> {
+    let named = name.split(|c: char| !c.is_ascii_digit() && c != '.').rev().find_map(|run| {
+        let [_, m, s] = run.trim_matches('.').split('.').collect::<Vec<_>>()[..] else { return None };
+        let two = |p: &str| (p.len() == 2).then(|| p.parse::<u64>().ok()).flatten().filter(|n| *n < 60);
+        Some(two(m)? * 60 + two(s)?)
+    })?;
+    const QUARTER: u64 = 15 * 60;
+    let landed = landed_ms / 1_000;
+    Some((landed - (landed + QUARTER - named % QUARTER) % QUARTER) * 1_000)
 }
 
-/// The newest image in `dir` that `is_shot` accepts, written no earlier than `since_ms`: when
+/// 「刚截的那张」: in `dir`, the newest image file marked as a screenshot that belongs to the chord at
+/// `since_ms` — `until_ms` is the next chord, if there has been one. `Err` only when the folder cannot
+/// be read at all — on macOS that is the Desktop permission being refused ("denied").
+pub fn pick_new_screenshot(
+    dir: &std::path::Path,
+    since_ms: u64,
+    until_ms: Option<u64>,
+) -> Result<Option<std::path::PathBuf>, String> {
+    Ok(newest_shot_in(dir, since_ms, until_ms, is_marked_screenshot)?.map(|(_, p)| p))
+}
+
+/// The newest image in `dir` that `is_shot` accepts and that belongs to the chord at `since_ms`: when
 /// it was written (wall ms) and where. `is_shot` is the platform's way of knowing a screenshot
 /// (macOS: the system's mark; Windows: the folder itself) — a parameter so both are testable.
+/// ⭐ P32 任务 10: belonging goes by when the picture was TAKEN — after this chord, before the next one.
+/// Two screenshots a few seconds apart: the first one's file lands after the second one's chord, and the
+/// second capture used to take it. A name without a time falls back to when the file landed.
 fn newest_shot_in(
     dir: &std::path::Path,
     since_ms: u64,
+    until_ms: Option<u64>,
     is_shot: impl Fn(&std::path::Path) -> bool,
 ) -> Result<Option<(u64, std::path::PathBuf)>, String> {
     let entries = std::fs::read_dir(dir).map_err(|e| {
@@ -626,7 +650,12 @@ fn newest_shot_in(
             continue;
         }
         let at = modified_ms(&meta);
-        if at + SHOT_SLACK_MS < since_ms || !is_shot(&path) {
+        let ours = match taken_ms(&entry.file_name().to_string_lossy(), at) {
+            // The name drops the fraction of a second, hence the 1 000.
+            Some(taken) => taken + 1_000 > since_ms && until_ms.is_none_or(|next| taken < next),
+            None => at + SHOT_SLACK_MS >= since_ms,
+        };
+        if !ours || !is_shot(&path) {
             continue;
         }
         if best.as_ref().is_none_or(|(b, _)| at > *b) {
@@ -648,48 +677,7 @@ pub fn win_shot_still_fresh(shot_at: i32, now: i32, window_ms: i32) -> bool {
 /// P9H-7 ①: when (wall ms) the newest screenshot written since `since_ms` landed — None when
 /// there is none yet, or the folder cannot be read.
 pub fn screenshot_landed_since(since_ms: u64) -> Option<u64> {
-    newest_shot_in(&screenshot_dir()?, since_ms, is_marked_screenshot).ok().flatten().map(|(at, _)| at)
-}
-
-/// 2026-10-18 (Ocean, 〈HAI- Lecture5〉): taken but not saved yet. While the floating thumbnail is
-/// up — and while Markup is open on it — the system keeps the picture in its own folder in the
-/// per-user temp dir (`TemporaryItems/NSIRD_screencaptureui_*`) and only writes the real file when
-/// the thumbnail goes. That afternoon the thumbnail stayed 14 s, a fixed 8 s wait gave up on it,
-/// and a double-tap made after a slow selection found the gate shut. This is the signal for both.
-/// ⚠️ Undocumented: should a later macOS keep it elsewhere, this answers false and everything falls
-/// back to the fixed wait and the landed-file rule — what it did before.
-#[cfg(target_os = "macos")]
-pub fn screenshot_pending_since(since_ms: u64) -> bool {
-    user_temp_dir().is_some_and(|tmp| shot_pending_in(&tmp.join("TemporaryItems"), since_ms))
-}
-#[cfg(not(target_os = "macos"))]
-pub fn screenshot_pending_since(_since_ms: u64) -> bool {
-    false
-}
-
-/// The question above, given `TemporaryItems`: a picture written since `since_ms` in one of the
-/// screenshot UI's folders. Folders untouched since then are not opened (there are dozens).
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn shot_pending_in(temp_items: &std::path::Path, since_ms: u64) -> bool {
-    let Ok(entries) = std::fs::read_dir(temp_items) else { return false };
-    entries.flatten().any(|e| {
-        e.file_name().to_string_lossy().starts_with("NSIRD_screencaptureui_")
-            && e.metadata().is_ok_and(|m| m.is_dir() && modified_ms(&m) + SHOT_SLACK_MS >= since_ms)
-            && matches!(newest_shot_in(&e.path(), since_ms, |_| true), Ok(Some(_)))
-    })
-}
-
-/// The per-user temp dir (`/var/folders/…/T/`), asked of the system rather than of `$TMPDIR`,
-/// which an app started some other way may not carry.
-#[cfg(target_os = "macos")]
-fn user_temp_dir() -> Option<std::path::PathBuf> {
-    let mut buf = [0 as libc::c_char; 1024];
-    let n = unsafe { libc::confstr(libc::_CS_DARWIN_USER_TEMP_DIR, buf.as_mut_ptr(), buf.len()) };
-    if n == 0 || n > buf.len() {
-        return None;
-    }
-    let dir = unsafe { std::ffi::CStr::from_ptr(buf.as_ptr()) }.to_str().ok()?;
-    Some(std::path::PathBuf::from(dir))
+    newest_shot_in(&screenshot_dir()?, since_ms, None, is_marked_screenshot).ok().flatten().map(|(at, _)| at)
 }
 
 /// 2026-10-18: what the clipboard holds as text and files, as one number — None when it holds
@@ -793,51 +781,57 @@ pub fn screenshot_goes_to_clipboard() -> bool {
     screencapture_pref("target").as_deref() == Some("clipboard")
 }
 
-/// Wait for the screenshot taken at `since_ms` to land as a file. While the floating
-/// thumbnail is up (the system default, about five seconds) the file is not written yet, so
-/// this looks again every 150 ms until `timeout_ms`. `Ok(None)` = nothing came.
+/// Wait for the screenshot whose chord was at `since_ms` to land as a file. While the floating
+/// thumbnail is up (the system default, about five seconds) the picture is on no disk at all, so this
+/// looks again every 150 ms, a minute at most. `Ok(None)` = nothing came.
 /// ⚠️ Reading the Desktop is what makes macOS ask once 「“Spool”想访问“桌面”文件夹中的文件」
 /// (Ocean 2026-10-08: 弹一次就弹一次). A refusal comes back as `Err("denied")`.
-/// 2026-10-18: `timeout_ms` is the least it waits; while the picture is still in the thumbnail
-/// (screenshot_pending_since) it keeps waiting, up to SHOT_PENDING_MAX_MS from the start.
-#[tauri::command(async)]
-pub fn find_new_screenshot(since_ms: u64, timeout_ms: u64) -> Result<Option<String>, String> {
-    use std::time::{Duration, Instant};
-    let dir = screenshot_dir().ok_or_else(|| "no_dir".to_string())?;
-    let start = Instant::now();
-    let mut deadline = start + Duration::from_millis(timeout_ms);
+/// P32 任务 10: on a blocking thread of its own — several captures can be waiting at once.
+#[tauri::command]
+pub async fn find_new_screenshot(since_ms: u64) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = screenshot_dir().ok_or_else(|| "no_dir".to_string())?;
+        let found = wait_for_shot(|| pick_new_screenshot(&dir, since_ms, next_shot_chord(since_ms)))?;
+        Ok(found.map(|p| p.to_string_lossy().into_owned()))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// The screenshot chord after the one at `since_ms`, if there has been one (asked at every look: it can
+/// come while a capture is waiting). Windows only keeps its last Win+PrtScn, whose file is there at once.
+#[cfg(target_os = "macos")]
+fn next_shot_chord(since_ms: u64) -> Option<u64> {
+    crate::double_tap::next_shot_chord(since_ms)
+}
+#[cfg(not(target_os = "macos"))]
+fn next_shot_chord(_since_ms: u64) -> Option<u64> {
+    None
+}
+
+/// Look, and look again, until there is a file or the minute is up.
+fn wait_for_shot(
+    look: impl Fn() -> Result<Option<std::path::PathBuf>, String>,
+) -> Result<Option<std::path::PathBuf>, String> {
+    let deadline = wait_deadline(std::time::Instant::now());
     loop {
-        if let Some(p) = pick_new_screenshot(&dir, since_ms)? {
-            return Ok(Some(p.to_string_lossy().into_owned()));
+        if let Some(p) = look()? {
+            return Ok(Some(p));
         }
-        let now = Instant::now();
-        deadline = wait_deadline(deadline, start, now, screenshot_pending_since(since_ms));
-        if now >= deadline {
+        if std::time::Instant::now() >= deadline {
             return Ok(None);
         }
-        std::thread::sleep(Duration::from_millis(150));
+        std::thread::sleep(std::time::Duration::from_millis(150));
     }
 }
 
-/// The longest a capture waits on one screenshot still in its thumbnail — Markup open on it, or
-/// the pointer resting there. Past it the card says the picture did not come, and the gate stays
-/// open for the file once it lands (double_tap.rs), so a second double-tap takes it.
+/// The longest a capture waits on one screenshot — Markup open on it, or the pointer resting on its
+/// thumbnail. Past it the card says the picture did not come, and the gate stays open for the file once it
+/// lands (double_tap.rs), so a second double-tap takes it.
 const SHOT_PENDING_MAX_MS: u64 = 60_000;
-/// After the thumbnail goes, the moment the system takes to write the real file.
-const SHOT_LANDING_GRACE_MS: u64 = 2_000;
 
-/// find_new_screenshot's deadline after one more look: pushed out while the picture is pending.
-fn wait_deadline(
-    deadline: std::time::Instant,
-    start: std::time::Instant,
-    now: std::time::Instant,
-    pending: bool,
-) -> std::time::Instant {
-    use std::time::Duration;
-    if !pending {
-        return deadline;
-    }
-    deadline.max(now + Duration::from_millis(SHOT_LANDING_GRACE_MS)).min(start + Duration::from_millis(SHOT_PENDING_MAX_MS))
+fn wait_deadline(start: std::time::Instant) -> std::time::Instant {
+    start + std::time::Duration::from_millis(SHOT_PENDING_MAX_MS)
 }
 
 #[derive(Debug, Serialize)]
@@ -1061,20 +1055,20 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_millis() as u64;
-        assert_eq!(pick_new_screenshot(&dir, since).unwrap(), None, "empty folder");
+        assert_eq!(pick_new_screenshot(&dir, since, None).unwrap(), None, "empty folder");
         write("Screenshot not marked.png"); // a png that is not a screenshot
         let txt = write("notes.txt");
         mark(&txt); // marked, but not an image
-        assert_eq!(pick_new_screenshot(&dir, since).unwrap(), None);
+        assert_eq!(pick_new_screenshot(&dir, since, None).unwrap(), None);
         let first = write("截屏 1.png");
         mark(&first);
         std::thread::sleep(std::time::Duration::from_millis(20));
         let second = write("Screenshot 2.png");
         mark(&second);
-        assert_eq!(pick_new_screenshot(&dir, since).unwrap(), Some(second.clone()), "newest wins");
+        assert_eq!(pick_new_screenshot(&dir, since, None).unwrap(), Some(second.clone()), "newest wins");
         // Written long before the chord: not this screenshot.
-        assert_eq!(pick_new_screenshot(&dir, since + 60_000).unwrap(), None);
-        assert!(pick_new_screenshot(&dir.join("missing"), since).is_err());
+        assert_eq!(pick_new_screenshot(&dir, since + 60_000, None).unwrap(), None);
+        assert!(pick_new_screenshot(&dir.join("missing"), since, None).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1189,12 +1183,12 @@ mod tests {
         at("Screenshot (3).png", chord + 900); // the newest
         at("notes.txt", chord + 5_000); // not a picture
         let every = |_: &std::path::Path| true;
-        let (when, path) = newest_shot_in(&dir, chord, every).unwrap().unwrap();
+        let (when, path) = newest_shot_in(&dir, chord, None, every).unwrap().unwrap();
         assert_eq!((when, path.file_name().unwrap().to_string_lossy().into_owned()), (chord + 900, "Screenshot (3).png".into()));
         // Nothing since: none — never the older one.
-        assert_eq!(newest_shot_in(&dir, chord + 10_000, every).unwrap(), None);
+        assert_eq!(newest_shot_in(&dir, chord + 10_000, None, every).unwrap(), None);
         // A folder that cannot be read is an error, not "nothing".
-        assert!(newest_shot_in(&dir.join("gone"), chord, every).is_err());
+        assert!(newest_shot_in(&dir.join("gone"), chord, None, every).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1208,48 +1202,86 @@ mod tests {
         assert!(win_shot_still_fresh(i32::MAX - 2_000, i32::MIN + 3_000, 10_000));
     }
 
-    // 2026-10-18 (〈HAI- Lecture5〉): the picture in the thumbnail sits in the screenshot UI's own
-    // temp folder; a picture there newer than the chord = taken, not saved yet. A Mac folder,
-    // and on Windows a file opened read-only cannot have its time set (P9X).
-    #[cfg(target_os = "macos")]
+    // P32 任务 10: two screenshots a few seconds apart. The first one's file lands after the second one's
+    // chord (its thumbnail held it back), so WHEN it landed says nothing about whose it is — the time in its
+    // name does. Before this the second capture took the first picture.
     #[test]
-    fn a_picture_in_the_screenshot_uis_temp_folder_is_pending() {
-        let items = std::env::temp_dir().join(format!("spool-shot-pending-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&items);
-        let stamp = |p: &std::path::Path, ms: u64| {
+    fn each_of_two_screenshots_in_a_row_is_found_by_its_own_chord() {
+        let dir = std::env::temp_dir().join(format!("spool-shot-two-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let put = |name: &str, ms: u64| {
+            let p = dir.join(name);
+            std::fs::write(&p, b"x").unwrap();
             let t = std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms);
-            std::fs::File::open(p).unwrap().set_modified(t).unwrap();
+            std::fs::File::options().write(true).open(&p).unwrap().set_modified(t).unwrap();
         };
-        let put = |folder: &str, name: &str, ms: u64| {
-            let d = items.join(folder);
-            std::fs::create_dir_all(&d).unwrap();
-            std::fs::write(d.join(name), b"x").unwrap();
-            stamp(&d.join(name), ms);
-            stamp(&d, ms);
+        let every = |_: &std::path::Path| true;
+        let name = |found: Result<Option<(u64, std::path::PathBuf)>, String>| {
+            found.unwrap().map(|(_, p)| p.file_name().unwrap().to_string_lossy().into_owned())
         };
-        let chord = 1_800_000_000_000_u64;
-        assert!(!shot_pending_in(&items, chord), "no TemporaryItems at all");
-        put("NSIRD_screencaptureui_old", "Screenshot old.png", chord - 60_000);
-        put("NSIRD_Logic Pro_x", "Bounce.png", chord + 1_000); // somebody else's
-        assert!(!shot_pending_in(&items, chord));
-        put("NSIRD_screencaptureui_new", "Screenshot 2026-10-18 at 14.44.06.png", chord + 3_000);
-        assert!(shot_pending_in(&items, chord));
-        assert!(!shot_pending_in(&items, chord + 10_000), "taken before this chord");
-        let _ = std::fs::remove_dir_all(&items);
+        // 1 800 000 000 s is a whole hour in every zone on a whole-hour offset: :00:00 on the clock.
+        let hour = 1_800_000_000_000_u64;
+        let (first, second) = (hour + 60_500, hour + 66_200); // chords at :01:00.5 and :01:06.2
+        put("截屏2027-01-15 下午10.01.02.png", hour + 67_400); // the first, taken at :01:02, landed 1.2 s after the second chord
+        assert_eq!(name(newest_shot_in(&dir, first, Some(second), every)).as_deref(), Some("截屏2027-01-15 下午10.01.02.png"));
+        assert_eq!(name(newest_shot_in(&dir, second, None, every)), None, "not the second one's");
+        put("Screenshot 2027-01-15 at 10.01.08\u{202F}PM.png", hour + 73_900);
+        assert_eq!(
+            name(newest_shot_in(&dir, second, None, every)).as_deref(),
+            Some("Screenshot 2027-01-15 at 10.01.08\u{202F}PM.png")
+        );
+        // …and the newer picture is not the first capture's, however late that one still looks.
+        assert_eq!(name(newest_shot_in(&dir, first, Some(second), every)).as_deref(), Some("截屏2027-01-15 下午10.01.02.png"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
-    // find_new_screenshot waits its 8 s at least; while the picture is pending, until 2 s after it
-    // stops being pending — never past a minute from the start.
     #[test]
-    fn a_pending_screenshot_is_waited_for_up_to_a_minute() {
+    fn when_a_screenshot_was_taken_is_read_from_its_name() {
+        let landed = 1_800_000_000_000_u64 + 65_400; // :01:05.4
+        assert_eq!(taken_ms("Screenshot 2027-01-15 at 22.01.00.png", landed), Some(landed - 5_400));
+        assert_eq!(taken_ms("截屏2027-01-15 下午10.00.58 (2).png", landed), Some(landed - 7_400), "the second display's");
+        // Zones off the whole hour (India, Nepal): the name reads :31 / :46 where the clock here reads :01.
+        assert_eq!(taken_ms("Screenshot 2027-01-15 at 13.31.00.png", landed), Some(landed - 5_400));
+        assert_eq!(taken_ms("Screenshot 2027-01-15 at 13.46.00.png", landed), Some(landed - 5_400));
+        // Taken before the hour, landed after it.
+        assert_eq!(taken_ms("Screenshot 2027-01-15 at 21.59.58.png", 1_800_000_000_000 + 3_000), Some(1_800_000_000_000 - 2_000));
+        // No time in it (Windows; a Mac told to leave the date out).
+        for name in ["Screenshot (3).png", "Screenshot.png", "Screenshot 2027-01-15 220100.png", "v1.2.3.png", "10.99.00.png"] {
+            assert_eq!(taken_ms(name, landed), None, "{name}");
+        }
+    }
+
+    // P32 任务 10: no signal says a picture is still in the thumbnail (it is on no disk), so a capture simply
+    // looks until the file is there, a minute at most.
+    #[test]
+    fn the_wait_ends_as_soon_as_the_file_is_there() {
+        use std::time::{Duration, Instant};
+        let dir = std::env::temp_dir().join(format!("spool-shot-wait-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let since = now_ms() as u64;
+        let file = dir.join("Screenshot (1).png");
+        let late = file.clone();
+        let writer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            std::fs::write(&late, b"x").unwrap();
+        });
+        let start = Instant::now();
+        let look = |dir: &std::path::Path| newest_shot_in(dir, since, None, |_| true).map(|s| s.map(|(_, p)| p));
+        let found = wait_for_shot(|| look(&dir)).unwrap();
+        assert_eq!(found, Some(file));
+        assert!(start.elapsed() < Duration::from_secs(1), "{:?}", start.elapsed());
+        writer.join().unwrap();
+        // A folder that cannot be read ends it at once, with the reason.
+        assert!(wait_for_shot(|| look(&dir.join("gone"))).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn it_gives_up_at_sixty_seconds() {
         use std::time::{Duration, Instant};
         let start = Instant::now();
-        let s = |n: u64| start + Duration::from_millis(n);
-        let base = s(8_000);
-        assert_eq!(wait_deadline(base, start, s(3_000), false), base, "not pending: the plain wait");
-        assert_eq!(wait_deadline(base, start, s(3_000), true), base, "pending early: still the plain wait");
-        assert_eq!(wait_deadline(base, start, s(13_000), true), s(15_000), "pending at 13 s: until 15 s");
-        assert_eq!(wait_deadline(s(15_000), start, s(14_000), false), s(15_000), "gone at 14 s: 15 s stands");
-        assert_eq!(wait_deadline(base, start, s(59_500), true), s(SHOT_PENDING_MAX_MS), "a minute at most");
+        assert_eq!(wait_deadline(start), start + Duration::from_secs(60));
     }
 }
