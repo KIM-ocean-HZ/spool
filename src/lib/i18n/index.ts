@@ -1607,6 +1607,7 @@ const EN: Record<string, string> = {
   '{folder} 仓库 · {name}': '{folder} repository · {name}',
   '关联的文件夹': 'the linked folder',
   '仓库 · {name}': 'Repository · {name}',
+  '同一句，见 #{n}。': 'Same sentence as #{n}.',
   '块 #{n} 已经不在了，所以这一条没法处理。': 'Block #{n} is no longer there, so this one cannot be done.',
   '块 {from} 已经不在了，所以这一条没法处理。': 'Block {from} is no longer there, so this one cannot be done.',
   '这家服务商的 key 无法联网搜索——请换用其他服务商或本地 CLI。': 'This vendor\u2019s key cannot search the web \u2014 use another vendor or the local CLI.',

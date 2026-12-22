@@ -29,7 +29,7 @@
 //     ⚠️ **pack 里的记号一个没动**（`templates.ts` / `mcp.rs` 那份表头照旧印 💭 📌 🗜）——
 //     那是给收件 AI 读的记法，是对外的格式契约，和「界面好不好看」是两件事。
 
-import { isMcpSource } from './sourceIcon';
+import { isMcpSource, isRepoSource } from './sourceIcon';
 
 export type Band = 'personal' | 'reference' | 'synthesis' | 'process';
 
@@ -55,7 +55,7 @@ const TURN = /^\s*(?:user|assistant|human|ai|q|a|我|你|问|答)\s*[:：]/i;
 
 export const bandOf = (block: { source: string | null; content: string }): Band => {
   if (!block.source) return 'personal';
-  if (isMcpSource(block.source) || AI_SOURCE.test(block.source)) {
+  if (isMcpSource(block.source) || (AI_SOURCE.test(block.source) && !isRepoSource(block.source))) {
     const turns = block.content.split('\n').filter((l) => TURN.test(l)).length;
     return turns >= 2 ? 'process' : 'synthesis';
   }

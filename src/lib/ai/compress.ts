@@ -1270,6 +1270,7 @@ export interface WsStaleScan {
   repoDropped: RepoDropped[];
   /** 连着的那个工作区（处理完推它的同步游标）。没带仓库 = null。 */
   repoWorkspaceId: string | null;
+  repoFiles?: RepoFiles;
 }
 
 export interface WsRepoBlock {
@@ -1344,8 +1345,13 @@ export interface RepoBlock {
   quoteStale: string;
   from: string;
   quoteNew: string;
+  /** 那句在文件的哪一节（`quoteInFile` 找出来的，Rust 不给）。 */
+  section?: string | null;
   retyped: boolean;
 }
+
+/** 仓库那几份：名字 → 正文。名字 = 现状文件的相对路径 / "commits" / "changes"。 */
+export type RepoFiles = [string, string][];
 
 /** 前提已经没了的一行跟进。 */
 export interface RepoLine {
@@ -1372,6 +1378,7 @@ export interface RepoCheckScan {
   summary: { text: string; why: string } | null;
   dropped: RepoDropped[];
   workspaceId: string;
+  files?: RepoFiles;
 }
 
 export const repoCheckViaCli = (threadId: string, timeoutSecs: number, cli: CliRoute): Promise<RepoCheckScan> =>

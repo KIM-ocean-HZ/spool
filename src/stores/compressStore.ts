@@ -57,6 +57,7 @@ import {
   decideRepoBlock,
   decideRepoLine,
   markRepoChecked,
+  quotesInPlace,
   repoAllDecided,
   type RepoAction,
   type RepoCheckSession,
@@ -1314,7 +1315,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
         return;
       }
       const sess: RepoCheckSession = {
-        scan,
+        scan: quotesInPlace(scan),
         blocks: await listBlocksByThread(threadId),
         decided: {},
         startedAt: Date.now(),
@@ -1411,7 +1412,7 @@ export const useCompressStore = create<CompressState>((set, get) => ({
           const it = repo.blocks[i];
           if (!it) return;
           const folder = useFolderStore.getState().views[it.stale.threadId]?.name ?? null;
-          const item = { staleSeq: it.stale.seq, kind: it.kind, why: it.why, quoteStale: it.quoteStale, from: it.from, quoteNew: it.quoteNew, retyped: it.retyped };
+          const item = { staleSeq: it.stale.seq, kind: it.kind, why: it.why, quoteStale: it.quoteStale, from: it.from, quoteNew: it.quoteNew, section: it.section, retyped: it.retyped };
           const ok = await decideRepoBlock(it.stale.threadId, item, action, await listBlocksByThread(it.stale.threadId), (m) => toast.error(m), Date.now(), folder);
           if (!ok) return;
           await useBlocksStore.getState().load(it.stale.threadId);

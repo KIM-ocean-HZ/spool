@@ -33,10 +33,16 @@ export const isMcpSource = (source: string | null): boolean =>
 export const isFollowUpSource = (source: string | null): boolean =>
   source != null && /(^|\s·\s)(跟进|Follow-up) · MCP(\s—|$)/.test(source);
 
+/** P32-11: a sentence 「对照仓库」 brought in — 「Knote 仓库 · docs/HANDOFF.md · 现在做到哪」 (lib/stale/repoCheck.ts).
+ *  File names and headings carry any word at all (Claude, Chrome…), so nothing is guessed from them. */
+export const isRepoSource = (source: string | null): boolean =>
+  source != null && /(^|\s)(仓库|[Rr]epository) · /.test(source);
+
 // Unknown source / no match → a small filled dot, rendered muted at the badge head.
 export function sourceIcon(source: string | null): LucideIcon {
   if (!source) return Circle;
   if (isMcpSource(source)) return Bot;
+  if (isRepoSource(source)) return Circle;
   for (const [pattern, icon] of RULES) {
     if (pattern.test(source)) return icon;
   }

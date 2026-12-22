@@ -1759,6 +1759,8 @@ pub struct WsStaleScan {
     pub repo_dropped: Vec<RepoDropped>,
     /// 连着的那个工作区 —— 全部处理完推它的同步游标。
     pub repo_workspace_id: Option<String>,
+    /// 仓库那几份的正文（名字 → 正文）：界面照着把引文补成整句、写明在哪一节，用完就放下（P32 任务 11）。
+    pub repo_files: Vec<(String, String)>,
 }
 
 /// A 里新的一方是仓库里的一份：`from` = 现状文件的路径 / "commits" / "changes"。
@@ -1971,6 +1973,7 @@ fn ws_scan(outcome: CompressOutcome, packs: &[String]) -> WsStaleScan {
         summaries: Vec::new(),
         repo_dropped: Vec::new(),
         repo_workspace_id: None,
+        repo_files: Vec::new(),
     }
 }
 
@@ -2124,6 +2127,7 @@ fn gate_ws_repo(raw: &str, packs: &[String], m: &crate::mcp::WsRepoMaterial) -> 
         summaries,
         repo_dropped,
         repo_workspace_id: Some(m.workspace_id.clone()),
+        repo_files: m.sources.clone(),
     }
 }
 
@@ -2304,6 +2308,8 @@ pub struct RepoCheckScan {
     pub dropped: Vec<RepoDropped>,
     /// 连着的那个工作区 —— 处理完之后「对过了」推的是它的同步游标。
     pub workspace_id: String,
+    /// 仓库那几份的正文，同 `WsStaleScan::repo_files`。
+    pub files: Vec<(String, String)>,
 }
 
 fn gate_repo_check(raw: &str, m: &crate::mcp::RepoCheckMaterial) -> (Vec<RepoBlock>, Vec<RepoLine>, Option<RepoSummary>, Vec<RepoDropped>) {
@@ -2422,7 +2428,8 @@ fn gate_repo_check(raw: &str, m: &crate::mcp::RepoCheckMaterial) -> (Vec<RepoBlo
 fn repo_scan(outcome: CompressOutcome, m: &crate::mcp::RepoCheckMaterial) -> RepoCheckScan {
     let (blocks, follow_ups, summary, dropped) =
         if outcome.ok { gate_repo_check(&outcome.text, m) } else { (Vec::new(), Vec::new(), None, Vec::new()) };
-    RepoCheckScan { outcome, blocks, follow_ups, summary, dropped, workspace_id: m.workspace_id.clone() }
+    let files = if outcome.ok { m.sources.clone() } else { Vec::new() };
+    RepoCheckScan { outcome, blocks, follow_ups, summary, dropped, workspace_id: m.workspace_id.clone(), files }
 }
 
 /// P16-4 对照仓库，本机 CLI 那条路（不给工具、不连 MCP）。不发的几种（已完成、没连、找不到文件夹、超上限）是 Err。
@@ -3143,6 +3150,15 @@ mod ws_repo_tests {
         }
     }
 
+    // P32 任务 11: …and with a whole workspace's.
+    #[test]
+    fn the_quoted_files_come_with_a_workspaces_answer_too() {
+        let answer = CompressOutcome { ok: true, text: "{}".into(), ..CompressOutcome::failed("", String::new(), None) };
+        let scan = serde_json::to_value(ws_repo_scan(answer, &packs(), &material(true))).unwrap();
+        assert_eq!(scan["repoFiles"][0][0], "plans/dissertation/FINAL_PLAN_2026-10-20.md");
+        assert_eq!(scan["repoFiles"][1], serde_json::json!(["commits", "2026-10-21 18:00 drop RFT pipeline"]));
+    }
+
     #[test]
     fn a_workspace_check_with_the_repository_keeps_only_what_both_sides_quote() {
         let raw = r##"{"blocks":[
@@ -3232,6 +3248,17 @@ mod repo_check_tests {
             summary_by_user,
             workspace_id: "w1".into(),
         }
+    }
+
+    // P32 任务 11: the page completes a quote and names its section from the file itself, so the files come along.
+    #[test]
+    fn the_quoted_files_come_with_the_answer() {
+        let answer = |ok: bool| CompressOutcome { ok, text: "{}".into(), ..CompressOutcome::failed("", String::new(), None) };
+        let scan = serde_json::to_value(repo_scan(answer(true), &material(false))).unwrap();
+        assert_eq!(scan["files"][0], serde_json::json!(["docs/PLAN.md", "RFT 不做了，改成本地 LoRA 微调。"]));
+        assert_eq!(scan["files"].as_array().unwrap().len(), 2);
+        let failed = serde_json::to_value(repo_scan(answer(false), &material(false))).unwrap();
+        assert_eq!(failed["files"], serde_json::json!([]));
     }
 
     #[test]

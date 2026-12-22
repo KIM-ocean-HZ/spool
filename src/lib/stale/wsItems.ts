@@ -4,6 +4,7 @@ import { relationAlreadySettled } from '@/lib/blocks/staleGuards';
 import type { Block } from '@/lib/db/blocks';
 import type { Thread } from '@/lib/db/threads';
 import { retirementLineChars } from '@/lib/pack/assemble';
+import { quoteInFile } from './repoCheck';
 
 // P9V-2 —— Rust 过完闸回来的那一批（`P2#3` 这种「第几个项目 · 第几块」）→ 卡片上的那一批（块 id）。
 //
@@ -73,8 +74,8 @@ export interface WsItems {
 export interface WsRepoItems {
   /** 连着的那个工作区：全部处理完推它的同步游标。 */
   workspaceId: string;
-  /** 被仓库推翻的块。`from` = 现状文件的路径 / "commits" / "changes"。 */
-  blocks: { stale: WsBlockRef; kind: 'corrects' | 'supersedes'; why: string; quoteStale: string; from: string; quoteNew: string; retyped: boolean }[];
+  /** 被仓库推翻的块。`from` = 现状文件的路径 / "commits" / "changes"；`section` = 那句在哪一节（P32 之前存盘的没有）。 */
+  blocks: { stale: WsBlockRef; kind: 'corrects' | 'supersedes'; why: string; quoteStale: string; from: string; quoteNew: string; section?: string | null; retyped: boolean }[];
   /** 前提没了的跟进行。`by` = 新的一方是一块时那一块；不然 `from` 是仓库里那一份。 */
   followUps: { threadId: string; itemId: string; line: string; standing: boolean; why: string; by: WsBlockRef | null; from: string | null; quoteNew: string }[];
   summaries: { threadId: string; text: string; why: string }[];
@@ -159,16 +160,19 @@ export const wsItemsFromScan = (scan: WsStaleScan, built: readonly WsBuilt[]): W
   let repo: WsRepoItems | null = null;
   if (scan.repoWorkspaceId) {
     repo = { workspaceId: scan.repoWorkspaceId, blocks: [], followUps: [], summaries: [], dropped: scan.repoDropped ?? [], synced: false };
+    const files = scan.repoFiles ?? [];
     for (const p of scan.repoBlocks ?? []) {
       const o = at(p.stale);
       if (!o) continue;
-      repo.blocks.push({ stale: ref(o), kind: p.kind, why: p.why, quoteStale: p.quoteStale, from: p.from, quoteNew: p.quoteNew, retyped: p.retyped });
+      const { from, quoteNew, section } = quoteInFile(p, files);
+      repo.blocks.push({ stale: ref(o), kind: p.kind, why: p.why, quoteStale: p.quoteStale, from, quoteNew, section, retyped: p.retyped });
     }
     for (const l of scan.followUps ?? []) {
       const th = built[l.project]?.thread;
       if (!th) continue;
       const by = l.by ? at(l.by) : null;
-      repo.followUps.push({ threadId: th.id, itemId: l.itemId, line: l.line, standing: l.standing, why: l.why, by: by ? ref(by) : null, from: l.from, quoteNew: l.quoteNew });
+      const quoteNew = l.from ? quoteInFile({ from: l.from, quoteNew: l.quoteNew }, files).quoteNew : l.quoteNew;
+      repo.followUps.push({ threadId: th.id, itemId: l.itemId, line: l.line, standing: l.standing, why: l.why, by: by ? ref(by) : null, from: l.from, quoteNew });
     }
     for (const x of scan.summaries ?? []) {
       const th = built[x.project]?.thread;

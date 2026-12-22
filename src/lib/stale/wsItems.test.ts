@@ -126,6 +126,23 @@ describe('P16-7 · 带着仓库那一次多出来的三样', () => {
     expect(wsStaleLeft(sess as never, () => false)).toBe(2);
   });
 
+  // P32 任务 11：引文补成整句、写明在哪一节。结果要存盘，所以那几份文件的正文不跟着存。
+  it('仓库那一句补成整句、带上小节；文件正文不留在结果里', () => {
+    const plan = '# Flux\n\n## 方向\n\n不做：\n- RFT。\n- 云端训练。\n';
+    const r = wsItemsFromScan(
+      scan({
+        repoWorkspaceId: 'wsFlux',
+        repoBlocks: [{ stale: { project: 1, seq: 3 }, kind: 'supersedes', why: 'w', quoteStale: '别再', from: 'PLAN.md', quoteNew: '不做：', retyped: false }],
+        followUps: [{ project: 1, itemId: 'fu2', line: 'l', standing: false, why: 'w', by: null, from: 'PLAN.md', quoteNew: '方向' }],
+        repoFiles: [['docs/PLAN.md', plan]],
+      }),
+      [midi, flux],
+    );
+    expect(r.repo!.blocks[0]).toMatchObject({ from: 'docs/PLAN.md', quoteNew: '不做：\n- RFT。', section: '方向' });
+    expect(r.repo!.followUps[0]!.quoteNew).toBe('方向\n不做：\n- RFT。');
+    expect(JSON.stringify(r)).not.toContain('云端训练');
+  });
+
   it('没带仓库（工作区没连文件夹）：没有这一栏，老结果照旧', () => {
     expect(wsItemsFromScan(scan({ repoWorkspaceId: null }), [midi, flux]).repo).toBeNull();
     // 存盘的旧结果（P16-7 之前）连这几个字段都没有。

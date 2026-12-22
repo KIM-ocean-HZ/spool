@@ -2,13 +2,24 @@ import { createRequire } from 'node:module';
 import type Database from '@tauri-apps/plugin-sql';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RepoCheckScan } from '@/lib/ai/compress';
-import { createBlock, listBlocksByThread } from '@/lib/db/blocks';
+import { bandOf } from '@/lib/blocks/band';
+import { isMcpSource, sourceIcon } from '@/lib/blocks/sourceIcon';
+import { createBlock, listBlocksByThread, type Block } from '@/lib/db/blocks';
 import { __setTestDb } from '@/lib/db/client';
 import schemaSql from '@/lib/db/schema.sql?raw';
 import { createThread } from '@/lib/db/threads';
 import { createWorkspace } from '@/lib/db/workspaces';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { decideRepoBlock, repoAllDecided, repoKeys, type RepoCheckSession } from './repoCheck';
+import {
+  decideRepoBlock,
+  quoteInFile,
+  quotesInPlace,
+  repoAllDecided,
+  repoKeys,
+  sectionOf,
+  wholeSentence,
+  type RepoCheckSession,
+} from './repoCheck';
 
 // P16-4: what a click on a repo check result writes. When the new side is a file of the repository, its sentence
 // becomes a block of the project first (DISCOVERED-20261025-2), then the relation; when it is another block, that
@@ -36,6 +47,40 @@ const scan = (over: Partial<RepoCheckScan>): RepoCheckScan => ({
   workspaceId: 'w',
   ...over,
 });
+
+// A state file of a repository, as Rust hands it over with the answer.
+const FILE = `# Thesis
+
+写给自己看的交接。
+
+## 现在做到哪
+
+RFT 不做了，改成本地 LoRA 微调。第三章写完了初稿。
+
+## 计划
+
+不做：
+- 不训练大模型。
+- 不接云端。
+
+### 下一步
+
+把第四章的实验补完，
+再交开题。
+
+\`\`\`bash
+# 装依赖
+npm ci
+\`\`\`
+
+这一段在代码块后面。
+
+## [归档](archive/README.md)
+
+## MCP 工具
+
+工具一共 36 个。
+`;
 
 describe('repo check clicks', () => {
   let sqlite: Sqlite;
@@ -118,5 +163,149 @@ describe('repo check clicks', () => {
     expect(repoAllDecided(sess)).toBe(false);
     expect(repoAllDecided({ ...sess, decided: { b0: 'keep', s: 'apply' } })).toBe(true);
     expect(repoAllDecided({ ...sess, scan: scan({}) , decided: {} })).toBe(true);
+  });
+
+  // P32-11 (DISCOVERED-20261117-6): one plan file's 「不做」 list was in the library three times, each copy replacing
+  // a different old block, and the duplicate finder reported them all.
+  describe('one sentence of the repository is kept once', () => {
+    const NOW = 1_800_000_000_000;
+    const say = (m: string): void => {
+      throw new Error(m);
+    };
+    const project = async (olds: string[]) => {
+      useSettingsStore.setState({ language: 'zh' });
+      const th = await createThread((await createWorkspace('论文')).id, 'thesis');
+      const made: Block[] = [];
+      for (const content of olds) made.push(await createBlock({ threadId: th.id, content }));
+      return { th, olds: made };
+    };
+    const quoteFor = (old: Block, quoteNew = 'RFT 不做了，改成本地 LoRA 微调。') =>
+      quoteInFile(
+        {
+          staleSeq: old.seq!, kind: 'corrects' as const, why: '仓库说不做 RFT 了', quoteStale: old.content,
+          from: 'HANDOFF.md', quoteNew, retyped: false,
+        },
+        [['HANDOFF.md', FILE]],
+      );
+    const fromRepo = async (threadId: string) =>
+      (await listBlocksByThread(threadId)).filter((b) => b.source?.startsWith('thesis 仓库'));
+
+    it('replacing two old blocks adds one, and both point at it', async () => {
+      const { th, olds: [old1, old2] } = await project(['训练：用学院 GPU 跑 RFT。', '第三章：RFT 的结果。']);
+      await decideRepoBlock(th.id, quoteFor(old1!), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      await decideRepoBlock(th.id, quoteFor(old2!), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      const made = await fromRepo(th.id);
+      expect(made).toHaveLength(1);
+      expect(made[0]!.source).toBe('thesis 仓库 · HANDOFF.md · 现在做到哪');
+      const after = await listBlocksByThread(th.id);
+      for (const old of [old1!, old2!]) expect(after.find((b) => b.id === old.id)!.replacedByBlockId).toBe(made[0]!.id);
+    });
+
+    it('correcting a second and a third old block says where the sentence is, not the sentence', async () => {
+      const { th, olds } = await project(['训练：用学院 GPU 跑 RFT。', '第三章：RFT 的结果。', '答辩讲 RFT。']);
+      const before = await listBlocksByThread(th.id); // the page keeps the list from when it ran
+      for (const old of olds) await decideRepoBlock(th.id, quoteFor(old), 'merge', before, say, NOW, 'thesis');
+      const made = await fromRepo(th.id);
+      expect(made.map((b) => b.content)).toEqual([
+        '「thesis」中的 HANDOFF.md 现在写的是：\n\nRFT 不做了，改成本地 LoRA 微调。',
+        `同一句，见 #${made[0]!.seq}。`,
+        `同一句，见 #${made[0]!.seq}。`,
+      ]);
+      expect(made.map((b) => [b.refBlockId, b.refKind, b.correctedQuote])).toEqual(olds.map((o) => [o.id, 'corrects', o.content]));
+      expect(new Set(made.map((b) => b.source)).size).toBe(1);
+      // The next check finds the same pair again: nothing to add.
+      await decideRepoBlock(th.id, quoteFor(olds[2]!), 'merge', before, say, NOW, 'thesis');
+      expect(await fromRepo(th.id)).toHaveLength(3);
+    });
+
+    it('a sentence that only replaced something can still correct one block', async () => {
+      const { th, olds: [old1, old2] } = await project(['训练：用学院 GPU 跑 RFT。', '第三章：RFT 的结果。']);
+      await decideRepoBlock(th.id, quoteFor(old1!), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      await decideRepoBlock(th.id, quoteFor(old2!), 'merge', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      const made = await fromRepo(th.id);
+      expect(made.map((b) => b.refBlockId)).toEqual([old2!.id]);
+    });
+
+    it('a copy the user has retired is not brought back; another sentence is another block', async () => {
+      const { th, olds: [old1, old2] } = await project(['训练：用学院 GPU 跑 RFT。', '第三章：RFT 的结果。']);
+      await decideRepoBlock(th.id, quoteFor(old1!), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      sqlite.prepare('UPDATE blocks SET stale_at = 5 WHERE id = ?').run((await fromRepo(th.id))[0]!.id);
+      await decideRepoBlock(th.id, quoteFor(old2!), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      expect(await fromRepo(th.id)).toHaveLength(2);
+      const third = await createBlock({ threadId: th.id, content: '第三章还没动笔。' });
+      await decideRepoBlock(th.id, quoteFor(third, '第三章写完了初稿。'), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      expect(await fromRepo(th.id)).toHaveLength(3);
+    });
+
+    // 「· MCP」 in a source is how the app, the SQL and mcp.rs know a block an AI wrote.
+    it('a section called MCP, or Claude, does not make the user’s repository an AI', async () => {
+      const { th, olds: [old] } = await project(['工具有 30 个。']);
+      await decideRepoBlock(th.id, quoteFor(old!, '工具一共 36 个。'), 'retire', await listBlocksByThread(th.id), say, NOW, 'thesis');
+      const [made] = await fromRepo(th.id);
+      expect(made!.source).toBe('thesis 仓库 · HANDOFF.md — MCP 工具');
+      expect(isMcpSource(made!.source)).toBe(false);
+      for (const source of ['Knote 仓库 · CLAUDE.md · 给 Claude 的规矩', 'Knote repository · docs/a.md · In Chrome', '仓库 · 提交记录']) {
+        expect(bandOf({ source, content: '一句话。' }), source).toBe('reference');
+        expect(sourceIcon(source), source).toBe(sourceIcon('nothing known'));
+      }
+    });
+  });
+
+  describe('the quote is at least a sentence, and says where it is from', () => {
+    it.each([
+      ['不做：', '不做：\n- 不训练大模型。'], // it stops at a colon
+      ['不做', '不做：\n- 不训练大模型。'], // …or just before one
+      ['现在做到哪', '现在做到哪\nRFT 不做了，改成本地 LoRA 微调。'], // a heading
+      ['## 计划', '## 计划\n不做：\n- 不训练大模型。'],
+      ['下一步', '下一步\n把第四章的实验补完，\n再交开题。'], // a sentence over two lines
+      ['RFT 不做了', 'RFT 不做了'], // the rest is left as it was quoted
+      ['不做：\n- 不训练大模型。', '不做：\n- 不训练大模型。'],
+      ['归档', '归档'], // nothing under it
+      ['文件里没有的话：', '文件里没有的话：'],
+    ])('%j', (quote, whole) => expect(wholeSentence(quote, FILE)).toBe(whole));
+
+    it('a line without a full stop ends at its end; a wrapped one goes on; English full stops; at most 200 characters', () => {
+      expect(wholeSentence('不做：', '不做：\n\n* 不训练大模型\n* 不接云端\n')).toBe('不做：\n* 不训练大模型');
+      expect(wholeSentence('**Not doing:**', '**Not doing:**\n1. Training a model of our own, e.g. with\n   RFT. Later maybe.\n')).toBe(
+        '**Not doing:**\n1. Training a model of our own, e.g. with\n   RFT.',
+      );
+      expect(wholeSentence('不做：', '**不做：** 训练大模型，v1.5 也不训练。别的再说。')).toBe('不做： 训练大模型，v1.5 也不训练。');
+      expect(wholeSentence('规矩', '# 规矩\n**先读再写。别猜。**\n')).toBe('规矩\n**先读再写。**'); // half a bold pair is closed
+      const long = wholeSentence('不做：', `不做：${'很'.repeat(400)}。`);
+      expect([...long].length).toBe(200);
+      expect(long.endsWith('很…')).toBe(true);
+    });
+
+    it('the heading above it; none in a code block, none above the first one, none when it is there twice', () => {
+      expect(sectionOf('RFT 不做了', FILE)).toBe('现在做到哪');
+      expect(sectionOf('不训练大模型。', FILE)).toBe('计划');
+      expect(sectionOf('这一段在代码块后面。', FILE)).toBe('下一步');
+      expect(sectionOf('## [归档](archive/README.md)', FILE)).toBe('归档');
+      expect(sectionOf('写在前面。', '写在前面。\n# 标题\n')).toBeNull();
+      expect(sectionOf('同一句。', '# 甲\n同一句。\n# 乙\n同一句。\n')).toBeNull();
+      expect(sectionOf('不做：', '# 甲\n明确不做：x\n# 乙\n不做：\n- y\n')).toBe('乙'); // a line of its own first
+      expect(sectionOf('x', `# ${'长'.repeat(50)}\nx`)).toBe(`${'长'.repeat(29)}…`);
+    });
+
+    it('a whole answer: every quote, and the files are not kept with it', () => {
+      const block = { staleSeq: 3, kind: 'corrects' as const, why: '', quoteStale: 'x', from: 'PLAN.md', quoteNew: '不做：', retyped: false };
+      const line = { itemId: 'f', line: 'l', standing: false, why: '', from: 'PLAN.md', quoteNew: '计划' };
+      const out = quotesInPlace({ ...scan({ blocks: [block], followUps: [line] }), files: [['docs/PLAN.md', FILE]] });
+      expect(out.blocks.map((b) => [b.from, b.quoteNew, b.section])).toEqual([['docs/PLAN.md', '不做：\n- 不训练大模型。', '计划']]);
+      expect(out.followUps.map((f) => f.quoteNew)).toEqual(['计划\n不做：\n- 不训练大模型。']);
+      expect('files' in out).toBe(false);
+      expect(quotesInPlace(scan({ blocks: [block] })).blocks[0]!.quoteNew).toBe('不做：');
+    });
+
+    it('a file named without its folder gets its path; commits and other blocks are left alone', () => {
+      const item = { from: 'PLAN.md', quoteNew: '不做：' };
+      expect(quoteInFile(item, [['commits', '不做：'], ['docs/PLAN.md', FILE]])).toEqual({
+        from: 'docs/PLAN.md', quoteNew: '不做：\n- 不训练大模型。', section: '计划',
+      });
+      expect(quoteInFile({ from: '#9', quoteNew: '不做：' }, [['PLAN.md', FILE]])).toEqual({ from: '#9', quoteNew: '不做：', section: null });
+      expect(quoteInFile({ from: 'commits', quoteNew: 'feat:' }, [['commits', '2026-10-21 18:00 feat: 只读新加的块']])).toEqual({
+        from: 'commits', quoteNew: 'feat: 只读新加的块', section: null,
+      });
+    });
   });
 });
