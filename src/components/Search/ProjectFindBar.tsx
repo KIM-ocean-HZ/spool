@@ -16,6 +16,9 @@ import { useT } from '@/lib/i18n';
 // the list holds this project's matching blocks, with one row at the bottom back to the
 // all-workspaces search. Typing re-finds over the whole project (searchStore).
 //
+// P32-7: while a block is being edited it finds in that block instead — the words in the edit panel as
+// they are now. The count says so, and the list (other blocks to go to) is put away.
+//
 // `data-search-nav-bar` 是这一栏的记号。2026-08-27 之后它只剩一个用处：useSearch 的 Esc
 // 处理要认出「焦点在查找框里」，好让 Esc 从这里也能关掉查找（原来还有一个 BlockItem 的
 // click-outside 关闭要靠它排除自己，那条路已经删了 —— 见 BlockItem 里那段说明）。
@@ -26,6 +29,10 @@ interface Props {
   hits: BlockHit[];
   currentBlockId: string | null;
   hitIndex: number;
+  /** A block is being edited: where the find is among the matches in its edit panel. */
+  editing: { i: number; n: number } | null;
+  /** Changes each time the find is opened again: take the cursor back. */
+  focusTick: number;
   onQueryChange: (next: string) => void;
   onPrev: () => void;
   onNext: () => void;
@@ -40,6 +47,8 @@ export default function ProjectFindBar({
   hits,
   currentBlockId,
   hitIndex,
+  editing,
+  focusTick,
   onQueryChange,
   onPrev,
   onNext,
@@ -51,16 +60,16 @@ export default function ProjectFindBar({
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [listOpen, setListOpen] = useState(false);
-  const { i, n } = findPosition(hits, currentBlockId, hitIndex);
+  const { i, n } = editing ?? findPosition(hits, currentBlockId, hitIndex);
   const empty = n === 0;
   const hasQuery = query.trim().length > 0;
 
-  // Auto-focus the input on mount so the user can immediately refine the
-  // search. preventScroll keeps focus from yanking the viewport.
+  // Auto-focus the input on mount (and on another ⌘F) so the user can immediately
+  // refine the search. preventScroll keeps focus from yanking the viewport.
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
     inputRef.current?.select();
-  }, []);
+  }, [focusTick]);
 
   // Close the list on a click outside the bar.
   useEffect(() => {
@@ -89,13 +98,13 @@ export default function ProjectFindBar({
       ref={rootRef}
       data-search-nav-bar
       role="toolbar"
-      aria-label={t('在当前项目中查找')}
+      aria-label={editing ? t('在这一块里查找') : t('在当前项目中查找')}
       // ⚠️⚠️ `z-20` —— 2026-08-27 Ocean:「点击调出所有项目的查找词，背景透明的，和其他文字
       // 重叠，导致看不清」。⛔ 那张列表**没有**透明（它就是 bg-paper），是它画在正文底下：
       // `backdrop-blur-sm` 让这一栏自己成了一个层叠上下文，里面的 z-20 出不去；而下面那个
       // 装滚动区的盒子是 `relative` 且在 DOM 里排在后面，于是**正文压在列表上面**——透出来
       // 的是正文的字，看着就像列表背景是透明的。这里给整条栏一个 z 值，才轮得到它在上面。
-      // ⛔ 别超过 30：LogView 的编辑面板（block editor host）是 z-30，它得盖住这一栏。
+      // ⚠️ 编辑面板（block editor host，z-30）不盖这一栏，它从这一栏底下开始（P32-7，见 LogView）。
       className="relative z-20 flex flex-none items-center gap-2 border-b border-line-strong bg-paper-2/80 px-4 py-2 backdrop-blur-sm"
     >
       <SearchIcon size={14} className="flex-none text-accent" />
@@ -105,27 +114,37 @@ export default function ProjectFindBar({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         onKeyDown={onInputKeyDown}
-        placeholder={t('在当前项目中查找…')}
+        placeholder={editing ? t('在这一块里查找…') : t('在当前项目中查找…')}
         spellCheck={false}
         className="w-[220px] flex-none rounded border border-line bg-paper px-2 py-1 font-mono text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
       />
       <span className="whitespace-nowrap font-ui text-[11px] text-muted" aria-live="polite">
-        {!hasQuery ? '' : empty ? t('不在当前项目中') : t('当前项目 {i} / {n}', { i, n })}
+        {!hasQuery
+          ? ''
+          : editing
+            ? empty
+              ? t('不在这一块里')
+              : t('这一块第 {i} / {n} 处', { i, n })
+            : empty
+              ? t('不在当前项目中')
+              : t('本项目第 {i} / {n} 处', { i, n })}
       </span>
 
       {/* This project's matching blocks — jump to any of them. */}
-      <button
-        type="button"
-        onClick={() => setListOpen((v) => !v)}
-        disabled={!hasQuery}
-        title={t('当前项目中匹配的块')}
-        aria-label={t('当前项目中匹配的块')}
-        className={`flex h-6 w-6 flex-none items-center justify-center rounded transition-colors disabled:opacity-40 ${
-          listOpen ? 'bg-paper text-accent' : 'text-muted hover:bg-paper hover:text-accent'
-        }`}
-      >
-        <List size={13} />
-      </button>
+      {!editing && (
+        <button
+          type="button"
+          onClick={() => setListOpen((v) => !v)}
+          disabled={!hasQuery}
+          title={t('当前项目中匹配的块')}
+          aria-label={t('当前项目中匹配的块')}
+          className={`flex h-6 w-6 flex-none items-center justify-center rounded transition-colors disabled:opacity-40 ${
+            listOpen ? 'bg-paper text-accent' : 'text-muted hover:bg-paper hover:text-accent'
+          }`}
+        >
+          <List size={13} />
+        </button>
+      )}
 
       <div className="flex-1" />
 
@@ -160,7 +179,7 @@ export default function ProjectFindBar({
         <X size={14} />
       </button>
 
-      {listOpen && hasQuery && (
+      {listOpen && hasQuery && !editing && (
         <div
           className="absolute left-4 top-full z-20 mt-1 max-h-72 w-[380px] max-w-[calc(100%-2rem)] overflow-y-auto rounded-md border border-line-strong bg-paper py-1"
           style={{ boxShadow: 'var(--shadow-toast)' }}

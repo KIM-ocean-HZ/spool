@@ -8,8 +8,9 @@ import SearchResultItem from './SearchResultItem';
 import { useT } from '@/lib/i18n';
 
 // Global search overlay (PLAN_EN.md §9.10 / Phase 7). An in-window modal — clicking
-// a result navigates the main window. 三个入口：窗口里的 ⌘F（2026-08-27，划了词就带着那个
-// 词进来）、系统级的 ⌘⇧F（窗口没在前面时用的那个，设置里可改）、侧边栏那个放大镜。
+// a result navigates the main window. 三个入口：窗口里的 ⌘F（开着项目时是第二下，带着查找条里
+// 的词进来，P32-7；没开项目时一下就到）、系统级的 ⌘⇧F（窗口没在前面时用的那个，设置里可改）、
+// 侧边栏那个放大镜。
 export default function SearchOverlay() {
   const t = useT();
   const open = useSearchStore((s) => s.open);
@@ -28,10 +29,15 @@ export default function SearchOverlay() {
   // ⭐ 2026-08-27：`select()` 不只是选中 —— ⌘F 是划了词之后按的，搜索框里已经有那个词了，
   // 不全选的话下一个字会**接在它后面**，用户得先删一遍。选中之后，接着打字就是换一个词，
   // 直接按 ↵ 就是查划中的这个。
+  // 关掉的时候光标回到原来的地方（P32-7：按两下 ⌘F 到了这里，Esc 退回项目里的查找条，接着打字就行）。
   useEffect(() => {
     if (!open) return;
+    const before = document.activeElement;
     inputRef.current?.focus();
     inputRef.current?.select();
+    return () => {
+      if (before instanceof HTMLElement) before.focus({ preventScroll: true });
+    };
   }, [open]);
 
   // A fresh result set resets the selection to the top.

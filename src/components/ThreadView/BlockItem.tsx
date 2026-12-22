@@ -38,7 +38,8 @@ import CorrectedByLine from './CorrectedByLine';
 import CorrectionNote from './CorrectionNote';
 import CorrectionPopover, { type SentenceRect } from './CorrectionPopover';
 import BlockImages, { PictureThumb, PictureViewer, useBlockPictures } from './BlockImages';
-import { PictureEditor, segmentText, withSegmentText } from './PictureEditor';
+import { EditorTexts, FindMarks } from './EditorFind';
+import { boxTexts, PictureEditor, segmentText, withSegmentText } from './PictureEditor';
 import ProvenanceLine from './ProvenanceLine';
 import { ReplacedByLine, ReplacesLine } from './ReplacementLine';
 import RefBlockItem from './RefBlockItem';
@@ -684,7 +685,8 @@ function TextBlockItem({
       const target = e.target as HTMLElement | null;
       // P9D-3：nor is the launch prompt about unsaved text — 去看 / × on it must not save a restored
       // panel behind the user's back (it may be the very one it points at, «changed since» and all).
-      if (target?.closest('[data-block-editor-panel], [data-sticky-toast]')) return;
+      // P32-7：nor is the find bar above the panel — it is looking in this very panel.
+      if (target?.closest('[data-block-editor-panel], [data-sticky-toast], [data-search-nav-bar]')) return;
       void commitAll();
     };
     document.addEventListener('mousedown', onDocMouseDown);
@@ -751,6 +753,11 @@ function TextBlockItem({
     else enterEditMode(apply);
   };
 
+  /** P32-7：面板里每个输入框现在的字，从上往下 —— 查找条开着时查的就是它们。 */
+  const editorTexts = editorOpen
+    ? [...(pictureMode ? boxTexts(contentDraft) : [contentDraft]), annotationDraft]
+    : [];
+
   /** True when the content is in the library as the panel has it (saved, or nothing to save). */
   const commitContent = async (): Promise<boolean> => {
     const next = contentDraft;
@@ -804,6 +811,13 @@ function TextBlockItem({
     setEditingAnnotation(false);
     // Esc = 放弃, the draft too.
     useDraftStore.getState().removeBlockDraft(block.id);
+  };
+
+  // P32-7：查找条开着，第一下 Esc 只关查找条 —— 找完顺手按一下 Esc，不能把刚写的字丢了。
+  const onEscape = (): void => {
+    const find = useSearchStore.getState();
+    if (find.findThreadId !== null) find.clearNavigation();
+    else cancelAll();
   };
 
   // P9D-1 (Ocean 第 108 条「边写边存」)：the panel's text goes into the draft as it changes —
@@ -1661,32 +1675,36 @@ function TextBlockItem({
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-3 px-6 py-4">
+              <EditorTexts blockId={block.id} texts={editorTexts} />
               {pictureMode ? (
                 <PictureEditor
                   value={contentDraft}
                   onChange={setContentDraft}
                   images={pictureById}
-                  onCancel={cancelAll}
+                  onCancel={onEscape}
                   textRef={contentRef}
                 />
               ) : (
-                <textarea
-                  ref={contentRef}
-                  data-thread-text
-                  value={contentDraft}
-                  onChange={(e) => setContentDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (isImeComposing(e.nativeEvent)) return;
-                    if (e.key === 'Escape') {
-                      e.preventDefault();
-                      cancelAll();
-                    }
-                  }}
-                  // `flex-1` + `min-h-0`: the content field takes whatever the note leaves,
-                  // so the panel is full at any window size without a hardcoded height.
-                  className="min-h-0 w-full flex-1 resize-none rounded-md border border-line-strong bg-paper px-3.5 py-3 font-ui text-[length:var(--block-text)] leading-[1.65] text-ink outline-none focus:border-accent"
-                  spellCheck={false}
-                />
+                <div className="relative isolate flex min-h-0 flex-1">
+                  <FindMarks box={0} text={contentDraft} />
+                  <textarea
+                    ref={contentRef}
+                    data-thread-text
+                    value={contentDraft}
+                    onChange={(e) => setContentDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (isImeComposing(e.nativeEvent)) return;
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        onEscape();
+                      }
+                    }}
+                    // `flex-1` + `min-h-0`: the content field takes whatever the note leaves,
+                    // so the panel is full at any window size without a hardcoded height.
+                    className="min-h-0 w-full flex-1 resize-none rounded-md border border-line-strong bg-transparent px-3.5 py-3 font-ui text-[length:var(--block-text)] leading-[1.65] text-ink outline-none focus:border-accent"
+                    spellCheck={false}
+                  />
+                </div>
               )}
 
               <div className="shrink-0">
@@ -1701,27 +1719,30 @@ function TextBlockItem({
                     </span>
                   )}
                 </div>
-                <textarea
-                  ref={annotationRef}
-                  data-thread-text
-                  value={annotationDraft}
-                  onChange={(e) => setAnnotationDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (isImeComposing(e.nativeEvent)) return;
-                    if (e.key === 'Escape') {
-                      e.preventDefault();
-                      cancelAll();
+                <div className="relative isolate">
+                  <FindMarks box={editorTexts.length - 1} text={annotationDraft} />
+                  <textarea
+                    ref={annotationRef}
+                    data-thread-text
+                    value={annotationDraft}
+                    onChange={(e) => setAnnotationDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (isImeComposing(e.nativeEvent)) return;
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        onEscape();
+                      }
+                      // §3.6: Enter inserts a newline — never commits. Also what keeps a
+                      // Chinese-IME Enter (confirming a candidate) from ending the note.
+                    }}
+                    rows={3}
+                    placeholder={
+                      hasNote && noteIsAi ? t('编辑这条 AI 批注（仍署名 AI，不算你写的）') : t('批注（可选）')
                     }
-                    // §3.6: Enter inserts a newline — never commits. Also what keeps a
-                    // Chinese-IME Enter (confirming a candidate) from ending the note.
-                  }}
-                  rows={3}
-                  placeholder={
-                    hasNote && noteIsAi ? t('编辑这条 AI 批注（仍署名 AI，不算你写的）') : t('批注（可选）')
-                  }
-                  className="w-full resize-none rounded border border-line bg-paper-2/30 px-2.5 py-2 font-ui text-[length:var(--block-text-2)] italic leading-[1.55] text-ink-2 placeholder:text-muted/60 outline-none focus:border-line-strong"
-                  spellCheck={false}
-                />
+                    className="w-full resize-none rounded border border-line bg-paper-2/30 px-2.5 py-2 font-ui text-[length:var(--block-text-2)] italic leading-[1.55] text-ink-2 placeholder:text-muted/60 outline-none focus:border-line-strong"
+                    spellCheck={false}
+                  />
+                </div>
               </div>
             </div>
           </div>,

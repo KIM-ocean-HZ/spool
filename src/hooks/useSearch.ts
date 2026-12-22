@@ -18,7 +18,7 @@ export function useSearch(): void {
   const results = useSearchStore((s) => s.results);
   const runSearch = useSearchStore((s) => s.runSearch);
   const highlightBlockId = useSearchStore((s) => s.highlightBlockId);
-  const activeNavBlockId = useSearchStore((s) => s.activeNavigationBlockId);
+  const finding = useSearchStore((s) => s.findThreadId !== null);
 
   useEffect(() => {
     let unlisten: (() => void) | null = null;
@@ -77,10 +77,10 @@ export function useSearch(): void {
   }, [highlightBlockId]);
 
   // v2.9 §14.1: Cmd/Ctrl+G next, +Shift prev, F3 mirrors; Esc clears nav.
-  // Gated on `activeNavigationBlockId` so the shortcuts only fire while the
+  // Gated on `findThreadId` so the shortcuts only fire while the
   // find bar is mounted — Cmd+G never steals the key otherwise.
   useEffect(() => {
-    if (!activeNavBlockId) return;
+    if (!finding) return;
     const onKey = (e: KeyboardEvent) => {
       const { nextHit, prevHit, clearNavigation } = useSearchStore.getState();
       if (e.key === 'Escape') {
@@ -113,5 +113,5 @@ export function useSearch(): void {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [activeNavBlockId]);
+  }, [finding]);
 }

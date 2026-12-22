@@ -228,7 +228,7 @@ export default function ShortcutConfig() {
       {row(
         'search',
         t('搜索快捷键'),
-        t('在任何其他软件里都能用——按下即可唤出 Spool 并打开搜索。如果 Spool 窗口已经在最前面，按 ⌘F 就行。'),
+        t('在任何其他软件里都能用——按下即可唤出 Spool 并打开搜索。如果 Spool 窗口已经在最前面，按 ⌘F 就行：先在当前项目里找，再按一次搜索全部项目。'),
         searchShortcut,
       )}
       {recording && !error && (

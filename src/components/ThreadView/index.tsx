@@ -139,6 +139,17 @@ export default function ThreadView() {
     setViewOverride(null);
   }, [activeId]);
 
+  // P32-7: a find opened in this project (⌘F, or a search result) looks in its blocks — bring them on
+  // screen: back from another tab, and past a finished project's digest. Only when it opens; the user
+  // can leave again with the find still on. ⚠️ After the reset above, which would undo it.
+  const finding = useSearchStore((s) => s.findThreadId !== null && s.findThreadId === activeId);
+  const findTick = useSearchStore((s) => s.findTick);
+  useEffect(() => {
+    if (!finding || !activeId) return;
+    setTab(activeId, 'content');
+    setViewOverride('log');
+  }, [finding, findTick, activeId, setTab]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === 'p' || e.key === 'P')) {

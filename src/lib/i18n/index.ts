@@ -612,9 +612,14 @@ const EN: Record<string, string> = {
   '在当前项目中查找': 'Find in this project',
   '在当前项目中查找…': 'Find in this project…',
   '不在当前项目中': 'not in this project',
-  '当前项目 {i} / {n}': 'this project {i} of {n}',
+  '本项目第 {i} / {n} 处': 'this project {i} of {n}',
   '当前项目中匹配的块': 'Matching blocks in this project',
   '在所有工作区中搜索': 'Search all workspaces for this',
+  // P32-7：正在编辑一块的时候，同一条查找条查的是这一块（编辑面板里现在的字）。
+  '在这一块里查找': 'Find in this block',
+  '在这一块里查找…': 'Find in this block…',
+  '不在这一块里': 'not in this block',
+  '这一块第 {i} / {n} 处': 'this block {i} of {n}',
   // 对上的是这个人自己写的那句批注，不是这一块的正文。
   '批注匹配': 'note match',
   // 滑槽目录（P32）：谁写的，写在一行的末尾（AI 写的那几行两种语言都写「AI」）；那一块连一个字
@@ -1290,8 +1295,8 @@ const EN: Record<string, string> = {
   '未设置': 'Not set',
   '清除捕捉快捷键': 'Clear the capture shortcut',
   '搜索快捷键': 'Search shortcut',
-  '在任何其他软件里都能用——按下即可唤出 Spool 并打开搜索。如果 Spool 窗口已经在最前面，按 ⌘F 就行。':
-    'Works from any other app — it brings Spool up and opens search. When the Spool window is already in front, ⌘F does it.',
+  '在任何其他软件里都能用——按下即可唤出 Spool 并打开搜索。如果 Spool 窗口已经在最前面，按 ⌘F 就行：先在当前项目里找，再按一次搜索全部项目。':
+    'Works from any other app — it brings Spool up and opens search. When the Spool window is already in front, press ⌘F: it finds in the open project first, and searches every project if you press it again.',
   '请按新的组合键，或按 Esc 取消': 'Press a new combination, or Esc to cancel',
   '✓ 已授权': '✓ Granted',
   '✗ 已拒绝': '✗ Denied',

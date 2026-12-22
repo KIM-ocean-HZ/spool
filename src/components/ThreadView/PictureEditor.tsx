@@ -5,6 +5,7 @@ import type { BlockImage } from '@/lib/db/blockImages';
 import { useT } from '@/lib/i18n';
 import { imagePreview, previewIfReady } from '@/lib/images/blockImageIo';
 import { isImeComposing } from '@/lib/utils/ime';
+import { FindMarks } from './EditorFind';
 
 // P7 验收第一轮（Ocean 2026-10-08 第 4 条）：「编辑页面需要可以删除图片并且图片可以换行插入文字」.
 //
@@ -42,6 +43,11 @@ export const fromSegments = (segs: readonly Seg[]): string =>
   segs
     .flatMap((s) => (s.kind === 'image' ? [imageLine(s.id, s.caption)] : s.text === '' ? [] : [s.text]))
     .join('\n');
+
+/** What each box on screen holds, top to bottom: the text pieces and the captions (P32-7: the find
+ *  bar looks through them in this order; a box's number here is its number in `segs` below). */
+export const boxTexts = (value: string): string[] =>
+  toSegments(value).map((s) => (s.kind === 'text' ? s.text : s.caption));
 
 const segIndexOf = (el: HTMLElement): number | null => {
   const raw = el.dataset.seg;
@@ -112,31 +118,36 @@ function GrowingText({
     };
   }, [value]);
   return (
-    <textarea
-      ref={(el) => {
-        ref.current = el;
-        elRef(el);
-      }}
-      data-seg={index}
-      value={value}
-      rows={1}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={onKeyDown}
-      onFocus={(e) => onFocus(e.currentTarget)}
-      placeholder={placeholder}
-      spellCheck={false}
-      className="w-full flex-none resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-2 py-1 font-ui text-[length:var(--block-text)] leading-[1.65] text-ink outline-none placeholder:text-muted/50 hover:border-line focus:border-accent"
-    />
+    <div className="relative isolate flex flex-none items-start">
+      <FindMarks box={index} text={value} />
+      <textarea
+        ref={(el) => {
+          ref.current = el;
+          elRef(el);
+        }}
+        data-seg={index}
+        value={value}
+        rows={1}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        onFocus={(e) => onFocus(e.currentTarget)}
+        placeholder={placeholder}
+        spellCheck={false}
+        className="w-full flex-none resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-2 py-1 font-ui text-[length:var(--block-text)] leading-[1.65] text-ink outline-none placeholder:text-muted/50 hover:border-line focus:border-accent"
+      />
+    </div>
   );
 }
 
 function PictureCard({
+  index,
   image,
   caption,
   onCaption,
   onRemove,
   onKeyDown,
 }: {
+  index: number;
   image: BlockImage | undefined;
   caption: string;
   onCaption: (v: string) => void;
@@ -167,14 +178,17 @@ function PictureCard({
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <input
-          value={caption}
-          onChange={(e) => onCaption(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={t('图片说明（选填）')}
-          spellCheck={false}
-          className="w-full rounded border border-line bg-paper px-2 py-1 font-ui text-[13px] text-ink outline-none placeholder:text-muted/70 focus:border-accent"
-        />
+        <div className="relative isolate flex rounded bg-paper">
+          <FindMarks box={index} text={caption} />
+          <input
+            value={caption}
+            onChange={(e) => onCaption(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={t('图片说明（选填）')}
+            spellCheck={false}
+            className="w-full rounded border border-line bg-transparent px-2 py-1 font-ui text-[13px] text-ink outline-none placeholder:text-muted/70 focus:border-accent"
+          />
+        </div>
         {image && (
           <div className="mt-1 font-mono text-[10px] text-muted">
             {image.width}×{image.height}
@@ -262,6 +276,7 @@ export function PictureEditor({
         ) : (
           <PictureCard
             key={`image-${s.id}-${i}`}
+            index={i}
             image={images.get(s.id)}
             caption={s.caption}
             onCaption={(v) => put(i, { ...s, caption: v.replace(/\n/g, ' ') })}

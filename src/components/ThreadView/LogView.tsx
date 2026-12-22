@@ -8,7 +8,9 @@ import {
   saveReadPosition,
   type ReadPosition,
 } from '@/lib/db/readPositions';
+import { placeInBoxes } from '@/lib/search/findKey';
 import { hitsInBlocks } from '@/lib/search/query';
+import { selectedBlockId } from '@/lib/search/selection';
 import { useBlocksStore } from '@/stores/blocksStore';
 import { namesOf, useSearchStore } from '@/stores/searchStore';
 import ProjectFindBar from '../Search/ProjectFindBar';
@@ -20,6 +22,38 @@ import ScaleRail from './ScaleRail';
 
 interface Props {
   threadId: string;
+}
+
+/** The find bar with what it counts. ⚠️ Its own component: the count changes at every step, and with
+ *  every letter typed into a block being edited — subscribed to in LogView, each of those would
+ *  redraw the whole feed. */
+function FindBar({ threadId, from }: { threadId: string; from: () => string | null }) {
+  const blocks = useBlocksStore((s) => s.byThread[threadId]);
+  const query = useSearchStore((s) => s.activeQuery);
+  const blockId = useSearchStore((s) => s.activeNavigationBlockId);
+  const hitIndex = useSearchStore((s) => s.activeHitIndex);
+  const editor = useSearchStore((s) => s.editor);
+  const findTick = useSearchStore((s) => s.findTick);
+  const hits = useMemo(
+    () => hitsInBlocks(blocks ?? [], query, namesOf(threadId)),
+    [blocks, query, threadId],
+  );
+  return (
+    <ProjectFindBar
+      query={query}
+      hits={hits}
+      currentBlockId={blockId}
+      hitIndex={hitIndex}
+      editing={editor && placeInBoxes(editor.texts, query, editor.at)}
+      focusTick={findTick}
+      onPickResult={(id) => useSearchStore.getState().jumpToResult(id)}
+      onQueryChange={(next) => useSearchStore.getState().setNavigationQuery(next, from())}
+      onSearchAll={() => useSearchStore.getState().openSearch(query.trim())}
+      onPrev={() => useSearchStore.getState().prevHit()}
+      onNext={() => useSearchStore.getState().nextHit()}
+      onDismiss={() => useSearchStore.getState().clearNavigation()}
+    />
+  );
 }
 
 export default function LogView({ threadId }: Props) {
@@ -151,80 +185,77 @@ export default function LogView({ threadId }: Props) {
     setPendingScroll(null);
   }, [pendingScroll, threadBlocks]);
 
-  // v2.9 §9.10 / §19.17: the find bar lives at the top of this thread whenever a search
-  // result has landed on one of its blocks. Mounting it here (above the scrollable feed)
-  // keeps it visible and at a readable size as the user pages through matches, the way
-  // vscode's find widget does. P1B A3: what it finds in is this project.
-  const navBlockId = useSearchStore((s) => s.activeNavigationBlockId);
-  const navHitIndex = useSearchStore((s) => s.activeHitIndex);
-  const navQuery = useSearchStore((s) => s.activeQuery);
+  // v2.9 §9.10 / §19.17: the find bar lives at the top of this thread while a find is open in
+  // it — by ⌘F (P32-7), or because a search result landed here. Mounting it here (above the
+  // scrollable feed) keeps it visible and at a readable size as the user pages through
+  // matches, the way vscode's find widget does. P1B A3: what it finds in is this project.
   const showNavBar =
-    navBlockId !== null && (threadBlocks?.some((b) => b.id === navBlockId) ?? false);
-  const projectHits = useMemo(
-    () => (showNavBar ? hitsInBlocks(threadBlocks ?? [], navQuery, namesOf(threadId)) : []),
-    [showNavBar, threadBlocks, navQuery, threadId],
-  );
+    useSearchStore((s) => s.findThreadId === threadId) && threadBlocks !== undefined;
+  const findTick = useSearchStore((s) => s.findTick);
+  /** Where a find that is on no block yet starts: the block holding the selected words, or else the
+   *  one being read. */
+  const findFrom = (): string | null => selectedBlockId() ?? blockAtReadingLine(scrollRef.current);
+  // ⌘F on selected words: land on them right away. ⚠️ A layout effect: the bar takes the cursor in
+  // a passive one, and with it the selection. ⚠️ Not before the project itself has landed (`saved`)
+  // — there is no block being read until then.
+  useLayoutEffect(() => {
+    const { activeNavigationBlockId, activeQuery, setNavigationQuery } = useSearchStore.getState();
+    if (!showNavBar || scrolledThread.current !== threadId) return;
+    if (activeNavigationBlockId === null && activeQuery) setNavigationQuery(activeQuery, findFrom());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showNavBar, findTick, saved, threadId]);
 
   return (
     <div ref={rootRef} className="relative flex flex-1 flex-col overflow-hidden">
-      {/* ⭐ 2026-08-25 (Ocean, V3 验收) — where the block editor is drawn.
-          His two corrections to the first version:
-          「背景不要变暗了,直接让编辑窗口直接填满整个背景,让背景窗口成为一个 block 的工作区」
-          and「编辑窗口不是固定的,用户需要下滑才能找到,改成固定的」.
-          ⇒ ⛔ the dim is GONE (it was `bg-ink/25` here) and the panel is opaque and fills
-          this whole pane instead: while you are editing, the thread pane IS that block.
-          ⇒ Fixed, because it hangs off the PANE and not off the block — the feed can be
-          scrolled to wherever, the editor is still exactly here.
-          ⚠️ The left rail is outside this pane and stays untouched, which is still what
-          keeps this a workspace and not a modal dialog.
-          ⚠️ BlockItem portals into this node rather than LogView owning the editor state:
-          the drafts, the `==` highlight path and the correction flow are all wired to the
-          block, and moving them up here would have been a rewrite of all three.
-          `pointer-events-none` so an empty host never eats a click meant for the feed; the
-          panel inside sets `pointer-events-auto`. */}
-      <div data-block-editor-host className="pointer-events-none absolute inset-0 z-30" />
-      {showNavBar && (
-        <ProjectFindBar
-          query={navQuery}
-          hits={projectHits}
-          currentBlockId={navBlockId}
-          hitIndex={navHitIndex}
-          onPickResult={(blockId) => useSearchStore.getState().jumpToResult(blockId)}
-          onQueryChange={(next) => useSearchStore.getState().setNavigationQuery(next)}
-          onSearchAll={() => useSearchStore.getState().openSearch(navQuery.trim())}
-          onPrev={() => useSearchStore.getState().prevHit()}
-          onNext={() => useSearchStore.getState().nextHit()}
-          onDismiss={() => useSearchStore.getState().clearNavigation()}
-        />
-      )}
-      {/* `relative` is what the V2 ③ scale rail positions against — it must be the SCROLL
-          VIEWPORT, not the feed content inside it, or the rail would scroll away with the
-          blocks instead of standing still beside them. */}
-      {/* ⚠️⚠️ This wrapper exists for ONE reason: it is a `relative` box that does NOT
-          scroll, which is the only correct anchor for the scale rail. The rail used to live
-          inside the scroll container below, where `absolute inset-y-0` resolves against the
-          scrolled CONTENT — so it scrolled away with the feed and Ocean could only see it at
-          the very top (「刻度条根本调不出来,只有划到最顶部才能看到」). Same trap the editor
-          dim hit earlier in this batch. ⛔ Do not move ScaleRail back inside. */}
+      {showNavBar && <FindBar threadId={threadId} from={findFrom} />}
+      {/* P32-7: everything below the find bar. The block editor covers THIS box and not the whole
+          pane: while a block is being edited the bar finds in it, so it has to stay on screen. */}
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div ref={scrollRef} className="no-native-scrollbar flex-1 overflow-y-auto">
-          {/* P32: the number and note of a long block whose head has scrolled off. Inside the
-            scroll container, unlike the rail, so the wheel still works on top of it. */}
-          <ReadingHeader scrollRef={scrollRef} threadId={threadId} />
-          {/* scrollRef is forwarded so BlockFeed's §20.1 drag-marquee selection can
-            auto-scroll near the top/bottom edges and resolve block positions against
-            the same scroll container. */}
-          <BlockFeed threadId={threadId} scrollRef={scrollRef} />
-          {/* §20.1 merge toolbar — sticky bottom of the scroll area, only appears when
-            ≥1 block is selected (component returns null otherwise). threadId is the
-            forward source, excluded from the "复制到…" picker. */}
-          <MergeToolbar threadId={threadId} />
+        {/* ⭐ 2026-08-25 (Ocean, V3 验收) — where the block editor is drawn.
+            His two corrections to the first version:
+            「背景不要变暗了,直接让编辑窗口直接填满整个背景,让背景窗口成为一个 block 的工作区」
+            and「编辑窗口不是固定的,用户需要下滑才能找到,改成固定的」.
+            ⇒ ⛔ the dim is GONE (it was `bg-ink/25` here) and the panel is opaque and fills
+            this whole pane instead: while you are editing, the thread pane IS that block.
+            ⇒ Fixed, because it hangs off the PANE and not off the block — the feed can be
+            scrolled to wherever, the editor is still exactly here.
+            ⚠️ The left rail is outside this pane and stays untouched, which is still what
+            keeps this a workspace and not a modal dialog.
+            ⚠️ BlockItem portals into this node rather than LogView owning the editor state:
+            the drafts, the `==` highlight path and the correction flow are all wired to the
+            block, and moving them up here would have been a rewrite of all three.
+            `pointer-events-none` so an empty host never eats a click meant for the feed; the
+            panel inside sets `pointer-events-auto`. */}
+        <div data-block-editor-host className="pointer-events-none absolute inset-0 z-30" />
+        {/* `relative` is what the V2 ③ scale rail positions against — it must be the SCROLL
+            VIEWPORT, not the feed content inside it, or the rail would scroll away with the
+            blocks instead of standing still beside them. */}
+        {/* ⚠️⚠️ This wrapper exists for ONE reason: it is a `relative` box that does NOT
+            scroll, which is the only correct anchor for the scale rail. The rail used to live
+            inside the scroll container below, where `absolute inset-y-0` resolves against the
+            scrolled CONTENT — so it scrolled away with the feed and Ocean could only see it at
+            the very top (「刻度条根本调不出来,只有划到最顶部才能看到」). Same trap the editor
+            dim hit earlier in this batch. ⛔ Do not move ScaleRail back inside. */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div ref={scrollRef} className="no-native-scrollbar flex-1 overflow-y-auto">
+            {/* P32: the number and note of a long block whose head has scrolled off. Inside the
+              scroll container, unlike the rail, so the wheel still works on top of it. */}
+            <ReadingHeader scrollRef={scrollRef} threadId={threadId} />
+            {/* scrollRef is forwarded so BlockFeed's §20.1 drag-marquee selection can
+              auto-scroll near the top/bottom edges and resolve block positions against
+              the same scroll container. */}
+            <BlockFeed threadId={threadId} scrollRef={scrollRef} />
+            {/* §20.1 merge toolbar — sticky bottom of the scroll area, only appears when
+              ≥1 block is selected (component returns null otherwise). threadId is the
+              forward source, excluded from the "复制到…" picker. */}
+            <MergeToolbar threadId={threadId} />
+          </div>
+          {/* V2 ③: one tick per block down the right edge, the current one lit. Sibling of the
+            scroll container, not a child — see the wrapper's comment. */}
+          <ScaleRail scrollRef={scrollRef} revision={blockCount} threadId={threadId} />
         </div>
-        {/* V2 ③: one tick per block down the right edge, the current one lit. Sibling of the
-          scroll container, not a child — see the wrapper's comment. */}
-        <ScaleRail scrollRef={scrollRef} revision={blockCount} threadId={threadId} />
+        <Composer threadId={threadId} onSubmitted={setPendingScroll} />
       </div>
-      <Composer threadId={threadId} onSubmitted={setPendingScroll} />
     </div>
   );
 }

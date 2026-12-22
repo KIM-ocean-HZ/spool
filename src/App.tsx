@@ -53,6 +53,7 @@ import { useAppliedBlockFont } from '@/hooks/useBlockFont';
 import { useOverlayDbHost } from '@/hooks/useOverlayDbHost';
 import { useSearch } from '@/hooks/useSearch';
 import { selectedSearchText } from '@/lib/search/selection';
+import { isImeComposing } from '@/lib/utils/ime';
 import { useTrayMenu } from '@/hooks/useTrayMenu';
 import { useUndo } from '@/hooks/useUndo';
 import { useBlocksStore } from '@/stores/blocksStore';
@@ -62,7 +63,7 @@ import { useEngineStore } from '@/stores/engineStore';
 import { reloadOutsideWritesThrottled, watchOutsideWrites } from '@/stores/outsideWrites';
 import { installCopyTex } from '@/lib/blocks/copyTex';
 import { useProposalsStore } from '@/stores/proposalsStore';
-import { useSearchStore } from '@/stores/searchStore';
+import { pressFind } from '@/stores/searchStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { selectAllThreadsFlat, selectThreadById, useThreadsStore } from '@/stores/threadsStore';
 import { useWorkspacesStore } from '@/stores/workspacesStore';
@@ -253,8 +254,15 @@ export default function App() {
         //「窗口在前面才算」的，所以这才是真正的对齐。
         //
         // ⭐ 划了词再按，查的就是划中的那个词。
-        e.preventDefault();
-        useSearchStore.getState().openSearch(selectedSearchText());
+        // P32-7：先在眼前的项目里找，再按一次才是全库（`pressFind`）。盖着对话框的时候（它们都是
+        // `fixed inset-0` 那一层，全库搜索自己也是）项目不在眼前，照旧是全库。
+        const went = pressFind({
+          composing: isImeComposing(e),
+          selected: selectedSearchText(),
+          barShown: document.querySelector('[data-search-nav-bar]') !== null,
+          covered: document.querySelector('.fixed.inset-0') !== null,
+        });
+        if (went !== 'none') e.preventDefault();
       }
     };
     window.addEventListener('keydown', handler);

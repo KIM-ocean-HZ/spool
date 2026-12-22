@@ -28,3 +28,12 @@ export const selectedSearchText = (): string => {
   if (!raw) raw = globalThis.getSelection?.()?.toString() ?? '';
   return usableSearchTerm(raw);
 };
+
+/** 划中的那段字在哪一块里 —— 查找从那一块开始。没划、或者划在别的地方（输入框、右边栏）是 null。 */
+export const selectedBlockId = (): string | null => {
+  const sel = globalThis.getSelection?.();
+  if (!sel || sel.isCollapsed) return null;
+  const node = sel.anchorNode;
+  const el = node instanceof Element ? node : node?.parentElement;
+  return el?.closest<HTMLElement>('[data-block-id]')?.dataset.blockId ?? null;
+};
