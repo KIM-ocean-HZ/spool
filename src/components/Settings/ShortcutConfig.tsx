@@ -188,8 +188,8 @@ export default function ShortcutConfig() {
           <div className="text-sm text-ink">{t('暂停捕捉手势')}</div>
           <div className="mt-0.5 text-xs leading-relaxed text-muted">
             {IS_MAC
-              ? t('当其他软件也需要用 ⌥ 时，关掉这个开关，按键就会还给它。菜单栏的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。')
-              : t('当其他软件也需要用 Ctrl 时，关掉这个开关，按键就会还给它。通知区域的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。')}
+              ? t('当其他软件也需要用 ⌥ 时，打开这个开关，按键就会还给它。菜单栏的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。')
+              : t('当其他软件也需要用 Ctrl 时，打开这个开关，按键就会还给它。通知区域的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。')}
           </div>
         </div>
         <Toggle checked={captureDisabled} onChange={(v) => void setCaptureDisabled(v)} />

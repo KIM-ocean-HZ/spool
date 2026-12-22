@@ -1289,10 +1289,10 @@ const EN: Record<string, string> = {
     'Built-in gesture: copy something, then double-tap Ctrl to capture the clipboard — then just type in the popup to leave a note. The shortcuts below are customizable.',
   '除连按两下 Ctrl 之外的备用捕捉快捷键': 'A fallback capture key besides double-tap Ctrl',
   '暂停捕捉手势': 'Pause the capture gesture',
-  '当其他软件也需要用 ⌥ 时，关掉这个开关，按键就会还给它。菜单栏的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。':
-    'When another app needs ⌥ too, turn this off and the key goes back to it. The same switch is in the Spool icon in the menu bar, so you can do it without leaving that app.',
-  '当其他软件也需要用 Ctrl 时，关掉这个开关，按键就会还给它。通知区域的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。':
-    'When another app needs Ctrl too, turn this off and the key goes back to it. The same switch is in the Spool icon in the notification area, so you can do it without leaving that app.',
+  '当其他软件也需要用 ⌥ 时，打开这个开关，按键就会还给它。菜单栏的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。':
+    'When another app needs ⌥ too, turn this on and the key goes back to it. The same switch is in the Spool icon in the menu bar, so you can do it without leaving that app.',
+  '当其他软件也需要用 Ctrl 时，打开这个开关，按键就会还给它。通知区域的 Spool 图标里也有同一个开关，不用切出当前软件就能操作。':
+    'When another app needs Ctrl too, turn this on and the key goes back to it. The same switch is in the Spool icon in the notification area, so you can do it without leaving that app.',
   '随上方开关一同暂停': 'Paused along with the switch above',
   '未设置': 'Not set',
   '清除捕捉快捷键': 'Clear the capture shortcut',
