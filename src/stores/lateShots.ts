@@ -25,7 +25,7 @@ import {
 import { t } from '@/lib/i18n';
 import { addImagesFromPaths, imageErrorMessage, imageThumb } from '@/lib/images/blockImageIo';
 import { useBlocksStore } from './blocksStore';
-import { buildPreview, useCaptureStore } from './captureStore';
+import { useCaptureStore } from './captureStore';
 import { useThreadsStore } from './threadsStore';
 import { buildCaptureUndo, useUndoStore } from './undoStore';
 
@@ -131,7 +131,7 @@ const storePicture = async (s: PendingShot, path: string): Promise<void> => {
     atMs: s.atMs,
     stored: {
       blockId: block.id,
-      preview: buildPreview(sizeOf(image)),
+      preview: sizeOf(image),
       fullContent: block.content,
       source: block.source,
       image: { thumb: await imageThumb(image.id).catch(() => null), count: 1, captionFor: image.id },

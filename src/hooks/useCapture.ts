@@ -486,7 +486,8 @@ export function useCapture(): void {
             workspaceId: result.workspaceId,
             workspaceTitle: ws?.title.trim() || t('收件箱'),
             threadTitle: result.threadTitle.trim() || t('无标题'),
-            preview: buildPreview(shown),
+            // A picture's size is said whole; words are cut to a glance.
+            preview: images.length > 0 ? shown : buildPreview(shown),
             // 图文混排：a picture block's text is its picture lines — 改投 writes it again as is.
             fullContent: images.length > 0 ? result.block.content : text,
             // 第 1 条：what was saved, and which picture the card's 「+ 图片注释」 is for.

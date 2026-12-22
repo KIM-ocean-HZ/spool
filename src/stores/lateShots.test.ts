@@ -28,6 +28,7 @@ const rust = vi.hoisted(() => ({
   fail: '' as string,
   /** Storing takes as long as the test says. */
   gate: Promise.resolve() as Promise<void>,
+  size: [1240, 800] as [number, number],
   put: (_blockId: string, _path: string): string => '',
 }));
 vi.mock('@/lib/images/blockImageIo', async (importOriginal) => ({
@@ -38,7 +39,7 @@ vi.mock('@/lib/images/blockImageIo', async (importOriginal) => ({
     if (rust.fail) return { added: [], errors: [rust.fail] };
     const id = rust.put(blockId, paths[0]!);
     return {
-      added: [{ id, blockId, position: 0, format: 'png', width: 1240, height: 800, sizeBytes: 1, createdAt: 1 }],
+      added: [{ id, blockId, position: 0, format: 'png', width: rust.size[0], height: rust.size[1], sizeBytes: 1, createdAt: 1 }],
       errors: [],
     };
   },
@@ -79,6 +80,7 @@ describe('截图后双击，卡片先出来，图后到', () => {
     said.length = 0;
     rust.fail = '';
     rust.gate = Promise.resolve();
+    rust.size = [1240, 800];
     rust.put = (blockId, path) => {
       sqlite
         .prepare(
@@ -147,6 +149,17 @@ describe('截图后双击，卡片先出来，图后到', () => {
     ]);
     expect(useUndoStore.getState().entries.map((e) => e.kind)).toEqual(['capture']);
     expect(notices()).toEqual([]);
+  });
+
+  it('一整屏的截图：卡片上宽和高都写全，中英文都是', async () => {
+    rust.size = [2880, 1800];
+    await shot().lands('i1');
+    useSettingsStore.setState({ language: 'en' });
+    await shot(atMs + 6_000).lands('i2');
+    expect(toCard().map((c) => (c.stored as { preview: string }).preview)).toEqual([
+      '一张图片（2880×1800）',
+      'An image (2880×1800)',
+    ]);
   });
 
   it('先按 Enter 存了字：字先在库里，图到了补到同一块，字成了它的批注', async () => {
