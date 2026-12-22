@@ -5893,7 +5893,15 @@ fn set_block_gist_json(conn: &Connection, block_id: &str, gist: Option<&str>) ->
 // prefix — is invisible to THIS detector by design: '-' belongs to the nanoid alphabet,
 // so splitting on it would break detection of real ids that contain hyphens. D-2 covers
 // that case on the write path, where it matters most.)
+// ⚠️ A picture's id is not a leak (P32 任务 12): in the block it is Spool's own notation, and where a tool shows the
+// picture it is the name of its copy (images.rs `IMAGE_CACHE_DIR`). The write path asks `id_shaped_runs` instead.
 fn suspect_raw_id(text: &str) -> Option<String> {
+    id_shaped_runs(text).into_iter().find(|(_, picture)| !picture).map(|(id, _)| id)
+}
+
+/// Every run of the shape above, and whether it is a picture's.
+fn id_shaped_runs(text: &str) -> Vec<(String, bool)> {
+    let mut out = Vec::new();
     let is_id_char = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
     let chars: Vec<char> = text.chars().collect();
     let mut i = 0;
@@ -5923,10 +5931,12 @@ fn suspect_raw_id(text: &str) -> Option<String> {
             && run.iter().any(|c| c.is_ascii_lowercase())
             && run.iter().any(|c| c.is_ascii_digit() || *c == '_' || *c == '-')
         {
-            return Some(run.iter().collect());
+            let before: String = chars[..start].iter().collect();
+            let picture = ["spool-image:", "image-cache/", "image-cache\\"].iter().any(|p| before.ends_with(p));
+            out.push((run.iter().collect(), picture));
         }
     }
-    None
+    out
 }
 
 // D-2 (三方评审 2026-08-04): every 21-char window over the id-alphabet runs in a text.
@@ -6015,7 +6025,9 @@ fn reject_raw_ids(conn: &Connection, surfaces: &[(&str, &str)]) -> Result<(), St
                  words rather than an id."
             ));
         }
-        if suspect_raw_id(text).is_some() {
+        // Pictures included: an AI only ever sees the path of a picture's copy, and a block with that written into
+        // it shows nobody the picture and puts the user's home folder into every pack.
+        if !id_shaped_runs(text).is_empty() {
             return Err(t!(
                 "没有写入任何东西:{surface} 里有一串 21 位、大小写混排的字符,和 Spool 的内部 id 一个形状。\
                  内部 id 绝不能写进会展示的文本 —— 引用别的块请用 ref_block_id 参数。\
@@ -17097,6 +17109,24 @@ mod tests {
         match rest.find("\n## ") {
             Some(end) => &rest[..end],
             None => rest,
+        }
+    }
+
+    // P32 任务 12 (DISCOVERED-20261117-7): a block that is only a picture was reported as a leaked id. The run
+    // after `spool-image:` is Spool's own notation, and the one after `image-cache/` the name of its copy.
+    #[test]
+    fn a_picture_line_is_not_a_leaked_id() {
+        assert_eq!(suspect_raw_id("![图](spool-image:Ab3dEf6hIj9lMn2pQr5tU)"), None);
+        assert_eq!(suspect_raw_id("![](/x/image-cache/Ab3dEf6hIj9lMn2pQr5tU.png)"), None);
+        assert_eq!(suspect_raw_id(r"![](C:\x\image-cache\Ab3dEf6hIj9lMn2pQr5tU.png)"), None);
+        assert!(suspect_raw_id("![](spool-image:Ab3dEf6hIj9lMn2pQr5tU) 见 sbC2zgTo9dWyq_x1XPLNM").is_some()); // 真编号照旧抓得到
+        assert!(suspect_raw_id("/x/images/Ab3dEf6hIj9lMn2pQr5tU.png").is_some(), "only Spool's own folder");
+        // The write path still turns such a line away: an AI is only ever shown the copy's path, and a block with
+        // that in it is a picture nobody can open, with the user's home folder in every pack.
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(include_str!("../../src/lib/db/schema.sql")).unwrap();
+        for line in ["![](spool-image:Ab3dEf6hIj9lMn2pQr5tU)", "![](/x/image-cache/Ab3dEf6hIj9lMn2pQr5tU.png)"] {
+            assert!(reject_raw_ids(&conn, &[("content", line)]).is_err(), "{line}");
         }
     }
 
