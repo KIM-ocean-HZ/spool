@@ -81,6 +81,13 @@ export default function ProjectFindBar({
     return () => window.removeEventListener('mousedown', onDown);
   }, [listOpen]);
 
+  // P32-13c: a click on a button of this bar leaves the cursor in its input, so Enter goes on to the next
+  // match and typing changes the word looked for. On a Mac a clicked button drops it onto the page.
+  const keepCursor = (e: { preventDefault: () => void }): void => {
+    e.preventDefault();
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
   const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     // IME composition Enter must commit the candidate, not advance to the
     // next match.
@@ -134,6 +141,7 @@ export default function ProjectFindBar({
       {!editing && (
         <button
           type="button"
+          onMouseDown={keepCursor}
           onClick={() => setListOpen((v) => !v)}
           disabled={!hasQuery}
           title={t('当前项目中匹配的块')}
@@ -150,6 +158,7 @@ export default function ProjectFindBar({
 
       <button
         type="button"
+        onMouseDown={keepCursor}
         onClick={onPrev}
         disabled={empty}
         title={t('上一个匹配项（⇧⌘G / ⇧↵）')}
@@ -160,6 +169,7 @@ export default function ProjectFindBar({
       </button>
       <button
         type="button"
+        onMouseDown={keepCursor}
         onClick={onNext}
         disabled={empty}
         title={t('下一个匹配项（⌘G / ↵）')}
@@ -188,6 +198,7 @@ export default function ProjectFindBar({
             <button
               key={hit.blockId}
               type="button"
+              onMouseDown={keepCursor}
               onClick={() => {
                 onPickResult(hit.blockId);
                 setListOpen(false);
