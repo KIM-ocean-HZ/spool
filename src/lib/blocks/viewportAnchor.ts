@@ -7,8 +7,8 @@ import { litIndex } from './railRow';
 // the same thing): V2's ↓/↑ need a starting point when the user has not clicked anything
 // yet, V2's scale rail needs to light the right tick, and V1 needs an anchor to remember a
 // project's reading position by.
-// P32 (Ocean 2026-12-21: 「应该以视口中心为准」): the rail and the remembered position answer with
-// the block on the reading line (`blockAtReadingLine`); ↓/↑ still start from the topmost one.
+// P32 (Ocean 2026-12-21: 「应该以视口中心为准」): all three answer with the block on the reading line
+// (`blockAtReadingLine`) — ↓/↑ too, once the last block lit has been scrolled away (`arrowStart`).
 //
 // ⚠️ `BlockFeed.tsx`'s `selectionAnchor` / `marqueeOriginContent` are NOT this. Those are
 // the drag-marquee's anchors — a selection origin in content coordinates. Reaching for one
@@ -18,16 +18,6 @@ import { litIndex } from './railRow';
 // mounted set already IS the source of truth (BlockFeed renders `[data-block-id]` in feed
 // order, tail-window included), so nothing can drift out of sync with it. Same technique
 // the drag-marquee already uses per frame.
-export const topmostVisibleBlockId = (container: HTMLElement | null): string | null => {
-  if (!container) return null;
-  const fold = container.getBoundingClientRect().top;
-  for (const el of container.querySelectorAll<HTMLElement>('[data-block-id]')) {
-    // DOM order is feed order, so the first block whose bottom has not yet passed above
-    // the fold is the topmost one still on screen — no need to compare the rest.
-    if (el.getBoundingClientRect().bottom > fold) return el.dataset.blockId ?? null;
-  }
-  return null;
-};
 
 // Every block currently mounted, in feed order. It deliberately describes the MOUNTED set
 // rather than the thread's full history, because that set is exactly what the container can
@@ -75,6 +65,16 @@ export const blockAtReadingLine = (container: HTMLElement | null): string | null
   return ids[at] ?? null;
 };
 
+/** Any part of the block shows. */
+export const isOnScreen = (container: HTMLElement | null, blockId: string | null): boolean => {
+  if (!container || blockId === null) return false;
+  const el = container.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(blockId)}"]`);
+  if (!el) return false;
+  const view = container.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  return rect.bottom > view.top && rect.top < view.bottom;
+};
+
 /** Bring a block to where it should be read (`landingTop`): in the middle when all of it fits,
  *  from its first line when it does not. */
 export const landOnBlock = (
@@ -108,8 +108,18 @@ export const scrollBlockIntoView = (
 // (This project runs vitest with no DOM environment on purpose — see MarkdownContent.test.tsx
 // — so a decision that stays inside an event handler is a decision that never gets tested.)
 
-/** Where ↓ / ↑ land. `from` is the current cursor, or null when the user has not picked
- *  anything yet — in which case the caller passes the topmost visible block instead.
+/** ↓ / ↑ 从哪一块数起：上次亮的那一块；自己滚走了、看不见了，或者还没点过，就从正中那一块
+ *  （滑槽标记指着的）。
+ *  ⛔ 别只看 `onScreen`：按住 ↓ 不放，或者点完刻度马上按 ↓，滚动还没追上，亮的那块多半在屏幕外面 ——
+ *  只看屏幕就会被一次次拽回正中。所以还要问是不是人自己滚走的（`movedByHand`）。 */
+export const arrowStart = (s: {
+  cursor: string | null;
+  onScreen: boolean;
+  movedByHand: boolean;
+  middle: string | null;
+}): string | null => (s.cursor !== null && (s.onScreen || !s.movedByHand) ? s.cursor : s.middle);
+
+/** Where ↓ / ↑ land. `from` is what `arrowStart` says, or null when there is no block at all.
  *  ⚠️ Clamped at both ends, never wrapped: pressing ↓ on the newest block stays there.
  *  Wrapping around to the top of a long project is a jump the reader did not ask for and
  *  cannot undo by eye. */

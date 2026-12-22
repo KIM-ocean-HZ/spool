@@ -2,10 +2,12 @@ import { Fragment, type RefObject, useEffect, useMemo, useRef, useState } from '
 import { formatAccelerator } from '@/lib/capture/shortcut';
 import type { Block } from '@/lib/db/blocks';
 import {
+  arrowStart,
+  blockAtReadingLine,
+  isOnScreen,
+  landOnBlock,
   mountedBlockIds,
-  scrollBlockIntoView,
   stepBlockIndex,
-  topmostVisibleBlockId,
 } from '@/lib/blocks/viewportAnchor';
 import { seenEnough, seenThresholds } from '@/lib/blocks/seenEnough';
 import { isMcpSource } from '@/lib/blocks/sourceIcon';
@@ -53,6 +55,8 @@ const intersectsRect = (
   b: DOMRect,
 ): boolean =>
   !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);
+
+const hasModifier = (e: KeyboardEvent): boolean => e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
 
 // Module-level sentinel: a fresh `[]` inside the selector would change identity every
 // render and trip React's useSyncExternalStore "snapshot is unstable" guard — the same
@@ -249,23 +253,41 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
   // block in the feed each time the lit one changes (a drag on the rail does that all the way
   // down). Each BlockItem subscribes to its own share instead.
   const cursorRef = useRef<string | null>(null);
+  // P32 (Ocean 2026-12-22, 第 416 条): scrolled the lit block out of sight → ↓ / ↑ start from the block in
+  // the middle instead (`arrowStart`). The wheel, a click and any key but a plain ↓ / ↑ count as having
+  // moved by hand; a block lighting up starts it over.
+  const movedByHandRef = useRef(false);
   useEffect(
     () =>
       useActiveBlockStore.subscribe((s) => {
-        if (s.activeBlockId) cursorRef.current = s.activeBlockId;
+        if (!s.activeBlockId) return;
+        cursorRef.current = s.activeBlockId;
+        movedByHandRef.current = false;
       }),
     [],
   );
   useEffect(() => {
     cursorRef.current = null;
   }, [threadId]);
+  useEffect(() => {
+    const moved = (e: Event): void => {
+      if (e instanceof KeyboardEvent && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !hasModifier(e)) return;
+      movedByHandRef.current = true;
+    };
+    const kinds = ['wheel', 'mousedown', 'keydown'] as const;
+    // Capture: an earlier listener may stop the event, and the block a click lights must come after it.
+    for (const kind of kinds) window.addEventListener(kind, moved, { capture: true, passive: true });
+    return () => {
+      for (const kind of kinds) window.removeEventListener(kind, moved, { capture: true });
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       // ⚠️ Modifier-held arrows belong to the OS and to text editing (⌥↓ / ⇧↓ extend a
       // selection), never to us.
-      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (hasModifier(e)) return;
       // ⚠️ Typing beats navigating, always: in the composer, a block's content or annotation
       // editor, the capture note box or any search field, ↓ moves the caret.
       const target = e.target as HTMLElement | null;
@@ -291,16 +313,19 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
       const ids = mountedBlockIds(container);
       if (ids.length === 0) return;
 
-      // No cursor yet (fresh thread, or the user has only scrolled): start from what they are
-      // looking at, not from the top of a 200-block feed.
-      const from = cursorRef.current ?? topmostVisibleBlockId(container);
+      const from = arrowStart({
+        cursor: cursorRef.current,
+        onScreen: isOnScreen(container, cursorRef.current),
+        movedByHand: movedByHandRef.current,
+        middle: blockAtReadingLine(container),
+      });
       const nextId = stepBlockIndex(ids, from, e.key === 'ArrowDown' ? 1 : -1);
       if (!nextId) return;
 
       e.preventDefault();
       cursorRef.current = nextId;
       useActiveBlockStore.getState().setActive(nextId);
-      scrollBlockIntoView(container, nextId);
+      landOnBlock(container, nextId);
       // V2 ④: the hint has done its job the moment the gesture is used.
       if (useSettingsStore.getState().blockNavHintPending) {
         void useSettingsStore.getState().update({ blockNavHintPending: false });

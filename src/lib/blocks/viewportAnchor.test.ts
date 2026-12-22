@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stepBlockIndex } from './viewportAnchor';
+import { arrowStart, stepBlockIndex } from './viewportAnchor';
 
 // V2 ② (WORKPLAN §2.V2). The DOM halves of viewportAnchor.ts are rect reads with no
 // decisions in them; this one carries the decision.
@@ -32,5 +32,30 @@ describe('stepBlockIndex', () => {
   it('has nothing to say about an empty feed', () => {
     expect(stepBlockIndex([], null, 1)).toBeNull();
     expect(stepBlockIndex([], 'a', -1)).toBeNull();
+  });
+});
+
+// P32 (Ocean 2026-12-22, 第 416 条): the last block lit, as long as the reader has not left it; once they
+// have, the one the rail's marker is on. 「在不在屏幕上」 alone cannot tell the two apart — holding ↓, the
+// lit block runs ahead of the scroll and is off screen most of the time.
+describe('arrowStart', () => {
+  const at = { cursor: 'b7', onScreen: true, movedByHand: false, middle: 'b86' };
+
+  it('goes on from the last block lit while any of it shows', () => {
+    expect(arrowStart(at)).toBe('b7');
+    expect(arrowStart({ ...at, movedByHand: true })).toBe('b7'); // 滚了一点，还看得见
+  });
+
+  it('starts from the middle once the reader has scrolled away from it', () => {
+    expect(arrowStart({ ...at, onScreen: false, movedByHand: true })).toBe('b86');
+  });
+
+  it('is not pulled back while the scroll is still catching up', () => {
+    expect(arrowStart({ ...at, onScreen: false })).toBe('b7'); // 还在滚过去的路上
+  });
+
+  it('starts from the middle when nothing has been lit yet', () => {
+    expect(arrowStart({ ...at, cursor: null, onScreen: false })).toBe('b86');
+    expect(arrowStart({ cursor: null, onScreen: false, movedByHand: false, middle: null })).toBeNull();
   });
 });
