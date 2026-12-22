@@ -83,6 +83,7 @@ export default function ProjectFindBar({
 
   // P32-13c: a click on a button of this bar leaves the cursor in its input, so Enter goes on to the next
   // match and typing changes the word looked for. On a Mac a clicked button drops it onto the page.
+  // ⚠️ The buttons are greyed with aria-disabled, not `disabled`: a disabled button never hears the press.
   const keepCursor = (e: { preventDefault: () => void }): void => {
     e.preventDefault();
     inputRef.current?.focus({ preventScroll: true });
@@ -142,11 +143,11 @@ export default function ProjectFindBar({
         <button
           type="button"
           onMouseDown={keepCursor}
-          onClick={() => setListOpen((v) => !v)}
-          disabled={!hasQuery}
+          onClick={() => hasQuery && setListOpen((v) => !v)}
+          aria-disabled={!hasQuery}
           title={t('当前项目中匹配的块')}
           aria-label={t('当前项目中匹配的块')}
-          className={`flex h-6 w-6 flex-none items-center justify-center rounded transition-colors disabled:opacity-40 ${
+          className={`flex h-6 w-6 flex-none items-center justify-center rounded transition-colors aria-disabled:opacity-40 ${
             listOpen ? 'bg-paper text-accent' : 'text-muted hover:bg-paper hover:text-accent'
           }`}
         >
@@ -160,10 +161,10 @@ export default function ProjectFindBar({
         type="button"
         onMouseDown={keepCursor}
         onClick={onPrev}
-        disabled={empty}
+        aria-disabled={empty}
         title={t('上一个匹配项（⇧⌘G / ⇧↵）')}
         aria-label={t('上一个匹配项')}
-        className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
+        className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted"
       >
         <ChevronUp size={14} />
       </button>
@@ -171,10 +172,10 @@ export default function ProjectFindBar({
         type="button"
         onMouseDown={keepCursor}
         onClick={onNext}
-        disabled={empty}
+        aria-disabled={empty}
         title={t('下一个匹配项（⌘G / ↵）')}
         aria-label={t('下一个匹配项')}
-        className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
+        className="flex h-6 w-6 flex-none items-center justify-center rounded text-muted transition-colors hover:bg-paper hover:text-accent aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted"
       >
         <ChevronDown size={14} />
       </button>

@@ -57,4 +57,13 @@ describe('ProjectFindBar', () => {
   it('还没输字：不写数', () => {
     expect(render({ query: ' ', hits: [] })).not.toContain('不在当前项目中');
   });
+
+  // P32-13c：真 disabled 的按钮收不到按下去，拦不住光标跑到页面上去。
+  it('一处都没有的时候按钮是灰的，但不是真的 disabled', () => {
+    const grey = (html: string): number => html.match(/aria-disabled="true"/g)?.length ?? 0;
+    expect(grey(render())).toBe(0);
+    expect(grey(render({ hits: [] }))).toBe(2); // ▲▼
+    expect(grey(render({ query: '', hits: [] }))).toBe(3); // 加上「匹配的块」
+    expect(render({ query: '', hits: [] })).not.toMatch(/\sdisabled[\s=>]/);
+  });
 });
