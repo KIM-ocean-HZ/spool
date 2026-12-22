@@ -17,6 +17,10 @@ interface AiUpdatesState {
   markSeen: (threadId: string, at: number) => Promise<void>;
   /** P32: a project was split. How far it had been read holds for the blocks that moved, too. */
   carrySeen: (fromThreadId: string, toThreadIds: readonly string[]) => Promise<void>;
+  /** P32: the user is about to put AI-written blocks into this project by hand (copy, move), the newest dated
+   *  `at`. That is no news to them, so it does not light; what they had not seen here before still does.
+   *  ⚠️ Before the blocks land — afterwards the two cannot be told apart. */
+  broughtByHand: (threadId: string, at: number) => Promise<void>;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -30,8 +34,9 @@ export const useAiUpdatesStore = create<AiUpdatesState>((set, get) => ({
   // stop the projects and blocks from re-reading. An unreadable file means 「nothing lit」 this time.
   refresh: async () => {
     try {
-      const state = get().state ?? (await loadAiSeen(Date.now()));
-      const latest = await latestMcpBlockAtByThread(state.baseline);
+      const before = get().state ?? (await loadAiSeen(Date.now()));
+      const latest = await latestMcpBlockAtByThread(before.baseline);
+      const state = get().state ?? before; // something may have been seen while the library answered
       set({ state, latest, unread: unreadThreads(latest, state) });
     } catch (e) {
       console.warn('[ai-seen] refresh failed', e);
@@ -53,6 +58,11 @@ export const useAiUpdatesStore = create<AiUpdatesState>((set, get) => ({
     const state: AiSeen = { ...cur, seen: { ...cur.seen, ...Object.fromEntries(toThreadIds.map((id) => [id, at])) } };
     set({ state, unread: unreadThreads(get().latest, state) });
     await saveAiSeen(state).catch((e) => console.warn('[ai-seen] save failed', e));
+  },
+
+  broughtByHand: async (threadId, at) => {
+    await get().refresh();
+    if (!get().unread.has(threadId)) await get().markSeen(threadId, at);
   },
 }));
 

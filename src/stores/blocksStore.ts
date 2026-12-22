@@ -25,6 +25,7 @@ import {
   type KeptIdentity,
 } from '@/lib/files/locate';
 import { appendImageLines, remapImageIds } from '@/lib/blocks/imageLines';
+import { isMcpSource } from '@/lib/blocks/sourceIcon';
 import type { Block, CreateBlockArgs, IncomingRef } from '@/lib/db/blocks';
 import { computeMergedFields } from '@/lib/db/blocks';
 import {
@@ -38,6 +39,7 @@ import {
 } from './undoStore';
 import type { MovePayload } from '@/lib/undo/undoLog';
 import { invoke } from '@tauri-apps/api/core';
+import { useAiUpdatesStore } from './aiUpdatesStore';
 import { useSettingsStore } from './settingsStore';
 import { toast } from './toastStore';
 import { t } from '@/lib/i18n';
@@ -994,6 +996,10 @@ export const useBlocksStore = create<BlocksState>((set, get) => {
         });
       });
 
+      if (sources.some((b) => isMcpSource(b.source))) {
+        await useAiUpdatesStore.getState().broughtByHand(targetThreadId, base + sources.length - 1);
+      }
+
       // INSERT-only. A failure leaves at worst orphan copy blocks (cleaned up by the forward
       // undo) — never a touched original.
       try {
@@ -1035,6 +1041,10 @@ export const useBlocksStore = create<BlocksState>((set, get) => {
         if (!original) continue;
         const toSeq = copy?.seq ?? original.seq;
         const toCreatedAt = copy?.createdAt ?? Date.now();
+        // With its copy deleted meanwhile, the original arrives at a moment of its own.
+        if (!copy && isMcpSource(original.source)) {
+          await useAiUpdatesStore.getState().broughtByHand(toThreadId, toCreatedAt);
+        }
         if (copy) await db.deleteBlock(copy.id);
         await db.moveBlock(original.id, toThreadId, toSeq, toCreatedAt);
         moved.push({ block: original, toSeq, toCreatedAt });
