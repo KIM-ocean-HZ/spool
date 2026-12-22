@@ -10,8 +10,14 @@ import { t } from '@/lib/i18n';
 //   - 1–2 characters → a LIKE scan over `blocks`. The trigram tokenizer cannot index
 //     a token shorter than 3 chars, so a 2-character Chinese word ("结论", "方案")
 //     would otherwise match nothing. The scan is cheap at personal-database scale.
+//
+// P32-6: several words are looked for one by one, by the same rules as the AI's search
+// (`search_blocks` in mcp.rs). Both are held to fixtures/terms.json; change one, change the other.
 
 const SEARCH_LIMIT = 60;
+
+/** 一次最多找几个词。⚠️ 和 mcp.rs 的 SEARCH_MAX_TERMS 同一个数。 */
+const MAX_TERMS = 6;
 
 // Per-line display cap. A captured block is often a single very long line (a
 // paragraph pasted with no newlines); past this width the hit line is windowed
@@ -54,6 +60,8 @@ export interface SearchHit {
   // All literal substring matches across both fields. The snippet is for the
   // search-result preview; these drive in-block highlighting + navigation.
   hitOffsets: HitOffset[];
+  /** 这一条里没有的词（搜了几个词、只对上一部分时）。全都有就是空的。 */
+  missingTerms: string[];
   /** ⭐ S8：这一块**整体**是什么，一句话。null = 还没有人写过。
    *  ⚠️ 片段说的是「字在哪儿对上的」，这一句说的是「它们是什么的一部分」。 */
   gist: string | null;
@@ -106,6 +114,8 @@ export const hitLead = (hit: Pick<SearchHit, 'snippet'>, max: number): HitLead =
 };
 
 interface Row {
+  /** 几个词一起搜时才有：第 i 个词在这一块里（或者在项目名、工作区名里）是 1，没有是 0。 */
+  [has: `has${number}`]: number;
   block_id: string;
   thread_id: string;
   content: string;
@@ -158,42 +168,72 @@ const pictureHitLine = (line: string, matchStart: number, matchLen: number): Sea
   return { ...contextLine(line), isHit: true };
 };
 
-// Pure: given a matched block's text fields and the raw keyword, locate the keyword
-// and return the hit line plus one line of context above and below (PLAN_EN.md
+/** 搜索框里那句话是几个词：空白切开（全角空格也算），同一个词只算一次（不分大小写）。 */
+export const splitTerms = (raw: string): string[] => {
+  const terms: string[] = [];
+  for (const word of raw.split(/\s+/)) {
+    if (word && !terms.some((t) => t.toLowerCase() === word.toLowerCase())) terms.push(word);
+  }
+  return terms.slice(0, MAX_TERMS);
+};
+
+/** 纯英文数字的词按整个词对：搜 AI 不该搜到 maintain。别的（中文、带符号的）按片段。 */
+const isLatinWord = (term: string): boolean => /^[a-z0-9]([ -~]*[a-z0-9])?$/i.test(term);
+
+/** `term` 从 `from` 起第一次出现在哪；没有是 -1。⚠️ `lower` 是已经变成小写的正文。 */
+const indexOfTerm = (lower: string, term: string, from = 0): number => {
+  const needle = term.toLowerCase();
+  const glued = (i: number): boolean => isLatinWord(term) && /[a-z0-9]/.test(lower.charAt(i));
+  let at = lower.indexOf(needle, from);
+  while (at >= 0 && (glued(at - 1) || glued(at + needle.length))) at = lower.indexOf(needle, at + 1);
+  return at;
+};
+
+/** 几个词在 `text` 里的每一处，按先后排。叠在一起的（「推荐」和「推荐信」）并成一处。 */
+const findAllOffsets = (text: string, terms: readonly string[], field: SearchField): HitOffset[] => {
+  const lower = text.toLowerCase();
+  const found: HitOffset[] = [];
+  for (const term of terms) {
+    let at = indexOfTerm(lower, term);
+    while (at >= 0) {
+      found.push({ field, start: at, end: at + term.length });
+      at = indexOfTerm(lower, term, at + term.length);
+    }
+  }
+  const out: HitOffset[] = [];
+  for (const hit of found.sort((a, b) => a.start - b.start)) {
+    const last = out[out.length - 1];
+    if (last && hit.start < last.end) last.end = Math.max(last.end, hit.end);
+    else out.push(hit);
+  }
+  return out;
+};
+
+// Pure: given a matched block's text fields and the raw query, locate the word that comes
+// first and return the hit line plus one line of context above and below (PLAN_EN.md
 // §9.10). Exported for unit testing.
 export const buildSnippet = (
   content: string,
   annotation: string | null,
   query: string,
 ): { field: SearchField; snippet: SearchSnippetLine[] } => {
-  const q = query.toLowerCase();
-  const locate = (text: string): number => (q ? text.toLowerCase().indexOf(q) : -1);
-
-  // Prefer the content; fall back to the annotation only when the keyword is not
+  // Prefer the content; fall back to the annotation only when no word of the query is
   // in the content (the block may have matched FTS via either column).
-  let field: SearchField = 'content';
-  let text = content;
-  let hitIndex = locate(content);
-  if (hitIndex < 0 && annotation) {
-    const annIndex = locate(annotation);
-    if (annIndex >= 0) {
-      field = 'annotation';
-      text = annotation;
-      hitIndex = annIndex;
-    }
-  }
-
-  const lines = text.split('\n');
+  const [hit] = buildHitOffsets(content, annotation, query);
+  const field = hit?.field ?? 'content';
+  const lines = (field === 'annotation' ? annotation! : content).split('\n');
 
   // Keyword not present as a literal substring (rare — e.g. a Unicode case-folding
   // edge the JS search can't reproduce): degrade to the first lines of the block.
   // ⚠️ 前三行**里非空的那三行**，⛔ 不是「前三行」—— 见下面 neighbour() 那段。
-  if (hitIndex < 0) {
+  if (!hit) {
     return { field, snippet: lines.filter((l) => l.trim().length > 0).slice(0, 3).map(contextLine) };
   }
+  const hitIndex = hit.start;
+  const hitLength = hit.end - hit.start;
 
-  // Map the flat hit offset onto its line. The query has no newline (the search
-  // input is single-line), so the match always sits within one line's text.
+  // Map the flat hit offset onto its line. A word has no white space in it, so the
+  // match always sits within one line's text.
   let lineStart = 0;
   let hitLine = 0;
   for (let i = 0; i < lines.length; i++) {
@@ -227,71 +267,63 @@ export const buildSnippet = (
   const above = neighbour(hitLine, -1);
   if (above) snippet.push(above);
   snippet.push(
-    pictureHitLine(lines[hitLine]!, hitIndex - lineStart, query.length) ??
-      windowHitLine(lines[hitLine]!, hitIndex - lineStart, query.length),
+    pictureHitLine(lines[hitLine]!, hitIndex - lineStart, hitLength) ??
+      windowHitLine(lines[hitLine]!, hitIndex - lineStart, hitLength),
   );
   const below = neighbour(hitLine, 1);
   if (below) snippet.push(below);
   return { field, snippet };
 };
 
-// Locate every literal occurrence of `query` within `text` (case-insensitive
-// substring match — same semantics as buildSnippet's hit-line locator). Tagged
-// with `field` so content + annotation offsets remain distinguishable downstream.
-const findAllOffsets = (
-  text: string,
-  query: string,
-  field: SearchField,
-): HitOffset[] => {
-  if (!text || !query) return [];
-  const haystack = text.toLowerCase();
-  const needle = query.toLowerCase();
-  const out: HitOffset[] = [];
-  let from = 0;
-  while (true) {
-    const idx = haystack.indexOf(needle, from);
-    if (idx < 0) break;
-    out.push({ field, start: idx, end: idx + query.length });
-    // Advance past the match so we don't infinitely re-find a zero-width
-    // location. (query.trim() guarantees length ≥ 1 here, but the +1 is a
-    // belt-and-braces guard.)
-    from = idx + Math.max(1, query.length);
-  }
-  return out;
-};
-
+/** 几个词在这一块里的每一处：正文在前，批注在后。 */
 export const buildHitOffsets = (
   content: string,
   annotation: string | null,
   query: string,
-): HitOffset[] => [
-  ...findAllOffsets(content, query, 'content'),
-  ...(annotation ? findAllOffsets(annotation, query, 'annotation') : []),
-];
+): HitOffset[] => {
+  const terms = splitTerms(query);
+  return [
+    ...findAllOffsets(content, terms, 'content'),
+    ...(annotation ? findAllOffsets(annotation, terms, 'annotation') : []),
+  ];
+};
 
 /** One block's matches for the find bar (P1B A3 「在本项目里查找」) — the fields of a SearchHit
  *  that do not depend on which project or workspace the block sits in. */
-export type BlockHit = Pick<SearchHit, 'blockId' | 'threadId' | 'field' | 'snippet' | 'hitOffsets'>;
+export type BlockHit = Pick<
+  SearchHit,
+  'blockId' | 'threadId' | 'field' | 'snippet' | 'hitOffsets' | 'missingTerms'
+>;
 
 /** 「在本项目里查找」: the same match rule as `search` (buildSnippet + buildHitOffsets), run over
  *  one project's blocks in the order given — the feed's timeline order. Blocks with no literal
  *  hit are left out: they have no 处 to step to.
  *  ⚠️ Not the FTS query: its LIMIT 60 is over the whole library, so a long project would be cut
- *  short and 「第 i / N 处」 would count wrong. */
+ *  short and 「第 i / N 处」 would count wrong.
+ *
+ *  P32-6：搜了几个词时，有哪一块几个词都有，就只走这样的块；一块都没有，才走只有一部分的。
+ *  `names` = 这个项目的名字和它工作区的名字：名字里有的词算每一块都有，和全库搜索一样。 */
 export const hitsInBlocks = (
   blocks: readonly { id: string; threadId: string; content: string; annotation: string | null }[],
   raw: string,
+  names: readonly string[] = [],
 ): BlockHit[] => {
-  const q = raw.trim();
-  if (!q) return [];
+  const within = (texts: readonly string[]) => {
+    const lower = texts.map((text) => text.toLowerCase());
+    return (term: string): boolean => lower.some((text) => indexOfTerm(text, term) >= 0);
+  };
+  const unnamed = splitTerms(raw).filter((term) => !within(names)(term));
   const out: BlockHit[] = [];
   for (const b of blocks) {
-    const hitOffsets = buildHitOffsets(b.content, b.annotation, q);
+    const hitOffsets = buildHitOffsets(b.content, b.annotation, raw);
     if (hitOffsets.length === 0) continue;
-    const { field, snippet } = buildSnippet(b.content, b.annotation, q);
-    out.push({ blockId: b.id, threadId: b.threadId, field, snippet, hitOffsets });
+    const { field, snippet } = buildSnippet(b.content, b.annotation, raw);
+    const inBlock = within([b.content, b.annotation ?? '']);
+    const missingTerms = unnamed.filter((term) => !inBlock(term));
+    out.push({ blockId: b.id, threadId: b.threadId, field, snippet, hitOffsets, missingTerms });
   }
-  return out;
+  const whole = out.filter((hit) => hit.missingTerms.length === 0);
+  return whole.length > 0 ? whole : out;
 };
 
 // Wrap a query as an FTS5 phrase literal: doubled quotes, surrounding quotes. A
@@ -307,27 +339,89 @@ const escapeLike = (raw: string): string => raw.replace(/[\\%_]/g, (c) => `\\${c
 const SELECT_COLS = `b.id AS block_id, b.thread_id, b.content, b.annotation, b.created_at,
          t.title AS thread_title, t.workspace_id, w.title AS workspace_title, b.gist`;
 
-// FTS path: join the trigram index back to the live rows. Threads/workspaces are
-// soft-deleted (their blocks are not), so a hit inside a deleted thread is excluded.
-const FTS_SQL = `SELECT ${SELECT_COLS}
+// Threads/workspaces are soft-deleted (their blocks are not), so a hit inside a deleted
+// thread is excluded.
+const JOIN = `JOIN threads t ON t.id = b.thread_id
+  JOIN workspaces w ON w.id = t.workspace_id`;
+const LIVE = 't.deleted_at IS NULL AND w.deleted_at IS NULL';
+
+/** 边拼 SQL 边收参数：`bind(v)` 记下这个值，还回它在 SQL 里的写法。 */
+const binder = () => {
+  const params: string[] = [];
+  return { params, bind: (value: string): string => `$${params.push(value)}` };
+};
+type Bind = ReturnType<typeof binder>['bind'];
+
+/** 这一块自己的字。⚠️ 批注是 NULL 时要当成空的：NULL 参与 OR 和加法，整条都会变成 NULL。 */
+const OWN = ['b.content', "IFNULL(b.annotation, '')"];
+
+/** SQL：`cols` 里有这个词。整词那一半是 `indexOfTerm` 的规矩写成 GLOB —— 头尾各垫一个空格，
+ *  词的两边都不许是英文数字。 */
+const holds = (term: string, cols: readonly string[], bind: Bind): string => {
+  if (!isLatinWord(term)) {
+    const p = bind(`%${escapeLike(term)}%`);
+    return `(${cols.map((c) => `${c} LIKE ${p} ESCAPE '\\'`).join(' OR ')})`;
+  }
+  const p = bind(`*[^a-z0-9]${term.toLowerCase().replace(/[*?[]/g, '[$&]')}[^a-z0-9]*`);
+  return `(${cols.map((c) => `(' ' || lower(${c}) || ' ') GLOB ${p}`).join(' OR ')})`;
+};
+
+// Count by codepoint — trigram's "3 characters" is codepoints, and an astral
+// character (emoji) is 2 UTF-16 units but 1 codepoint.
+const isIndexed = (term: string): boolean => [...term].length >= 3;
+
+/** SQL：这一块自己的字里有这个词。 */
+const inBlock = (term: string, bind: Bind): string => {
+  if (!isIndexed(term)) return holds(term, OWN, bind);
+  const fts = `b.rowid IN (SELECT rowid FROM blocks_fts WHERE blocks_fts MATCH ${bind(ftsPhrase(term))})`;
+  return isLatinWord(term) ? `(${fts} AND ${holds(term, OWN, bind)})` : fts;
+};
+
+const oneTermSql = (term: string, bind: Bind): string =>
+  isIndexed(term)
+    ? `SELECT ${SELECT_COLS}
   FROM blocks_fts
   JOIN blocks b ON b.rowid = blocks_fts.rowid
-  JOIN threads t ON t.id = b.thread_id
-  JOIN workspaces w ON w.id = t.workspace_id
-  WHERE blocks_fts MATCH $1 AND t.deleted_at IS NULL AND w.deleted_at IS NULL
+  ${JOIN}
+  WHERE blocks_fts MATCH ${bind(ftsPhrase(term))} AND ${LIVE}
+    ${isLatinWord(term) ? `AND ${holds(term, OWN, bind)}` : ''}
   ORDER BY rank
-  LIMIT ${SEARCH_LIMIT}`;
-
-const LIKE_SQL = `SELECT ${SELECT_COLS}
+  LIMIT ${SEARCH_LIMIT}`
+    : `SELECT ${SELECT_COLS}
   FROM blocks b
-  JOIN threads t ON t.id = b.thread_id
-  JOIN workspaces w ON w.id = t.workspace_id
-  WHERE (b.content LIKE $1 ESCAPE '\\' OR b.annotation LIKE $1 ESCAPE '\\')
-    AND t.deleted_at IS NULL AND w.deleted_at IS NULL
+  ${JOIN}
+  WHERE ${holds(term, OWN, bind)} AND ${LIVE}
   ORDER BY b.created_at DESC
   LIMIT ${SEARCH_LIMIT}`;
 
-const toHit = (r: Row, query: string): SearchHit => {
+/** 先后（P32 任务 5，和 mcp.rs 的 `Terms::rank` 一样）：几个词照打的顺序连着写在一起的（中间有没有
+ *  空格都算）→ 几个词都有的 → 只有一部分的，有得多的在前。同一档里新的在前。
+ *  ⚠️ `MATERIALIZED`：每个词对每一块只问一次。不写的话 SQLite 会把那些条件在筛选和排序里各算
+ *  一遍，12 MB 的库上慢一倍。 */
+const severalTermsSql = (raw: string, terms: readonly string[], bind: Bind): string => {
+  const typed = raw.trim().split(/\s+/);
+  const together = [typed.join(' '), typed.join('')].map((s) => inBlock(s, bind)).join(' OR ');
+  const asked = terms.map(
+    (term, i) => `${inBlock(term, bind)} AS own${i}, ${holds(term, ['t.title', 'w.title'], bind)} AS named${i}`,
+  );
+  const has = terms.map((_, i) => `(own${i} OR named${i})`);
+  const count = has.join(' + ');
+  return `WITH m AS MATERIALIZED (
+    SELECT b.rowid AS rid, (${together}) AS together, ${asked.join(', ')}
+    FROM blocks b
+    ${JOIN}
+    WHERE ${LIVE}
+  )
+  SELECT ${SELECT_COLS}, ${has.map((h, i) => `${h} AS has${i}`).join(', ')}
+  FROM m
+  JOIN blocks b ON b.rowid = m.rid
+  ${JOIN}
+  WHERE ${terms.map((_, i) => `own${i}`).join(' OR ')}
+  ORDER BY (${count} = ${terms.length} AND together) DESC, ${count} DESC, b.created_at DESC, b.rowid DESC
+  LIMIT ${SEARCH_LIMIT}`;
+};
+
+const toHit = (r: Row, query: string, missingTerms: string[]): SearchHit => {
   const { field, snippet } = buildSnippet(r.content, r.annotation, query);
   return {
     blockId: r.block_id,
@@ -340,20 +434,18 @@ const toHit = (r: Row, query: string): SearchHit => {
     snippet,
     gist: r.gist ?? null,
     hitOffsets: buildHitOffsets(r.content, r.annotation, query),
+    missingTerms,
   };
 };
 
 // Search every block (content + annotation) across all non-deleted threads.
 export const search = async (raw: string): Promise<SearchHit[]> => {
-  const cleaned = raw.trim();
-  if (!cleaned) return [];
+  const terms = splitTerms(raw);
+  if (terms.length === 0) return [];
+  const { params, bind } = binder();
+  const several = terms.length > 1;
+  const sql = several ? severalTermsSql(raw, terms, bind) : oneTermSql(terms[0]!, bind);
   const db = await getDb();
-  // Count by codepoint — trigram's "3 characters" is codepoints, and an astral
-  // character (emoji) is 2 UTF-16 units but 1 codepoint.
-  const charCount = [...cleaned].length;
-  const rows =
-    charCount >= 3
-      ? await db.select<Row[]>(FTS_SQL, [ftsPhrase(cleaned)])
-      : await db.select<Row[]>(LIKE_SQL, [`%${escapeLike(cleaned)}%`]);
-  return rows.map((r) => toHit(r, cleaned));
+  const rows = await db.select<Row[]>(sql, params);
+  return rows.map((r) => toHit(r, raw, several ? terms.filter((_, i) => !r[`has${i}`]) : []));
 };

@@ -24,7 +24,7 @@ import { useT } from '@/lib/i18n';
 import { hitLead, hitsInBlocks, type BlockHit } from '@/lib/search/query';
 import { useActiveBlockStore } from '@/stores/activeBlockStore';
 import { useBlocksStore } from '@/stores/blocksStore';
-import { useSearchStore } from '@/stores/searchStore';
+import { namesOf, useSearchStore } from '@/stores/searchStore';
 import SeqBadge from './SeqBadge';
 
 // 时间线右边那条滑槽：一块一根刻度，标记跟着读的位置连续走，停上去左边出一份目录，点和拖都能走。
@@ -115,9 +115,9 @@ export default function ScaleRail({ scrollRef, revision, threadId }: Props) {
   const hits = useMemo(() => {
     const map = new Map<string, BlockHit>();
     if (!finding) return map;
-    for (const hit of hitsInBlocks(blocks ?? [], query)) map.set(hit.blockId, hit);
+    for (const hit of hitsInBlocks(blocks ?? [], query, namesOf(threadId))) map.set(hit.blockId, hit);
     return map;
-  }, [finding, query, blocks]);
+  }, [finding, query, blocks, threadId]);
 
   /** 只有一块的项目不画：一根刻度说不出任何看不见的事。 */
   const [ready, setReady] = useState(false);

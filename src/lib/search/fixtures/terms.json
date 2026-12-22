@@ -56,6 +56,13 @@
     "missing": [[], ["\"x\""]]
   },
   {
+    "why": "so are stars, question marks and brackets",
+    "query": "a*b x?y a[b]c",
+    "blocks": ["a*b, x?y, a[b]c", "aab xzy abc", "only a[b]c"],
+    "order": [0, 2],
+    "missing": [[], ["a*b", "x?y"]]
+  },
+  {
     "why": "letter case does not matter",
     "query": "SPOOL 导出",
     "blocks": ["spool 里怎么导出", "Spool"],

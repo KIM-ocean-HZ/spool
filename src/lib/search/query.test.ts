@@ -6,7 +6,8 @@ import { __setTestDb } from '@/lib/db/client';
 import schemaSql from '@/lib/db/schema.sql?raw';
 import { createThread } from '@/lib/db/threads';
 import { createWorkspace } from '@/lib/db/workspaces';
-import { buildHitOffsets, buildSnippet, hitLead, hitsInBlocks, search, type SearchHit } from './query';
+import sharedTerms from './fixtures/terms.json';
+import { buildHitOffsets, buildSnippet, hitLead, hitsInBlocks, search, splitTerms, type SearchHit } from './query';
 
 // node:sqlite is a Node builtin that Vite's transform pipeline won't resolve as a
 // static import — load it via createRequire so the specifier stays opaque to Vite.
@@ -86,7 +87,7 @@ describe('buildSnippet', () => {
   });
 
   it('windows a very long hit line around the keyword', () => {
-    const long = 'x'.repeat(300) + 'NEEDLE' + 'y'.repeat(300);
+    const long = 'x'.repeat(300) + ' NEEDLE ' + 'y'.repeat(300);
     const hit = buildSnippet(long, null, 'NEEDLE').snippet[0]!;
     expect(hit.text.length).toBeLessThanOrEqual(122); // LINE_CAP + two ellipses
     expect(hit.text.startsWith('…')).toBe(true);
@@ -201,6 +202,7 @@ describe('hitLead —— 预览卡里那一小段字', () => {
       snippet,
       gist: null,
       hitOffsets: [],
+      missingTerms: [],
     };
   };
 
@@ -234,10 +236,10 @@ describe('buildHitOffsets', () => {
   });
 
   it('returns every offset in source order for multiple content matches', () => {
+    // 「spools」 is another word (P32-6): a Latin word matches whole words.
     const offsets = buildHitOffsets('Spool spools the spool', null, 'spool');
     expect(offsets).toEqual([
       { field: 'content', start: 0, end: 5 },
-      { field: 'content', start: 6, end: 11 },
       { field: 'content', start: 17, end: 22 },
     ]);
   });
@@ -309,7 +311,6 @@ describe('search() hitOffsets (FTS5 path)', () => {
     expect(hits.map((h) => h.blockId)).toEqual([blockId]);
     expect(hits[0]!.hitOffsets).toEqual([
       { field: 'content', start: 0, end: 5 },
-      { field: 'content', start: 6, end: 11 },
       { field: 'content', start: 17, end: 22 },
     ]);
   });
@@ -355,5 +356,120 @@ describe('search() hitOffsets (LIKE fallback, 1-2 char query)', () => {
       { field: 'content', start: 4, end: 6 },
       { field: 'content', start: 8, end: 10 },
     ]);
+  });
+});
+
+// P32-6：几个词分开找，和 AI 那边（mcp.rs 的 search_blocks）同一套规矩。
+describe('几个词', () => {
+  let sqlite: Sqlite;
+
+  beforeEach(() => {
+    sqlite = new DatabaseSync(':memory:');
+    sqlite.exec(schemaSql);
+    __setTestDb(makeAdapter(sqlite));
+  });
+
+  afterEach(() => {
+    __setTestDb(null);
+    sqlite.close();
+  });
+
+  const seedBlock = async (content: string, project = '脉络', annotation: string | null = null) => {
+    const ws = await createWorkspace('学习');
+    const thread = await createThread(ws.id, project);
+    return createBlock({ threadId: thread.id, content, annotation });
+  };
+  const found = async (query: string) => (await search(query)).map((h) => [h.blockId, h.missingTerms]);
+
+  it('空白切开，全角空格也算；同一个词只算一次；最多六个', () => {
+    expect(splitTerms('推荐信\u3000截止 截止')).toEqual(['推荐信', '截止']);
+    expect(splitTerms(' Plan plan  PLAN ')).toEqual(['Plan']);
+    expect(splitTerms('1 2 3 4 5 6 7')).toHaveLength(6);
+    expect(splitTerms(' \u3000 ')).toEqual([]);
+  });
+
+  it('英文按整词：AI 不再搜到 maintain', async () => {
+    expect(buildHitOffsets('maintain the AI plan', null, 'AI')).toEqual([
+      { field: 'content', start: 13, end: 15 },
+    ]);
+    const plan = await seedBlock('the AI plan');
+    await seedBlock('we maintain it');
+    const degree = await seedBlock('GRE scores');
+    await seedBlock('a degree');
+    expect(await found('AI')).toEqual([[plan.id, []]]);
+    expect(await found('gre')).toEqual([[degree.id, []]]);
+  });
+
+  it('两个词各自标出来', () => {
+    expect(buildHitOffsets('推荐信截止', null, '推荐 截止').map((o) => o.start)).toEqual([0, 3]);
+  });
+
+  it('一个词是另一个词的一部分时，叠着的地方只标一次', () => {
+    expect(buildHitOffsets('推荐信和推荐', null, '推荐 推荐信')).toEqual([
+      { field: 'content', start: 0, end: 3 },
+      { field: 'content', start: 4, end: 6 },
+    ]);
+  });
+
+  it('那一行是最先出现的那个词所在的行；正文里一个都没有才看批注', () => {
+    const { field, snippet } = buildSnippet('开头\n先说截止\n再说推荐信', '推荐信', '推荐信 截止');
+    expect(field).toBe('content');
+    expect(snippet[1]).toEqual({ text: '先说截止', isHit: true, match: { start: 2, end: 4 } });
+    expect(buildSnippet('模板', '推荐信的截止时间', '截止 推荐信').snippet[0]!.match).toEqual({ start: 0, end: 3 });
+  });
+
+  it('全库：都有的在前，只中一个的在后，写明缺哪个', async () => {
+    const a = await seedBlock('推荐信要三封，截止 12 月 1 日');
+    const b = await seedBlock('推荐信模板');
+    const c = await seedBlock('截止时间表');
+    expect(await found('推荐信 截止')).toEqual([
+      [a.id, []],
+      [c.id, ['推荐信']],
+      [b.id, ['截止']],
+    ]);
+  });
+
+  it('项目名或工作区名里有的词也算；只有名字对上的块不算', async () => {
+    const a = await seedBlock('The interim deadline is Friday', 'Alpha 申请');
+    await seedBlock('别的', 'Alpha 申请');
+    const b = await seedBlock('Alpha is elsewhere', 'Beta');
+    expect(await found('Alpha interim deadline')).toEqual([
+      [a.id, []],
+      [b.id, ['interim', 'deadline']],
+    ]);
+    expect(await found('学习 elsewhere')).toEqual([[b.id, []]]);
+  });
+
+  it('一个项目里：有全中的就只走全中的；一块都没有才走只中一部分的', () => {
+    const block = (id: string, content: string, annotation: string | null = null) => ({
+      id,
+      threadId: 't',
+      content,
+      annotation,
+    });
+    const A = block('a', '推荐信要三封', '截止 12 月 1 日');
+    const B = block('b', '推荐信模板');
+    const C = block('c', '截止时间表');
+    const D = block('d', '别的');
+    const walk = (blocks: (typeof A)[], query: string, names?: string[]) =>
+      hitsInBlocks(blocks, query, names).map((h) => [h.blockId, h.missingTerms]);
+    expect(walk([A, B, C, D], '推荐信 截止')).toEqual([['a', []]]);
+    expect(walk([B, C, D], '推荐信 截止')).toEqual([
+      ['b', ['截止']],
+      ['c', ['推荐信']],
+    ]);
+    // 项目名里有的词，在这个项目里每一块都算有 —— 和全库那边一样。
+    expect(walk([B, C, D], '申请 截止', ['申请', '学习'])).toEqual([['c', []]]);
+  });
+
+  it('和 AI 那边同一份例子', async () => {
+    for (const { query, blocks, order, missing } of sharedTerms) {
+      sqlite.exec('DELETE FROM workspaces');
+      const ids: string[] = [];
+      for (const text of blocks) ids.push((await seedBlock(text)).id);
+      const hits = await search(query);
+      expect(hits.map((h) => ids.indexOf(h.blockId)), query).toEqual(order);
+      expect(hits.map((h) => h.missingTerms), query).toEqual(missing);
+    }
   });
 });

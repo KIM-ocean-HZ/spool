@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Block } from '@/lib/db/blocks';
+import type { Thread } from '@/lib/db/threads';
+import type { Workspace } from '@/lib/db/workspaces';
 import { buildHitOffsets, type BlockHit } from '@/lib/search/query';
 import { useBlocksStore } from './blocksStore';
 import { findPosition, useSearchStore } from './searchStore';
 import { useThreadsStore } from './threadsStore';
+import { useWorkspacesStore } from './workspacesStore';
 
 // P1B A3 (HANDOFF §9.1 #4, Ocean: 「进入项目后的查找……应该显示单个项目范围内的查找，不应该有
 // 块内查找这个功能」). The find bar finds in the open project: one count, 「本项目 第 i / N 处」,
@@ -19,6 +22,7 @@ const hit = (blockId: string, hits: number): BlockHit => ({
     start: i,
     end: i + 1,
   })),
+  missingTerms: [],
 });
 
 describe('findPosition', () => {
@@ -122,6 +126,18 @@ describe('stepping through the project (searchStore)', () => {
     s().startNavigation('b9', [], '截止', 't3');
     useThreadsStore.setState({ activeId: 't3' });
     expect(s().activeNavigationBlockId).toBe('b9');
+  });
+
+  // P32-6：全库里靠项目名对上的结果，点进来之后还得是同一批块 —— 不然点中的那一块不在列表里。
+  it('搜索词写在项目名或工作区名里也算，和全库搜索一样', () => {
+    useThreadsStore.setState({
+      threadsByWorkspace: { w: [{ id: 't1', workspaceId: 'w', title: 'Pie plans' } as Thread] },
+    });
+    useWorkspacesStore.setState({ workspaces: [{ id: 'w', title: 'Kitchen' } as Workspace] });
+    useSearchStore.getState().startNavigation('b3', [], 'kitchen pie note', 't1');
+    useSearchStore.getState().nextHit();
+    expect(at()).toEqual(['b3', 0]);
+    expect(useSearchStore.getState().activeHits).toEqual([{ field: 'annotation', start: 6, end: 10 }]);
   });
 
   it('同一个项目里别的东西变了，查找照旧', () => {

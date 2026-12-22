@@ -3,7 +3,8 @@ import type { Block } from '@/lib/db/blocks';
 import { hitsInBlocks, search } from '@/lib/search/query';
 import type { BlockHit, HitOffset, SearchHit } from '@/lib/search/query';
 import { useBlocksStore } from './blocksStore';
-import { useThreadsStore } from './threadsStore';
+import { selectThreadById, useThreadsStore } from './threadsStore';
+import { useWorkspacesStore } from './workspacesStore';
 
 // How long a navigated-to block keeps its highlight. Slightly longer than the
 // .flash CSS animation (900ms) so the class isn't pulled mid-animation.
@@ -81,6 +82,14 @@ export const findPosition = (
   return { i, n };
 };
 
+/** 这个项目的名字和它工作区的名字：搜索词写在名字里也算（`hitsInBlocks`）。
+ *  ⚠️ 查找条、滑槽、▲▼ 三处都要带上，少一处就各数各的。 */
+export const namesOf = (threadId: string): string[] => {
+  const thread = selectThreadById(threadId)(useThreadsStore.getState());
+  const workspace = useWorkspacesStore.getState().workspaces.find((w) => w.id === thread?.workspaceId);
+  return [thread?.title ?? '', workspace?.title ?? ''];
+};
+
 export const useSearchStore = create<SearchState>((set, get) => {
   // The open project's blocks (timeline order, as the feed draws them) and every match in
   // them. ⚠️ Null unless the find target is one of those blocks: a ⌘G pressed while another
@@ -90,7 +99,7 @@ export const useSearchStore = create<SearchState>((set, get) => {
     const blocks = threadId ? useBlocksStore.getState().byThread[threadId] : undefined;
     const target = get().activeNavigationBlockId;
     if (!blocks || !blocks.some((b) => b.id === target)) return null;
-    return { blocks, hits: hitsInBlocks(blocks, get().activeQuery) };
+    return { blocks, hits: hitsInBlocks(blocks, get().activeQuery, namesOf(threadId!)) };
   };
 
   // Land the find on `hit` at `hitIndex` and flash its block into view (BlockFeed scrolls to

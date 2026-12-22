@@ -10,7 +10,7 @@ import {
 } from '@/lib/db/readPositions';
 import { hitsInBlocks } from '@/lib/search/query';
 import { useBlocksStore } from '@/stores/blocksStore';
-import { useSearchStore } from '@/stores/searchStore';
+import { namesOf, useSearchStore } from '@/stores/searchStore';
 import ProjectFindBar from '../Search/ProjectFindBar';
 import BlockFeed from './BlockFeed';
 import Composer from './Composer';
@@ -161,8 +161,8 @@ export default function LogView({ threadId }: Props) {
   const showNavBar =
     navBlockId !== null && (threadBlocks?.some((b) => b.id === navBlockId) ?? false);
   const projectHits = useMemo(
-    () => (showNavBar ? hitsInBlocks(threadBlocks ?? [], navQuery) : []),
-    [showNavBar, threadBlocks, navQuery],
+    () => (showNavBar ? hitsInBlocks(threadBlocks ?? [], navQuery, namesOf(threadId)) : []),
+    [showNavBar, threadBlocks, navQuery, threadId],
   );
 
   return (
