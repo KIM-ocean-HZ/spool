@@ -22,6 +22,7 @@ import {
   type SupersedeReviewItem,
 } from '@/lib/blocks/supersedeReview';
 import { t } from '@/lib/i18n';
+import { useAiUpdatesStore } from './aiUpdatesStore';
 import { useBlocksStore } from './blocksStore';
 import { useFolderStore } from './folderStore';
 import { useFollowUpStore } from './followUpStore';
@@ -432,7 +433,11 @@ export const useProposalsStore = create<ProposalsState>((set, get) => ({
       toast.error(t('拆分未完成：{msg}。按 ⌘Z 可撤销已移动的内容。', { msg: e instanceof Error ? e.message : String(e) }));
     } finally {
       const done = payload as SplitPayload | null;
-      if (done && done.children.length > 0) useUndoStore.getState().pushUndo(buildSplitUndo(done));
+      if (done && done.children.length > 0) {
+        useUndoStore.getState().pushUndo(buildSplitUndo(done));
+        // P32: or every block that moved counts as new, and each sub-project comes out with its dot lit.
+        await useAiUpdatesStore.getState().carrySeen(done.originThreadId, done.children.map((c) => c.threadId));
+      }
       await reloadLibrary();
       set({ busy: false });
       await settle(get, set);

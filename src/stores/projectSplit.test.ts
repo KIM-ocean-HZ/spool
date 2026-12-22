@@ -1,10 +1,12 @@
 import { createRequire } from 'node:module';
 import type Database from '@tauri-apps/plugin-sql';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useAiUpdatesStore } from './aiUpdatesStore';
 import { useProposalsStore } from './proposalsStore';
 import { useSettingsStore } from './settingsStore';
 import { useThreadsStore } from './threadsStore';
 import { useUndoStore } from './undoStore';
+import { type AiSeen, __setAiSeenPersistForTest } from '@/lib/db/aiSeen';
 import { createAttachment } from '@/lib/db/attachments';
 import { createBlock, setBlockSupersession, type Block } from '@/lib/db/blocks';
 import { __setTestDb } from '@/lib/db/client';
@@ -266,6 +268,37 @@ describe('拆项目：待审卡上点「拆分」(P9G-3)', () => {
     const { draft } = await card();
     await store().approveSplit('sp1', draft);
     expect([threadRow('调研 2')!.private, threadRow('方案')!.private]).toEqual([1, 1]);
+  });
+
+  // P32-13: the green dot is one moment per project, 「看到哪了」. A sub-project starts without one, so
+  // everything moved into it counted as new, and every sub-project came out of a split with its dot lit.
+  it('blocks the user has already read are not new in a sub-project', async () => {
+    let file: unknown = { baseline: 100, seen: {} } satisfies AiSeen;
+    __setAiSeenPersistForTest({
+      read: async () => file,
+      write: async (s) => {
+        file = s;
+      },
+    });
+    useAiUpdatesStore.setState({ state: null, latest: {}, unread: new Set() });
+    for (let i = 1; i <= 8; i++) {
+      sqlite.prepare("UPDATE blocks SET source = 'Claude · MCP', created_at = ? WHERE id = ?").run(1000 * i, b[i]!.id);
+    }
+    await useAiUpdatesStore.getState().refresh();
+    await useAiUpdatesStore.getState().markSeen(origin, 6000); // read up to #6; #7 and #8 not yet
+    await propose(plan());
+    const { draft } = await card();
+
+    await store().approveSplit('sp1', draft);
+    await useAiUpdatesStore.getState().refresh(); // what the 3-second look at the library does
+
+    const research = threadRow('调研 2')!; // #1 #2 #3, all read
+    const plans = threadRow('方案')!; // #4 #6 read, #7 not
+    const { unread } = useAiUpdatesStore.getState();
+    expect(unread.has(research.id as string)).toBe(false);
+    expect(unread.has(plans.id as string)).toBe(true);
+    expect(unread.has(origin)).toBe(true); // #8 stayed, still unread
+    expect((file as AiSeen).seen).toEqual({ [origin]: 6000, [research.id as string]: 6000, [plans.id as string]: 6000 });
   });
 
   it('blocks gone since the AI proposed are left out; new ones start out staying', async () => {

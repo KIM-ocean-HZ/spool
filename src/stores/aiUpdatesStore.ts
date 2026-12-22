@@ -15,6 +15,8 @@ interface AiUpdatesState {
   refresh: () => Promise<void>;
   /** The user has had an MCP block of this project, written at `at`, on screen. */
   markSeen: (threadId: string, at: number) => Promise<void>;
+  /** P32: a project was split. How far it had been read holds for the blocks that moved, too. */
+  carrySeen: (fromThreadId: string, toThreadIds: readonly string[]) => Promise<void>;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -40,6 +42,15 @@ export const useAiUpdatesStore = create<AiUpdatesState>((set, get) => ({
     const cur = get().state;
     if (!cur || at <= Math.max(cur.baseline, cur.seen[threadId] ?? 0)) return;
     const state: AiSeen = { ...cur, seen: { ...cur.seen, [threadId]: at } };
+    set({ state, unread: unreadThreads(get().latest, state) });
+    await saveAiSeen(state).catch((e) => console.warn('[ai-seen] save failed', e));
+  },
+
+  carrySeen: async (fromThreadId, toThreadIds) => {
+    const cur = get().state;
+    const at = cur?.seen[fromThreadId];
+    if (!cur || at === undefined) return; // never opened since the first run: the baseline covers them all
+    const state: AiSeen = { ...cur, seen: { ...cur.seen, ...Object.fromEntries(toThreadIds.map((id) => [id, at])) } };
     set({ state, unread: unreadThreads(get().latest, state) });
     await saveAiSeen(state).catch((e) => console.warn('[ai-seen] save failed', e));
   },
