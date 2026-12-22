@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import type { SearchHit, SearchSnippetLine } from '@/lib/search/query';
+import type { ReactNode } from 'react';
+import type { PassageLine, SearchHit } from '@/lib/search/query';
 import { useSearchStore } from '@/stores/searchStore';
 import { formatBlockTime } from '@/lib/utils/time';
 import { useT } from '@/lib/i18n';
@@ -7,37 +7,36 @@ import { useT } from '@/lib/i18n';
 interface Props {
   hit: SearchHit;
   selected: boolean;
-  onSelect: () => void;
   onActivate: () => void;
 }
 
-// Render one snippet line. The hit line carries a match range; the keyword inside
-// it is wrapped in <mark>. Context lines and the no-match fallback render plainly.
-const renderLine = (line: SearchSnippetLine) => {
-  if (!line.isHit || !line.match) return line.text || ' ';
-  const { start, end } = line.match;
-  return (
-    <>
-      {line.text.slice(0, start)}
+// The words of one line, every match in it wrapped in <mark>.
+const renderLine = ({ text, marks }: PassageLine): ReactNode => {
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const m of marks) {
+    parts.push(
+      text.slice(from, m.start),
       <mark
+        key={m.start}
         className="rounded-sm px-0.5 text-ink"
         style={{ backgroundColor: 'var(--search-hit)' }}
       >
-        {line.text.slice(start, end)}
-      </mark>
-      {line.text.slice(end)}
-    </>
-  );
+        {text.slice(m.start, m.end)}
+      </mark>,
+    );
+    from = m.end;
+  }
+  return parts.length > 0 ? [...parts, text.slice(from)] : text || ' ';
 };
 
-export default function SearchResultItem({ hit, selected, onSelect, onActivate }: Props) {
+export default function SearchResultItem({ hit, selected, onActivate }: Props) {
   const t = useT();
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Keep the keyboard-selected row in view as ↑/↓ moves past the fold.
-  useEffect(() => {
-    if (selected) ref.current?.scrollIntoView({ block: 'nearest' });
-  }, [selected]);
+  // P32-8: the selected one opens up — the whole paragraph the words are in, 12 lines at most.
+  // The others stay as they were: the hit line and its neighbours, the first match marked.
+  const lines = selected
+    ? hit.passage
+    : hit.snippet.map((l) => ({ ...l, marks: l.match ? [l.match] : [] }));
 
   // v2.9 §9.10 / §19.17: kick off in-block navigation BEFORE the overlay's
   // existing navigate(thread switch + scroll). BlockItem reads activeHits the
@@ -55,25 +54,28 @@ export default function SearchResultItem({ hit, selected, onSelect, onActivate }
 
   return (
     <div
-      ref={ref}
-      onMouseEnter={onSelect}
       onClick={activate}
       className={`cursor-pointer rounded-md border px-3 py-2 transition-colors ${
         selected ? 'border-accent bg-paper-2' : 'border-transparent hover:bg-paper-2/50'
       }`}
     >
       <div className="space-y-0.5 font-ui text-[12.5px] leading-[1.5]">
-        {hit.snippet.map((line, i) => (
+        {lines.map((line, i) => (
           <div
             key={i}
             className={`break-words border-l-2 pl-2 ${
               line.isHit ? 'border-accent text-ink-2' : 'border-transparent text-muted'
-            }`}
+            } ${selected && line.isHit ? 'line-clamp-[12] whitespace-pre-line' : ''}`}
           >
             {renderLine(line)}
           </div>
         ))}
       </div>
+      {hit.missingTerms.length > 0 && (
+        <div className="mt-1 font-ui text-[11px] leading-snug text-muted">
+          {t('没有找到：{terms}', { terms: hit.missingTerms.join(t('、')) })}
+        </div>
+      )}
       {/* ⭐ S8（2026-08-24）：**这一块整体是什么。**
           片段说的是「字在哪儿对上的」，这一行说的是「它们是什么的一部分」——
           一个 2,000 字的长块，只看片段是认不出来的。

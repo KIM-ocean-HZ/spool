@@ -506,6 +506,8 @@ const EN: Record<string, string> = {
   '搜索所有工作区和项目…': 'Search all workspaces and projects…',
   '输入关键词，搜索任意项目中的内容和批注': 'Type keywords to search content and notes in any project',
   '没找到相关内容——换个关键词试试？': 'Nothing found — try other keywords?',
+  // P32-8：搜了几个词，这一条里只有一部分。
+  '没有找到：{terms}': 'Not found: {terms}',
   '搜索失败：{msg}': 'Search failed: {msg}',
   '{n} 条结果': '{n} {n|result|results}',
   '全文搜索 · 完全本地运行': 'Full-text search · fully local',

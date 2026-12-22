@@ -7,7 +7,7 @@ import schemaSql from '@/lib/db/schema.sql?raw';
 import { createThread } from '@/lib/db/threads';
 import { createWorkspace } from '@/lib/db/workspaces';
 import sharedTerms from './fixtures/terms.json';
-import { buildHitOffsets, buildSnippet, hitLead, hitsInBlocks, search, splitTerms, type SearchHit } from './query';
+import { buildHitOffsets, buildPassage, buildSnippet, hitLead, hitsInBlocks, search, splitTerms, type SearchHit } from './query';
 
 // node:sqlite is a Node builtin that Vite's transform pipeline won't resolve as a
 // static import — load it via createRequire so the specifier stays opaque to Vite.
@@ -200,6 +200,7 @@ describe('hitLead —— 预览卡里那一小段字', () => {
       createdAt: 0,
       field,
       snippet,
+      passage: [],
       gist: null,
       hitOffsets: [],
       missingTerms: [],
@@ -226,6 +227,67 @@ describe('hitLead —— 预览卡里那一小段字', () => {
     const lead = hitLead(hit, 30);
     expect(lead.text).toBe('有字的第一行');
     expect(lead.match).toBeNull();
+  });
+});
+
+// P32-8：选中的那条结果展开看的那一段。
+describe('buildPassage', () => {
+  const marked = (p: ReturnType<typeof buildPassage>) =>
+    p.map((l) => l.marks.map((m) => l.text.slice(m.start, m.end)));
+
+  it('整段都在，几个词都标出来；别的段落不带进来', () => {
+    const text = '上一段。\n\n第一句。\n第二句说到截止。\n第三句，推荐信也在。\n最后一句。\n\n下一段。';
+    const p = buildPassage(text, null, '推荐信 截止');
+    expect(p.map((l) => l.text)).toEqual(['第一句。\n第二句说到截止。\n第三句，推荐信也在。\n最后一句。']);
+    expect(marked(p)).toEqual([['截止', '推荐信']]);
+  });
+
+  it('一段只有一行：收着时看得到的上下两行还在，里面有要找的词也标', () => {
+    const text = '上一段。\n\n这一段说到截止。\n\n下一段有推荐信。\n还有一行。';
+    const p = buildPassage(text, null, '截止 推荐信');
+    expect(p.map((l) => [l.text, l.isHit])).toEqual([
+      ['上一段。', false],
+      ['这一段说到截止。', true],
+      ['下一段有推荐信。', false],
+    ]);
+    expect(marked(p)).toEqual([[], ['截止'], ['推荐信']]);
+  });
+
+  // 展开最多 12 行：词在很后面的时候从它前面一点开始，不然展开了还是看不到它。
+  it('词在一大段的很后面：从它前面几行开始，前头写省略号', () => {
+    const [one] = buildPassage(`${'字'.repeat(900)}截止${'后'.repeat(9000)}`, null, '截止');
+    expect(one!.text.startsWith('…字')).toBe(true);
+    expect(one!.marks[0]!.start).toBeLessThan(6 * 45);
+    expect(marked([one!])).toEqual([['截止']]);
+    expect(one!.text.length).toBeLessThan(2000);
+    const list = Array.from({ length: 100 }, (_, i) => (i === 59 ? '第 60 条：截止' : `第 ${i + 1} 条`)).join('\n');
+    const [many] = buildPassage(list, null, '截止');
+    expect(many!.text.startsWith('…第 ')).toBe(true);
+    expect(many!.text.slice(0, many!.marks[0]!.start).split('\n').length).toBeLessThanOrEqual(7);
+  });
+
+  it('图片行写成「[图片] 说明」，⛔ 不露编号', () => {
+    const p = buildPassage('看图\n![旧版 截止 的样子](spool-image:abc)', null, '截止');
+    expect(p.map((l) => l.text)).toEqual(['看图\n[image] 旧版 截止 的样子']);
+    expect(marked(p)).toEqual([['截止']]);
+  });
+
+  it('只有批注里有：展开的是批注那一段；逐字对不上就和收着时一样', () => {
+    expect(buildPassage('正文', '先问导师\n截止是周五', '截止').map((l) => l.text)).toEqual(['先问导师\n截止是周五']);
+    expect(buildPassage('一\n二', null, '没有的').map((l) => l.text)).toEqual(['一', '二']);
+  });
+
+  it('search() 带回来的结果里有它', async () => {
+    const sqlite = new DatabaseSync(':memory:');
+    sqlite.exec(schemaSql);
+    __setTestDb(makeAdapter(sqlite));
+    const ws = await createWorkspace('学习');
+    const thread = await createThread(ws.id, '申请');
+    await createBlock({ threadId: thread.id, content: '第一句。\n截止是周五。\n最后一句。' });
+    const [hit] = await search('截止');
+    expect(hit!.passage.map((l) => l.text)).toEqual(['第一句。\n截止是周五。\n最后一句。']);
+    __setTestDb(null);
+    sqlite.close();
   });
 });
 

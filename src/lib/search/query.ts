@@ -48,6 +48,13 @@ export interface HitOffset {
   end: number;
 }
 
+/** 一段字，和里面对上的几处（按先后）。 */
+export interface PassageLine {
+  text: string;
+  isHit: boolean;
+  marks: { start: number; end: number }[];
+}
+
 export interface SearchHit {
   blockId: string;
   threadId: string;
@@ -57,6 +64,8 @@ export interface SearchHit {
   createdAt: number;
   field: SearchField; // which field the keyword was found in
   snippet: SearchSnippetLine[]; // up to 3 lines: hit line ± one line of context
+  /** 选中这一条时换成它：命中所在的整段（P32-8，见 `buildPassage`）。 */
+  passage: PassageLine[];
   // All literal substring matches across both fields. The snippet is for the
   // search-result preview; these drive in-block highlighting + navigation.
   hitOffsets: HitOffset[];
@@ -288,6 +297,68 @@ export const buildHitOffsets = (
   ];
 };
 
+/** 展开时词前面最多留几行。那一段最多画 12 行（SearchResultItem），词在里面就一定看得见。 */
+const ROWS_BEFORE = 6;
+/** 词自己那一行就很长：它前面最多留几个字，和整段最多几个字。后一个 12 行怎么也放不下，只为不去画看不见的。 */
+const CHARS_BEFORE = 240;
+const PASSAGE_CAP = 1600;
+
+/** 这几个字大概占几行。一行放得下 45 个汉字，按 40 个算，宁可多算；英文数字算半个。 */
+const rowsOf = (text: string): number =>
+  Math.max(1, Math.ceil(text.replace(/[^\x00-\xff]/g, 'xx').length / 80));
+
+/** 选中的那条结果展开看的（P32-8）：命中所在的整段（空行到空行），里面每一处都标。收着时看得到、又不在
+ *  这一段里的上下文还留着，好让展开只会变多。 */
+export const buildPassage = (content: string, annotation: string | null, query: string): PassageLine[] => {
+  const { field, snippet } = buildSnippet(content, annotation, query);
+  const terms = splitTerms(query);
+  const mark = (text: string): PassageLine['marks'] =>
+    findAllOffsets(text, terms, field).map(({ start, end }) => ({ start, end }));
+  const context = (l: SearchSnippetLine): PassageLine => ({ text: l.text, isHit: false, marks: mark(l.text) });
+  const [hit] = buildHitOffsets(content, annotation, query);
+  if (!hit) return snippet.map(context);
+
+  const source = field === 'annotation' ? annotation! : content;
+  const lines = source.split('\n');
+  const above = source.slice(0, hit.start).split('\n');
+  const at = above.length - 1;
+  const has = (i: number): boolean => (lines[i] ?? '').trim() !== '';
+  let first = at;
+  for (let rows = rowsOf(above[at]!); has(first - 1); first--) {
+    rows += rowsOf(lines[first - 1]!);
+    if (rows > ROWS_BEFORE) break;
+  }
+
+  let text = '';
+  const marks: PassageLine['marks'] = [];
+  for (let i = first; has(i) && text.length < CHARS_BEFORE + PASSAGE_CAP; i++) {
+    const line = lines[i]!;
+    const caption = IMAGE_LINE_RE.exec(line)?.[1]!.trim();
+    const words = caption ?? line;
+    const shown = caption === undefined ? line : imageLinesAsText(line, t('图片'));
+    if (text) text += '\n';
+    const shift = text.length + shown.length - words.length;
+    marks.push(...mark(words).map((m) => ({ start: m.start + shift, end: m.end + shift })));
+    text += shown;
+  }
+  const from = first === at ? Math.max(0, (marks[0]?.start ?? 0) - CHARS_BEFORE) : 0;
+  const to = Math.min(text.length, from + PASSAGE_CAP);
+  const lead = from > 0 || has(first - 1) ? '…' : '';
+  const passage: PassageLine = {
+    text: lead + text.slice(from, to) + (to < text.length ? '…' : ''),
+    isHit: true,
+    marks: marks
+      .filter((m) => m.end <= to)
+      .map((m) => ({ start: m.start - from + lead.length, end: m.end - from + lead.length })),
+  };
+  const line = snippet.findIndex((l) => l.isHit);
+  return [
+    ...(has(at - 1) ? [] : snippet.slice(0, line).map(context)),
+    passage,
+    ...(has(at + 1) ? [] : snippet.slice(line + 1).map(context)),
+  ];
+};
+
 /** One block's matches for the find bar (P1B A3 「在本项目里查找」) — the fields of a SearchHit
  *  that do not depend on which project or workspace the block sits in. */
 export type BlockHit = Pick<
@@ -432,6 +503,7 @@ const toHit = (r: Row, query: string, missingTerms: string[]): SearchHit => {
     createdAt: r.created_at,
     field,
     snippet,
+    passage: buildPassage(r.content, r.annotation, query),
     gist: r.gist ?? null,
     hitOffsets: buildHitOffsets(r.content, r.annotation, query),
     missingTerms,
