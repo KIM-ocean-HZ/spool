@@ -13,6 +13,8 @@ import { t } from '@/lib/i18n';
 //
 // P32-6: several words are looked for one by one, by the same rules as the AI's search
 // (`search_blocks` in mcp.rs). Both are held to fixtures/terms.json; change one, change the other.
+// ⚠️ One thing differs on purpose (P32-13b, 第 417 条): here an English word counts from its start —
+// 「recommen」 already finds 「recommendation」, the words themselves first. The AI's stays whole words.
 
 const SEARCH_LIMIT = 60;
 
@@ -186,7 +188,7 @@ export const splitTerms = (raw: string): string[] => {
   return terms.slice(0, MAX_TERMS);
 };
 
-/** 纯英文数字的词按整个词对：搜 AI 不该搜到 maintain。别的（中文、带符号的）按片段。 */
+/** 纯英文数字的词从一个词的开头对上才算：搜 plan 有 plans，没有 implant。别的（中文、带符号的）按片段。 */
 const isLatinWord = (term: string): boolean => /^[a-z0-9]([ -~]*[a-z0-9])?$/i.test(term);
 
 /** `term` 从 `from` 起第一次出现在哪；没有是 -1。⚠️ `lower` 是已经变成小写的正文。 */
@@ -194,7 +196,7 @@ const indexOfTerm = (lower: string, term: string, from = 0): number => {
   const needle = term.toLowerCase();
   const glued = (i: number): boolean => isLatinWord(term) && /[a-z0-9]/.test(lower.charAt(i));
   let at = lower.indexOf(needle, from);
-  while (at >= 0 && (glued(at - 1) || glued(at + needle.length))) at = lower.indexOf(needle, at + 1);
+  while (at >= 0 && glued(at - 1)) at = lower.indexOf(needle, at + 1);
   return at;
 };
 
@@ -426,14 +428,14 @@ type Bind = ReturnType<typeof binder>['bind'];
 /** 这一块自己的字。⚠️ 批注是 NULL 时要当成空的：NULL 参与 OR 和加法，整条都会变成 NULL。 */
 const OWN = ['b.content', "IFNULL(b.annotation, '')"];
 
-/** SQL：`cols` 里有这个词。整词那一半是 `indexOfTerm` 的规矩写成 GLOB —— 头尾各垫一个空格，
- *  词的两边都不许是英文数字。 */
-const holds = (term: string, cols: readonly string[], bind: Bind): string => {
+/** SQL：`cols` 里有这个词。英文那一半是 `indexOfTerm` 的规矩写成 GLOB —— 头尾各垫一个空格，词的前面
+ *  不许是英文数字；`whole` = 后面也不许，整个词对上，只用来排先后。 */
+const holds = (term: string, cols: readonly string[], bind: Bind, whole = false): string => {
   if (!isLatinWord(term)) {
     const p = bind(`%${escapeLike(term)}%`);
     return `(${cols.map((c) => `${c} LIKE ${p} ESCAPE '\\'`).join(' OR ')})`;
   }
-  const p = bind(`*[^a-z0-9]${term.toLowerCase().replace(/[*?[]/g, '[$&]')}[^a-z0-9]*`);
+  const p = bind(`*[^a-z0-9]${term.toLowerCase().replace(/[*?[]/g, '[$&]')}${whole ? '[^a-z0-9]' : ''}*`);
   return `(${cols.map((c) => `(' ' || lower(${c}) || ' ') GLOB ${p}`).join(' OR ')})`;
 };
 
@@ -448,35 +450,39 @@ const inBlock = (term: string, bind: Bind): string => {
   return isLatinWord(term) ? `(${fts} AND ${holds(term, OWN, bind)})` : fts;
 };
 
-const oneTermSql = (term: string, bind: Bind): string =>
-  isIndexed(term)
+const oneTermSql = (term: string, bind: Bind): string => {
+  const wholeFirst = isLatinWord(term) ? `${holds(term, OWN, bind, true)} DESC, ` : '';
+  return isIndexed(term)
     ? `SELECT ${SELECT_COLS}
   FROM blocks_fts
   JOIN blocks b ON b.rowid = blocks_fts.rowid
   ${JOIN}
   WHERE blocks_fts MATCH ${bind(ftsPhrase(term))} AND ${LIVE}
     ${isLatinWord(term) ? `AND ${holds(term, OWN, bind)}` : ''}
-  ORDER BY rank
+  ORDER BY ${wholeFirst}rank
   LIMIT ${SEARCH_LIMIT}`
     : `SELECT ${SELECT_COLS}
   FROM blocks b
   ${JOIN}
   WHERE ${holds(term, OWN, bind)} AND ${LIVE}
-  ORDER BY b.created_at DESC
+  ORDER BY ${wholeFirst}b.created_at DESC
   LIMIT ${SEARCH_LIMIT}`;
+};
 
 /** 先后（P32 任务 5，和 mcp.rs 的 `Terms::rank` 一样）：几个词照打的顺序连着写在一起的（中间有没有
- *  空格都算）→ 几个词都有的 → 只有一部分的，有得多的在前。同一档里新的在前。
+ *  空格都算）→ 几个词都有的 → 只有一部分的，有得多的在前。同一档里整个词对上的多的在前（13b，只有
+ *  这边），再是新的在前。
  *  ⚠️ `MATERIALIZED`：每个词对每一块只问一次。不写的话 SQLite 会把那些条件在筛选和排序里各算
  *  一遍，12 MB 的库上慢一倍。 */
 const severalTermsSql = (raw: string, terms: readonly string[], bind: Bind): string => {
   const typed = raw.trim().split(/\s+/);
   const together = [typed.join(' '), typed.join('')].map((s) => inBlock(s, bind)).join(' OR ');
-  const asked = terms.map(
-    (term, i) => `${inBlock(term, bind)} AS own${i}, ${holds(term, ['t.title', 'w.title'], bind)} AS named${i}`,
-  );
+  const names = ['t.title', 'w.title'];
+  const asked = terms.map((term, i) => `${inBlock(term, bind)} AS own${i}, ${holds(term, names, bind)} AS named${i}`);
   const has = terms.map((_, i) => `(own${i} OR named${i})`);
   const count = has.join(' + ');
+  // 中文没有「整个词」，对上就算。
+  const whole = terms.map((term, i) => (isLatinWord(term) ? holds(term, [...OWN, ...names], bind, true) : has[i]));
   return `WITH m AS MATERIALIZED (
     SELECT b.rowid AS rid, (${together}) AS together, ${asked.join(', ')}
     FROM blocks b
@@ -488,7 +494,8 @@ const severalTermsSql = (raw: string, terms: readonly string[], bind: Bind): str
   JOIN blocks b ON b.rowid = m.rid
   ${JOIN}
   WHERE ${terms.map((_, i) => `own${i}`).join(' OR ')}
-  ORDER BY (${count} = ${terms.length} AND together) DESC, ${count} DESC, b.created_at DESC, b.rowid DESC
+  ORDER BY (${count} = ${terms.length} AND together) DESC, ${count} DESC, ${whole.join(' + ')} DESC,
+    b.created_at DESC, b.rowid DESC
   LIMIT ${SEARCH_LIMIT}`;
 };
 

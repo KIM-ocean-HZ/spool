@@ -28,7 +28,7 @@ describe('nextInText', () => {
     expect(nextInText('截止……截止', '截止', 0, -1)).toEqual({ start: 4, end: 6 });
   });
 
-  it('和时间线上同一套规矩：几个词分开找，英文按整个词，什么都没输就什么都没有', () => {
+  it('和时间线上同一套规矩：几个词分开找，英文不从词的中间对上，什么都没输就什么都没有', () => {
     expect(nextInText('先写推荐信，再看截止', '推荐信 截止', 5, 1)).toEqual({ start: 8, end: 10 });
     expect(nextInText('maintain the AI note', 'ai', 0, 1)).toEqual({ start: 13, end: 15 });
     expect(nextInText('随便什么字', '   ', 0, 1)).toBeNull();

@@ -42,11 +42,12 @@
     "missing": [["住宿"], ["住宿"], ["签证", "学费"]]
   },
   {
-    "why": "English words match whole words",
+    "why": "the AI's search matches whole English words; the GUI's matches from the start of a word, so plant has plan in it",
     "query": "AI plan",
     "blocks": ["the AI plan", "we maintain a plan", "the plant said: AI"],
     "order": [0, 2, 1],
-    "missing": [[], ["plan"], ["AI"]]
+    "missing": [[], ["plan"], ["AI"]],
+    "gui": { "order": [0, 2, 1], "missing": [[], [], ["AI"]] }
   },
   {
     "why": "quotes, percent signs and underscores are ordinary characters",
@@ -77,7 +78,7 @@
     "missing": [[]]
   },
   {
-    "why": "one English word, whole words only",
+    "why": "one English word, never from its middle",
     "query": "AI",
     "blocks": ["maintain it", "AI 模型"],
     "order": [1],

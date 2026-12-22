@@ -6,6 +6,7 @@ import { __setTestDb } from '@/lib/db/client';
 import schemaSql from '@/lib/db/schema.sql?raw';
 import { createThread } from '@/lib/db/threads';
 import { createWorkspace } from '@/lib/db/workspaces';
+import { nextInText } from './findKey';
 import sharedTerms from './fixtures/terms.json';
 import { buildHitOffsets, buildPassage, buildSnippet, hitLead, hitsInBlocks, search, splitTerms, type SearchHit } from './query';
 
@@ -298,10 +299,11 @@ describe('buildHitOffsets', () => {
   });
 
   it('returns every offset in source order for multiple content matches', () => {
-    // 「spools」 is another word (P32-6): a Latin word matches whole words.
+    // 「spools」 counts too (P32-13b): from the start of a word, the part that was typed.
     const offsets = buildHitOffsets('Spool spools the spool', null, 'spool');
     expect(offsets).toEqual([
       { field: 'content', start: 0, end: 5 },
+      { field: 'content', start: 6, end: 11 },
       { field: 'content', start: 17, end: 22 },
     ]);
   });
@@ -373,6 +375,7 @@ describe('search() hitOffsets (FTS5 path)', () => {
     expect(hits.map((h) => h.blockId)).toEqual([blockId]);
     expect(hits[0]!.hitOffsets).toEqual([
       { field: 'content', start: 0, end: 5 },
+      { field: 'content', start: 6, end: 11 },
       { field: 'content', start: 17, end: 22 },
     ]);
   });
@@ -421,7 +424,7 @@ describe('search() hitOffsets (LIKE fallback, 1-2 char query)', () => {
   });
 });
 
-// P32-6：几个词分开找，和 AI 那边（mcp.rs 的 search_blocks）同一套规矩。
+// P32-6：几个词分开找，和 AI 那边（mcp.rs 的 search_blocks）同一套规矩；英文词怎么算对上，13b 起两边不一样。
 describe('几个词', () => {
   let sqlite: Sqlite;
 
@@ -450,7 +453,7 @@ describe('几个词', () => {
     expect(splitTerms(' \u3000 ')).toEqual([]);
   });
 
-  it('英文按整词：AI 不再搜到 maintain', async () => {
+  it('英文不从词的中间对上：AI 搜不到 maintain', async () => {
     expect(buildHitOffsets('maintain the AI plan', null, 'AI')).toEqual([
       { field: 'content', start: 13, end: 15 },
     ]);
@@ -524,8 +527,67 @@ describe('几个词', () => {
     expect(walk([B, C, D], '申请 截止', ['申请', '学习'])).toEqual([['c', []]]);
   });
 
+  // P32-13b（Ocean 12-22，第 417 条）：打到一半也要有结果，所以从词的开头对上就算。三处都走一遍：
+  // 全库、⌘F 在项目里找、编辑时查这一块。
+  it.each([
+    ['plan', 'two plans', true],
+    ['plan', 'we are planning it', true],
+    ['recommen', 'a recommendation letter', true],
+    ['202', 'by June 2027', true],
+    ['20', 'by June 2027', true],
+    ['AI', 'aim higher', true], // 代价：开头一样的也出来
+    ['AI', 'we maintain it', false],
+    ['plan', 'an implant', false],
+    ['plans', 'the plan', false],
+    ['推荐', '写推荐信', true], // 中文照旧按片段
+    ['荐信', '写推荐信', true],
+  ])('搜「%s」，「%s」里有没有：%s', async (query, text, yes) => {
+    const block = await seedBlock(text);
+    expect(await found(query)).toEqual(yes ? [[block.id, []]] : []);
+    expect(hitsInBlocks([{ id: 'b', threadId: 't', content: text, annotation: null }], query)).toHaveLength(yes ? 1 : 0);
+    const at = nextInText(text, query, 0, 1);
+    expect(at && text.slice(at.start, at.end)).toBe(yes ? query.toLowerCase() : null); // 标的是打出来的那几个字
+  });
+
+  it('全库里整个词对上的排在前面：一个词', async () => {
+    const plan = await seedBlock('there is a plan somewhere in this long sentence about other things');
+    const plans = await seedBlock('plans, planning, plans');
+    expect((await found('plan')).map(([id]) => id)).toEqual([plan.id, plans.id]);
+    // 一两个字的词走的是另一条查询。
+    const ai = await seedBlock('AI notes');
+    const air = await seedBlock('air ticket');
+    expect((await found('AI')).map(([id]) => id)).toEqual([ai.id, air.id]);
+  });
+
+  it('全库里整个词对上的排在前面：几个词，三档不动，同一档里整词多的在前，再是新的在前', async () => {
+    const some = await seedBlock('only a plan');
+    const apart = await seedBlock('a plan with AI in it');
+    const together = await seedBlock('the AI plan');
+    const togetherLonger = await seedBlock('AI plans');
+    const apartLonger = await seedBlock('planning with AI');
+    const someLonger = await seedBlock('air');
+    const someNewer = await seedBlock('the plan again');
+    expect(await found('AI plan')).toEqual([
+      [together.id, []],
+      [togetherLonger.id, []],
+      [apart.id, []],
+      [apartLonger.id, []],
+      [someNewer.id, ['AI']],
+      [some.id, ['AI']],
+      [someLonger.id, ['plan']],
+    ]);
+  });
+
+  it('项目名里是整个词，也算整个词对上', async () => {
+    const named = await seedBlock('推荐信', 'Study plan');
+    const longer = await seedBlock('推荐信和 plans', '别的');
+    expect((await found('plan 推荐信')).map(([id]) => id)).toEqual([named.id, longer.id]);
+  });
+
+  // `gui` = 界面上英文从词的开头对上就算（13b），和 AI 那边不一样的那几条在这里单独写。
   it('和 AI 那边同一份例子', async () => {
-    for (const { query, blocks, order, missing } of sharedTerms) {
+    for (const { query, blocks, ...both } of sharedTerms) {
+      const { order, missing } = 'gui' in both && both.gui ? both.gui : both;
       sqlite.exec('DELETE FROM workspaces');
       const ids: string[] = [];
       for (const text of blocks) ids.push((await seedBlock(text)).id);

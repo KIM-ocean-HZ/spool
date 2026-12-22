@@ -2195,6 +2195,8 @@ const SEARCH_LIKE_SCAN_CAP: i64 = 200;
 // nothing. Several words are now looked for one by one; one word still goes through
 // `search_one_term_json`, untouched. The GUI's search follows the same rules
 // (src/lib/search/query.ts) and both are held to src/lib/search/fixtures/terms.json.
+// ⚠️ One thing differs on purpose (P32-13b, 第 417 条): the GUI takes an English word from its start
+// (plan finds plans), so that a half-typed one already finds something. Here it stays whole words.
 const SEARCH_MAX_TERMS: usize = 6;
 
 /// The words of a query: split on white space (a full-width space is one), each once whatever its case.
@@ -15738,7 +15740,8 @@ mod tests {
             assert_eq!(hits(&c, "100% \"x\" a_b").len(), 1);
         }
 
-        /// The GUI's search is held to the same file (src/lib/search/query.test.ts).
+        /// The GUI's search is held to the same file (src/lib/search/query.test.ts); `gui` in a case is
+        /// what it answers instead, where an English word counts from its start.
         #[test]
         fn the_shared_examples_hold() {
             let cases: Value =
