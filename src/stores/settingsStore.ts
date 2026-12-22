@@ -80,7 +80,8 @@ interface SettingsState {
    *  ⚠️ 真正在起作用的那份状态在 Rust（capture.rs 的 CAPTURE_DISABLED）——
    *  这里是存进 settings.json 的那一份，Rust 启动时自己读它，用不着等 webview。 */
   captureDisabled: boolean;
-  /** P15-4（Ocean 2026-11-06 第 256 条）：双击 ⇧ 弹出「切换捕捉目标」面板。默认开；关掉就只剩菜单栏那一项。
+  /** P15-4（Ocean 2026-11-06 第 256 条）：双击 ⇧ 弹出「切换捕捉目标」面板。P32 起默认关（12-21 第 414 条：连着切两次
+   *  大小写老是把它叫出来）；没打开时就只有菜单栏那一项。
    *  ⚠️ 起作用的那份在 Rust（switcher.rs 的 GESTURE_ON），启动时自己读 settings.json。「暂停捕捉手势」开着时它也停。 */
   switcherGesture: boolean;
   searchShortcut: string;
@@ -411,7 +412,7 @@ export type SettingsTab = (typeof SETTINGS_TABS)[number];
 export const useSettingsStore = create<SettingsState>((set) => ({
   captureShortcut: DEFAULT_CAPTURE_ACCEL,
   captureDisabled: false,
-  switcherGesture: true,
+  switcherGesture: false,
   searchShortcut: DEFAULT_SEARCH_ACCEL,
   autoExtractAttachments: true,
   mcpEnabled: false,

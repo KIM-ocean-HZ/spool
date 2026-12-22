@@ -1049,8 +1049,8 @@ const EN: Record<string, string> = {
   // P15-4 — the capture-target switcher (double-tap ⇧ / Shift).
   '连按两下 ⇧ 切换捕捉目标': 'Double-tap ⇧ to switch the capture target',
   '连按两下 Shift 切换捕捉目标': 'Double-tap Shift to switch the capture target',
-  '在任何软件里都能用：鼠标指针处会弹出项目列表——滚动切换，点选一个，或点列表外任意处确定。PyCharm 等软件也会用连按两下 Shift 打开搜索；如果冲突，关掉这项即可。':
-    'Works in any app: a list of your projects opens at the mouse pointer — scroll to change, click one or click anywhere outside to settle. Apps like PyCharm also open search on a double Shift; if they clash, turn this off.',
+  '打开后在任何软件里都能用：鼠标指针处会弹出项目列表——滚动切换，点选一个，或点列表外任意处确定。连着切两次大小写也会触发；PyCharm 等软件也会用连按两下 Shift 打开搜索。':
+    'When on, it works in any app: a list of your projects opens at the mouse pointer — scroll to change, click one or click anywhere outside to settle. Tapping Shift twice in a row to switch case or input language opens it too, and apps like PyCharm open search on a double Shift.',
   '捕捉目标': 'Capture into',
   '还没有未完成的项目': 'No unfinished projects yet',
   '私密': 'Private',

@@ -203,7 +203,7 @@ export default function ShortcutConfig() {
           <div className="mt-0.5 text-xs leading-relaxed text-muted">
             {captureDisabled
               ? t('随上方开关一同暂停')
-              : t('在任何软件里都能用：鼠标指针处会弹出项目列表——滚动切换，点选一个，或点列表外任意处确定。PyCharm 等软件也会用连按两下 Shift 打开搜索；如果冲突，关掉这项即可。')}
+              : t('打开后在任何软件里都能用：鼠标指针处会弹出项目列表——滚动切换，点选一个，或点列表外任意处确定。连着切两次大小写也会触发；PyCharm 等软件也会用连按两下 Shift 打开搜索。')}
           </div>
         </div>
         <Toggle checked={switcherGesture} onChange={(v) => void setSwitcherGesture(v)} />

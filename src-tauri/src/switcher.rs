@@ -33,9 +33,10 @@ pub const WINDOW_LABEL: &str = "switcher";
 /// Main window ← Rust: the gesture fired and no panel is up — build the list and ask for it.
 pub const TRIGGER_EVENT: &str = "switcher-trigger";
 
-/// The setting 「双击 ⇧ 切换捕捉目标」 (default on). Read from settings.json at startup, pushed by the
-/// main window whenever it changes.
-static GESTURE_ON: AtomicBool = AtomicBool::new(true);
+/// The setting 「连按两下 ⇧ 切换捕捉目标」. Off by default since P32 (Ocean 2026-12-21, HANDOFF §9.2 第 414
+/// 条: switching case or input language twice in a row kept opening the panel). Read from
+/// settings.json at startup, pushed by the main window whenever it changes.
+static GESTURE_ON: AtomicBool = AtomicBool::new(false);
 static OPEN: AtomicBool = AtomicBool::new(false);
 /// (x, y, w, h) in global logical points while the panel is up.
 static FRAME: Mutex<Option<(f64, f64, f64, f64)>> = Mutex::new(None);
@@ -48,14 +49,18 @@ pub fn gesture_enabled() -> bool {
 }
 
 /// Startup read, before the webview is up — same reasoning as `capture::load_capture_disabled`.
-/// Missing or unreadable = on.
+/// Missing or unreadable = off, as in settingsStore.ts.
 pub fn load_gesture_setting() {
-    let on = crate::mcp::app_data_dir()
-        .and_then(|dir| std::fs::read_to_string(dir.join("settings.json")).ok())
-        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+    let raw = crate::mcp::app_data_dir().and_then(|dir| std::fs::read_to_string(dir.join("settings.json")).ok());
+    GESTURE_ON.store(gesture_in(raw.as_deref()), Ordering::Relaxed);
+}
+
+/// What settings.json says about the switch.
+fn gesture_in(settings: Option<&str>) -> bool {
+    settings
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
         .and_then(|v| v.get("switcherGesture").and_then(serde_json::Value::as_bool))
-        .unwrap_or(true);
-    GESTURE_ON.store(on, Ordering::Relaxed);
+        .unwrap_or(false)
 }
 
 #[tauri::command]
@@ -171,6 +176,18 @@ mod tests {
         assert_eq!((x, y), (1440.0 - PANEL_WIDTH - MARGIN, 25.0 + 875.0 - PANEL_HEIGHT - MARGIN));
         let (x, _) = place((-1000.0, 400.0), (-1920.0, 0.0, 1920.0, 1080.0));
         assert_eq!(x, -1000.0 - PANEL_WIDTH / 2.0);
+    }
+
+    // P32 任务 9 (第 414 条): off until the user turns it on.
+    #[test]
+    fn the_gesture_is_off_unless_the_settings_say_on() {
+        assert!(!gesture_in(None), "no settings.json yet");
+        assert!(!gesture_in(Some("{}")), "never touched");
+        assert!(!gesture_in(Some(r#"{"captureDisabled":true}"#)));
+        assert!(!gesture_in(Some("not json")));
+        assert!(!gesture_in(Some(r#"{"switcherGesture":"yes"}"#)));
+        assert!(!gesture_in(Some(r#"{"switcherGesture":false}"#)));
+        assert!(gesture_in(Some(r#"{"switcherGesture":true}"#)));
     }
 
     #[test]

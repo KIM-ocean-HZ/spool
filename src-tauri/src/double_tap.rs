@@ -367,8 +367,20 @@ const NANOS_PER_MS: u64 = 1_000_000;
 
 // CGEventGetTimestamp value (nanoseconds) of the last observed clean ⌥ press. Atomic
 // so the tap callback — dispatched on its own run-loop thread — reads/writes lock-free.
-// 0 means "no first tap yet"; a real CGEvent timestamp is never 0.
+// 0 means "no first tap yet", or that something else was pressed after it; a real CGEvent
+// timestamp is never 0.
 static LAST_OPT_PRESS_NS: AtomicU64 = AtomicU64::new(0);
+
+/// Is this ⌥ press the second one of a double-tap? `last_ns` = the press before it; 0 = there was
+/// none, or something else was pressed in between.
+fn second_tap(last_ns: u64, now_ns: u64) -> bool {
+    last_ns != 0 && now_ns.saturating_sub(last_ns) / NANOS_PER_MS <= DOUBLE_TAP_WINDOW_MS
+}
+
+/// Something else was pressed: the ⌥ before it no longer pairs with the one after it.
+fn break_option_pair() {
+    LAST_OPT_PRESS_NS.store(0, Ordering::Relaxed);
+}
 
 // Suppression state (2026-07-29). SUPPRESS_ACTIVE: the tap was created as an active
 // (Default) tap, so deleting events is possible. SWALLOW_NEXT_OPT_RELEASE: the 2nd
@@ -405,8 +417,11 @@ static EMITTERS: OnceLock<Emitters> = OnceLock::new();
 // Raw CGEventType values we handle (the crate enum can't represent the two disable
 // sentinels without overflowing its mask builder — see the mask note in run_tap).
 const ET_LEFT_MOUSE_DOWN: u32 = 1;
+const ET_RIGHT_MOUSE_DOWN: u32 = 3;
 const ET_KEY_DOWN: u32 = 10;
 const ET_FLAGS_CHANGED: u32 = 12;
+/// The middle button and any further ones.
+const ET_OTHER_MOUSE_DOWN: u32 = 25;
 const ET_TAP_DISABLED_TIMEOUT: u32 = 0xFFFF_FFFE;
 const ET_TAP_DISABLED_USER_INPUT: u32 = 0xFFFF_FFFF;
 
@@ -614,6 +629,7 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
             }
             // P15-4: ⇧-click is a chord, and a click between two ⇧ taps breaks the pair.
             SHIFT_TAPS.lock().unwrap().other_input();
+            break_option_pair();
             // §9.13: dismiss the capture toast when the user clicks anywhere outside
             // it (resuming work). Disarmed = the watch returns false, so this is a
             // cheap no-op for every normal click when no toast is up.
@@ -634,6 +650,16 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
             }
             true
         }
+        // The other buttons are 「something else pressed」 exactly like the left one; they do not put the
+        // toast away.
+        ET_RIGHT_MOUSE_DOWN | ET_OTHER_MOUSE_DOWN => {
+            if OPT_HELD.load(Ordering::Relaxed) {
+                cancel_long_press();
+            }
+            SHIFT_TAPS.lock().unwrap().other_input();
+            break_option_pair();
+            true
+        }
         ET_KEY_DOWN => {
             // ⚠️⚠️ ⌥ 按着的时候按了别的键 = 一个组合键（⌥E 打 é、⌥⌫ 删一个词……），
             // ⛔ 不是长按笔记。少了这一条，任何一个按住 ⌥ 超过半秒的组合键都会弹出浮窗。
@@ -642,6 +668,8 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
             }
             // P15-4: ⇧+A is a capital, not a tap.
             SHIFT_TAPS.lock().unwrap().other_input();
+            // P32 任务 9: ⌥E, then ⌥ again for the next é — two chords, not a double-tap.
+            break_option_pair();
             // Copy-gate bookkeeping: remember when a ⌘C/⌘X chord was last pressed.
             // Repeats (key held) refresh the stamp harmlessly.
             let event = ManuallyDrop::new(unsafe { CGEvent::from_ptr(event_ptr as *mut _) });
@@ -701,6 +729,9 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
             let event = ManuallyDrop::new(unsafe { CGEvent::from_ptr(event_ptr as *mut _) });
             // FlagsChanged carries the key code of the modifier that changed.
             let keycode = event.get_integer_value_field(EventField::KEYBOARD_EVENT_KEYCODE);
+            if keycode != KEYCODE_OPT_LEFT && keycode != KEYCODE_OPT_RIGHT {
+                break_option_pair();
+            }
             // P15-4: ⇧ goes to the switcher's taps and nowhere else; any other modifier joining in
             // makes a held ⇧ a chord (⌘⇧…) and breaks a pending pair.
             if keycode == KEYCODE_SHIFT_LEFT || keycode == KEYCODE_SHIFT_RIGHT {
@@ -815,7 +846,7 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
             } else {
                 // CGEventGetTimestamp is nanoseconds — straight /1e6 to ms.
                 let gap = now.saturating_sub(prev) / NANOS_PER_MS;
-                if gap <= DOUBLE_TAP_WINDOW_MS {
+                if second_tap(prev, now) {
                     // Copy-gate (see COPY_GATE_WINDOW_MS): only a double-tap that
                     // follows a recent ⌘C/⌘X is a capture; a bare one is left to
                     // Claude Desktop's identical quick-entry gesture.
@@ -889,6 +920,18 @@ fn on_event(etype: u32, event_ptr: *mut c_void) -> bool {
     }
 }
 
+/// Which events the tap asks for. `keys` = Input Monitoring is granted.
+fn event_mask(keys: bool) -> u64 {
+    let mut mask: u64 = (1 << ET_FLAGS_CHANGED)
+        | (1 << ET_LEFT_MOUSE_DOWN)
+        | (1 << ET_RIGHT_MOUSE_DOWN)
+        | (1 << ET_OTHER_MOUSE_DOWN);
+    if keys {
+        mask |= 1 << ET_KEY_DOWN;
+    }
+    mask
+}
+
 fn run_tap() {
     // Without the Input Monitoring grant the tap below only ever sees Spool's own
     // events (see module doc). Preflight ONLY — the prompt moved to the user-initiated
@@ -908,15 +951,13 @@ fn run_tap() {
     }
 
     // FlagsChanged (⌥ double-tap) + LeftMouseDown (§9.13 click-outside
-    // dismiss) + KeyDown (⌘C/⌘X copy-gate, 2026-07-08 — only when Input Monitoring
+    // dismiss) + the other mouse buttons (P32 任务 9: a click between two ⌥ presses) +
+    // KeyDown (⌘C/⌘X copy-gate, 2026-07-08 — only when Input Monitoring
     // is granted: an unprivileged tap never receives keyDown, and asking for it
     // provoked a TapDisabledByUserInput in testing). The two TapDisabled sentinels
     // are delivered to every tap regardless of the mask (their values don't fit a
     // 1<<n mask anyway) — the callback handles them when they arrive.
-    let mut mask: u64 = (1 << ET_FLAGS_CHANGED) | (1 << ET_LEFT_MOUSE_DOWN);
-    if granted {
-        mask |= 1 << ET_KEY_DOWN;
-    }
+    let mask = event_mask(granted);
 
     // Suppression requires BOTH grants (2026-07-31, HANDOFF §5.3). Accessibility is what
     // makes deleting an event possible at all — but Input Monitoring is what makes the
@@ -1026,8 +1067,99 @@ fn run_tap() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
     const MS: u64 = NANOS_PER_MS;
+    // LAST_OPT_PRESS_NS is one for the whole process: the tests that write it take turns.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+    // P32 任务 9: which press is the second one.
+    #[test]
+    fn a_second_press_counts_only_inside_the_window() {
+        assert!(second_tap(1_000 * MS, 1_200 * MS));
+        assert!(!second_tap(1_000 * MS, (1_001 + DOUBLE_TAP_WINDOW_MS) * MS));
+        assert!(!second_tap(0, 1_200 * MS));
+    }
+
+    #[test]
+    fn other_input_breaks_the_pair() {
+        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        LAST_OPT_PRESS_NS.store(1_000 * MS, Ordering::Relaxed);
+        break_option_pair();
+        assert!(!second_tap(LAST_OPT_PRESS_NS.load(Ordering::Relaxed), 1_100 * MS));
+    }
+
+    // …and the same thing through the real callback, with real events: a clean pair fires, a pair with
+    // anything else pressed in between does not.
+    #[test]
+    fn two_presses_with_anything_in_between_are_not_a_double_tap() {
+        extern "C" {
+            fn CGEventSetTimestamp(event: *mut c_void, ns: u64);
+        }
+        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        static FIRED: AtomicU64 = AtomicU64::new(0);
+        let _ = EMITTERS.set(Emitters {
+            capture_trigger: Box::new(|_| {
+                FIRED.fetch_add(1, Ordering::SeqCst);
+            }),
+            note_trigger: Box::new(|_| {}),
+            capture_disabled: Box::new(|_| {}),
+            overlay_dismiss: Box::new(|| {}),
+            switcher_trigger: Box::new(|| {}),
+        });
+        let (alt, cmd, shift, none) = (
+            CGEventFlags::CGEventFlagAlternate,
+            CGEventFlags::CGEventFlagCommand,
+            CGEventFlags::CGEventFlagShift,
+            CGEventFlags::CGEventFlagNull,
+        );
+        let source = || CGEventSource::new(CGEventSourceStateID::Private).unwrap();
+        // One event at `ms`: its type as the tap delivers it, the key and the modifiers held after it.
+        let send = |etype: u32, key: i64, flags: CGEventFlags, ms: u64| {
+            let event = CGEvent::new_keyboard_event(source(), key as u16, true).unwrap();
+            event.set_flags(flags);
+            let ptr = event.as_ptr() as *mut c_void;
+            unsafe { CGEventSetTimestamp(ptr, ms * MS) };
+            on_event(etype, ptr);
+        };
+        // ⌥ down, up, `between`, ⌥ down (150 ms after the first), up. How many captures that made.
+        // Ten seconds after the pair before it.
+        let clock = std::cell::Cell::new(0);
+        let pair = |between: &dyn Fn(u64)| -> u64 {
+            let start = clock.get() + 10_000;
+            clock.set(start);
+            let before = FIRED.load(Ordering::SeqCst);
+            send(ET_FLAGS_CHANGED, KEYCODE_OPT_LEFT, alt, start);
+            send(ET_FLAGS_CHANGED, KEYCODE_OPT_LEFT, none, start + 60);
+            between(start + 90);
+            send(ET_FLAGS_CHANGED, KEYCODE_OPT_LEFT, alt, start + 150);
+            send(ET_FLAGS_CHANGED, KEYCODE_OPT_LEFT, none, start + 200);
+            FIRED.load(Ordering::SeqCst) - before
+        };
+        assert_eq!(pair(&|_| {}), 1, "two clean presses");
+        assert_eq!(pair(&|at| send(ET_KEY_DOWN, 14, none, at)), 0, "a letter");
+        for (name, etype) in [
+            ("left click", ET_LEFT_MOUSE_DOWN),
+            ("right click", ET_RIGHT_MOUSE_DOWN),
+            ("middle click", ET_OTHER_MOUSE_DOWN),
+        ] {
+            assert_eq!(pair(&|at| send(etype, 0, none, at)), 0, "{name}");
+        }
+        for (name, key, flag) in [("⌘", 55, cmd), ("⇧", KEYCODE_SHIFT_LEFT, shift)] {
+            let tap = |at: u64| {
+                send(ET_FLAGS_CHANGED, key, flag, at);
+                send(ET_FLAGS_CHANGED, key, none, at + 20);
+            };
+            assert_eq!(pair(&tap), 0, "{name}");
+        }
+        // The one after a broken pair is a first press again, and pairs with the next.
+        assert_eq!(pair(&|_| {}), 1, "two clean presses again");
+        // The mask asks for all of them; without it the callback never hears of a right click.
+        let clicks = (1 << ET_LEFT_MOUSE_DOWN) | (1 << ET_RIGHT_MOUSE_DOWN) | (1 << ET_OTHER_MOUSE_DOWN);
+        assert_eq!(event_mask(false) & clicks, clicks);
+        assert_eq!(event_mask(false) & (1 << ET_KEY_DOWN), 0, "keys only with Input Monitoring");
+        assert_ne!(event_mask(true) & (1 << ET_KEY_DOWN), 0);
+    }
 
     // P3-4: the press is the reference point, and only a copy BEFORE it counts.
     #[test]
