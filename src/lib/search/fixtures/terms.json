@@ -1,0 +1,86 @@
+[
+  {
+    "why": "two words: both first, then the ones that have one, newest first",
+    "query": "推荐信 截止",
+    "blocks": ["推荐信要三封，截止 12 月 1 日", "推荐信模板", "截止时间表", "别的"],
+    "order": [0, 2, 1],
+    "missing": [[], ["推荐信"], ["截止"]]
+  },
+  {
+    "why": "Chinese and English in one query",
+    "query": "IELTS 成绩",
+    "blocks": ["IELTS 的成绩两年内有效", "成绩单要寄", "ielts 报名费", "成绩单还没到"],
+    "order": [0, 3, 2, 1],
+    "missing": [[], ["IELTS"], ["成绩"], ["IELTS"]]
+  },
+  {
+    "why": "a full-width space separates words too, and a word typed twice counts once",
+    "query": "签证　材料　签证",
+    "blocks": ["签证要的材料清单", "签证费"],
+    "order": [0, 1],
+    "missing": [[], ["材料"]]
+  },
+  {
+    "why": "the words standing together as typed come before a newer block that has them apart",
+    "query": "machine learning",
+    "blocks": ["machine learning notes", "learning how the machine works"],
+    "order": [0, 1],
+    "missing": [[], []]
+  },
+  {
+    "why": "together without the space counts as together: that is how Chinese is written",
+    "query": "雅思 成绩",
+    "blocks": ["雅思成绩两年内有效", "成绩出来以后，雅思不用再考"],
+    "order": [0, 1],
+    "missing": [[], []]
+  },
+  {
+    "why": "nothing has every word: the ones with more of them first",
+    "query": "签证 学费 住宿",
+    "blocks": ["签证和学费", "住宿", "学费、签证都还没办", "无关"],
+    "order": [2, 0, 1],
+    "missing": [["住宿"], ["住宿"], ["签证", "学费"]]
+  },
+  {
+    "why": "English words match whole words",
+    "query": "AI plan",
+    "blocks": ["the AI plan", "we maintain a plan", "the plant said: AI"],
+    "order": [0, 2, 1],
+    "missing": [[], ["plan"], ["AI"]]
+  },
+  {
+    "why": "quotes, percent signs and underscores are ordinary characters",
+    "query": "100% \"x\" a_b",
+    "blocks": ["100% done \"x\" a_b", "1000 done aXb", "a_b, then 100%"],
+    "order": [0, 2],
+    "missing": [[], ["\"x\""]]
+  },
+  {
+    "why": "letter case does not matter",
+    "query": "SPOOL 导出",
+    "blocks": ["spool 里怎么导出", "Spool"],
+    "order": [0, 1],
+    "missing": [[], ["导出"]]
+  },
+  {
+    "why": "six words at most: the seventh is not looked up",
+    "query": "一 二 三 四 五 六 七",
+    "blocks": ["六五四三二一", "七"],
+    "order": [0],
+    "missing": [[]]
+  },
+  {
+    "why": "one English word, whole words only",
+    "query": "AI",
+    "blocks": ["maintain it", "AI 模型"],
+    "order": [1],
+    "missing": [[]]
+  },
+  {
+    "why": "none of the words is anywhere",
+    "query": "护照 体检",
+    "blocks": ["推荐信"],
+    "order": [],
+    "missing": []
+  }
+]

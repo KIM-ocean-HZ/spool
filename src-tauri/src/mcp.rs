@@ -2191,7 +2191,222 @@ const SEARCH_MAX_LIMIT: i64 = 50;
 // path and, since R3 BUG-1, the trigram path (FTS matches substrings by design).
 const SEARCH_LIKE_SCAN_CAP: i64 = 200;
 
+// P32-5 (Ocean 2026-12-21): 「推荐信 截止」 used to be looked for letter for letter, space included, and found
+// nothing. Several words are now looked for one by one; one word still goes through
+// `search_one_term_json`, untouched. The GUI's search follows the same rules
+// (src/lib/search/query.ts) and both are held to src/lib/search/fixtures/terms.json.
+const SEARCH_MAX_TERMS: usize = 6;
+
+/// The words of a query: split on white space (a full-width space is one), each once whatever its case.
+fn split_terms(query: &str) -> Vec<String> {
+    let mut terms: Vec<String> = Vec::new();
+    for word in query.split_whitespace() {
+        if !terms.iter().any(|t| t.to_lowercase() == word.to_lowercase()) {
+            terms.push(word.to_string());
+        }
+    }
+    terms.truncate(SEARCH_MAX_TERMS);
+    terms
+}
+
+/// One thing to look for with `find_hit`. A Latin word matches whole words, anything else as a
+/// fragment — the test `search_one_term_json` makes.
+struct Needle {
+    text: String,
+    lower: Vec<char>,
+    boundary: bool,
+}
+
+impl Needle {
+    fn new(text: String) -> Self {
+        let boundary = text.is_ascii()
+            && text.starts_with(|c: char| c.is_ascii_alphanumeric())
+            && text.ends_with(|c: char| c.is_ascii_alphanumeric());
+        Needle { lower: text.to_lowercase().chars().collect(), text, boundary }
+    }
+
+    fn find(&self, hay: &[char]) -> Option<usize> {
+        find_hit(hay, &self.lower, self.boundary)
+    }
+}
+
+/// A query of several words.
+struct Terms {
+    each: Vec<Needle>,
+    /// The words standing together in the order typed — with the space, or without it, which is how
+    /// Chinese is written.
+    together: [Needle; 2],
+}
+
+impl Terms {
+    fn new(query: &str, words: Vec<String>) -> Self {
+        let typed: Vec<&str> = query.split_whitespace().collect();
+        Terms {
+            each: words.into_iter().map(Needle::new).collect(),
+            together: [Needle::new(typed.join(" ")), Needle::new(typed.concat())],
+        }
+    }
+
+    /// How well a row answers. `own` is its own text; `names` — its project's and workspace's — count
+    /// for a word too, but never make a hit alone (None). The rank is 0 when the words stand together
+    /// as typed, 1 when every word is there, 1 + n when n are not; those n come with it.
+    fn rank(&self, own: &[&str], names: &[&str]) -> Option<(usize, Vec<String>)> {
+        let lower = |texts: &[&str]| -> Vec<Vec<char>> {
+            texts.iter().map(|t| t.to_lowercase().chars().collect()).collect()
+        };
+        let (own, names) = (lower(own), lower(names));
+        let has = |texts: &[Vec<char>], n: &Needle| texts.iter().any(|t| n.find(t).is_some());
+        if !self.each.iter().any(|n| has(&own, n)) {
+            return None;
+        }
+        let missing: Vec<String> = self
+            .each
+            .iter()
+            .filter(|n| !has(&own, n) && !has(&names, n))
+            .map(|n| n.text.clone())
+            .collect();
+        let together = missing.is_empty() && self.together.iter().any(|n| has(&own, n));
+        Some((if together { 0 } else { 1 + missing.len() }, missing))
+    }
+
+    /// `snippet_around` whichever word comes first in `text`.
+    fn snippet(&self, text: &str) -> Option<String> {
+        let hay: Vec<char> = text.to_lowercase().chars().collect();
+        let (_, first) = self
+            .each
+            .iter()
+            .filter_map(|n| Some((n.find(&hay)?, n)))
+            .min_by_key(|(at, n)| (*at, std::cmp::Reverse(n.lower.len())))?;
+        snippet_around(text, &first.text, first.boundary)
+    }
+
+    /// SQL for 「holds at least one of the words」, and its parameters. It picks the rows worth reading —
+    /// 3 characters and up through the trigram index, shorter ones by a scan — and `rank` decides.
+    fn any_sql(&self, alias: &str, fts: &str, columns: &[&str]) -> (String, Vec<String>) {
+        let mut params = Vec::new();
+        let tests: Vec<String> = self
+            .each
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let p = i + 1;
+                if n.text.chars().count() >= 3 {
+                    params.push(format!("\"{}\"", n.text.replace('"', "\"\"")));
+                    return format!("{alias}.rowid IN (SELECT rowid FROM {fts} WHERE {fts} MATCH ?{p})");
+                }
+                let literal = n.text.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_");
+                params.push(format!("%{literal}%"));
+                let scan = columns.iter().map(|c| format!("{alias}.{c} LIKE ?{p} ESCAPE '\\'"));
+                scan.collect::<Vec<_>>().join(" OR ")
+            })
+            .collect();
+        (tests.join(" OR "), params)
+    }
+}
+
+/// A hit that has only some of the words says which ones it does not have.
+fn with_missing(mut hit: Value, missing: Vec<String>) -> Value {
+    if !missing.is_empty() {
+        hit["missing_terms"] = json!(missing);
+    }
+    hit
+}
+
 fn search_blocks_json(
+    conn: &Connection,
+    query: &str,
+    limit: Option<i64>,
+    offset: Option<i64>,
+) -> Result<String, String> {
+    let words = split_terms(query);
+    if words.len() < 2 {
+        return search_one_term_json(conn, words.first().map_or(query, String::as_str), limit, offset);
+    }
+    let terms = Terms::new(query, words);
+    let limit = limit.unwrap_or(SEARCH_DEFAULT_LIMIT).clamp(1, SEARCH_MAX_LIMIT) as usize;
+    let offset = offset.unwrap_or(0).max(0) as usize;
+
+    let (any, params) = terms.any_sql("b", "blocks_fts", &["content", "annotation"]);
+    let mut stmt = conn
+        .prepare(&format!(
+            "SELECT {SEARCH_COLS} FROM blocks b
+             JOIN threads t ON t.id = b.thread_id
+             JOIN workspaces w ON w.id = t.workspace_id
+             WHERE ({any}) AND t.deleted_at IS NULL AND w.deleted_at IS NULL
+             ORDER BY b.created_at DESC, b.rowid DESC"
+        ))
+        .map_err(|e| e.to_string())?;
+    // ⚠️ The fields and what they mean are `search_one_term_json`'s: an AI must not be able to tell
+    // which of the two answered (one_word_and_several_words_answer_in_the_same_shape).
+    let mut found: Vec<(usize, Value)> = stmt
+        .query_map(rusqlite::params_from_iter(&params), |r| {
+            let (content, annotation): (String, Option<String>) = (r.get(2)?, r.get(3)?);
+            let (thread_title, workspace): (String, String) = (r.get(5)?, r.get(6)?);
+            let own = [content.as_str(), annotation.as_deref().unwrap_or_default()];
+            let Some((rank, missing)) = terms.rank(&own, &[&thread_title, &workspace]) else {
+                return Ok(None);
+            };
+            let (source, annotation_by): (Option<String>, Option<String>) = (r.get(7)?, r.get(11)?);
+            let marker = if annotation_is_ai(annotation_by.as_deref(), source.as_deref()) {
+                AI_NOTE_MARKER
+            } else {
+                NOTE_MARKER
+            };
+            let snippet = terms
+                .snippet(&content)
+                .or_else(|| annotation.as_deref().and_then(|a| terms.snippet(a)).map(|s| format!("{marker}{s}")))
+                .unwrap_or_else(|| head_snippet(&content));
+            let (gist, gist_by): (Option<String>, Option<String>) = (r.get(12)?, r.get(14)?);
+            let corrected = r.get::<_, i64>(13)? == 1;
+            let hit = json!({
+                "block_id": r.get::<_, String>(0)?,
+                "thread_id": r.get::<_, String>(1)?,
+                "snippet": snippet,
+                "corrected": corrected,
+                "gist_predates_the_correction": corrected && gist.is_some() && gist_by.is_none(),
+                "gist": gist,
+                "annotation": annotation,
+                "created_at": format_pack_time(r.get(4)?),
+                "thread_title": thread_title,
+                "workspace": workspace,
+                "source": source,
+                "pinned": r.get::<_, i64>(8)? == 1,
+                "seq": r.get::<_, Option<i64>>(9)?,
+                "stale_at": r.get::<_, Option<i64>>(10)?.map(format_pack_time),
+                "matched_in": "block",
+            });
+            Ok(Some((rank, with_missing(hit, missing))))
+        })
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::transpose)
+        .collect::<Result<_, _>>()
+        .map_err(|e| e.to_string())?;
+    found.sort_by_key(|(rank, _)| *rank); // stable: within a rank the newest stays first
+    let files = search_attachments_by_terms(conn, &terms)?;
+
+    // Rank 0 and 1 have every word; a file that does counts too.
+    let best = [found.first(), files.first()].into_iter().flatten().map(|(rank, _)| *rank).min();
+    let (total, attachment_total) = (found.len(), files.len());
+    let hits: Vec<Value> = found.into_iter().skip(offset).take(limit).map(|(_, hit)| hit).collect();
+    let attachment_hits: Vec<Value> =
+        if offset == 0 { files.into_iter().map(|(_, hit)| hit).collect() } else { Vec::new() };
+    let mut reply = json!({
+        "query": query.trim(),
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+        "returned": hits.len(),
+        "hits": hits,
+        "attachment_total": attachment_total,
+        "attachment_hits": attachment_hits,
+    });
+    if best.is_some_and(|rank| rank > 1) {
+        reply["partial"] = json!(true);
+    }
+    serde_json::to_string_pretty(&reply).map_err(|e| e.to_string())
+}
+
+fn search_one_term_json(
     conn: &Connection,
     query: &str,
     limit: Option<i64>,
@@ -2455,34 +2670,31 @@ fn search_blocks_json(
 // sent looking for a sentence that is not in the block's own text.
 const ATTACHMENT_HIT_CAP: usize = 20;
 
-fn search_attachments(
-    conn: &Connection,
-    query: &str,
-    n_chars: usize,
-    boundary: bool,
-) -> Result<Vec<Value>, String> {
-    // ⚠️ v15 (DESIGN_PROJECT_FILES): a file hit names the PROJECT it belongs to. It used to
-    // name the block it hung off — with a preview, a #seq and that block's source label — and
-    // none of those exist for a project file. Reporting a block would mean picking one
-    // arbitrarily, and sending the user to a block whose text does not contain the words is
-    // the exact failure H-3 was written to prevent.
-    struct AttHit {
-        id: String,
-        thread_id: String,
-        created_at: i64,
-        thread_title: String,
-        workspace: String,
-        label: String,
-        target: String,
-        extraction_kind: Option<String>,
-        readable: bool,
-        extracted_text: String,
-        identity: Option<Vec<u8>>,
-    }
-    let cols = "a.id, a.thread_id, a.created_at, t.title, w.title,
+// ⚠️ v15 (DESIGN_PROJECT_FILES): a file hit names the PROJECT it belongs to. It used to
+// name the block it hung off — with a preview, a #seq and that block's source label — and
+// none of those exist for a project file. Reporting a block would mean picking one
+// arbitrarily, and sending the user to a block whose text does not contain the words is
+// the exact failure H-3 was written to prevent.
+struct AttHit {
+    id: String,
+    thread_id: String,
+    created_at: i64,
+    thread_title: String,
+    workspace: String,
+    label: String,
+    target: String,
+    extraction_kind: Option<String>,
+    readable: bool,
+    extracted_text: String,
+    identity: Option<Vec<u8>>,
+}
+
+const ATT_HIT_COLS: &str = "a.id, a.thread_id, a.created_at, t.title, w.title,
                 a.label, a.target, a.extraction_kind, a.include_in_pack, a.ai_access,
                 a.extracted_text, a.target_identity";
-    let map = |r: &rusqlite::Row| -> rusqlite::Result<AttHit> {
+
+impl AttHit {
+    fn from_row(r: &rusqlite::Row) -> rusqlite::Result<Self> {
         Ok(AttHit {
             id: r.get(0)?,
             thread_id: r.get(1)?,
@@ -2497,7 +2709,61 @@ fn search_attachments(
             extracted_text: r.get(10)?,
             identity: r.get(11)?,
         })
-    };
+    }
+
+    fn into_json(self, snippet: String, rules: Option<&PathGateRules>) -> Value {
+        // ⚠️ v18 (§3.4): a hit inside a file the user has not opened up says WHICH file
+        // matched and nothing of what it says. Dropping the hit entirely would be worse
+        // than either extreme — an AI that cannot tell the file is relevant has no reason
+        // to ask for it, and 「申请访问」 becomes a door with no handle. Keeping the
+        // snippet would make the permission decorative: ±80 chars around the exact phrase
+        // is the part of a document somebody looking for it wants most.
+        let locked = !self.readable;
+        let now = file_now(&self.target, &self.label, self.identity.as_deref(), self.readable, rules);
+        let mut attachment = json!({
+            "label": if now.label.trim().is_empty() { &now.path } else { &now.label },
+            "target": now.path,
+            "extraction_kind": self.extraction_kind,
+        });
+        if let Some(note) = now.not_found {
+            attachment["not_found"] = json!(note);
+        }
+        json!({
+            "thread_id": self.thread_id,
+            "thread_title": self.thread_title,
+            "workspace": self.workspace,
+            "created_at": format_pack_time(self.created_at),
+            "matched_in": "attachment",
+            "attachment_id": self.id,
+            "ai_readable": self.readable,
+            // Which file the sentence is actually in — without this the user is sent
+            // looking for words that are in no block's text, and concludes search is
+            // broken. ⚠️ v15: a file the USER put in the project is the user's own
+            // choice of material, so it carries no source label to weigh; that is why
+            // there is no "source" here where a block hit has one.
+            "attachment": attachment,
+            "snippet": if locked { Value::Null } else { json!(snippet) },
+            "locked": if locked {
+                json!(t!(
+                    "命中在这个文件里,但用户还没有让 AI 读它 —— 所以这里不显示原文。\
+                     要看就用 request_file_access 拿着 attachment_id 申请。",
+                    "The match is inside this file, but the user has not let an AI read it, so \
+                     the text is not shown. Ask for it with request_file_access using this \
+                     attachment_id."
+                ))
+            } else {
+                Value::Null
+            },
+        })
+    }
+}
+
+fn search_attachments(
+    conn: &Connection,
+    query: &str,
+    n_chars: usize,
+    boundary: bool,
+) -> Result<Vec<Value>, String> {
     // Same two paths as the block search: trigram FTS at ≥3 chars, a LIKE scan below
     // that (trigram cannot index a shorter token).
     // Both arms prepare their own statement; binding it outside the `if` keeps it alive
@@ -2507,7 +2773,7 @@ fn search_attachments(
         let phrase = format!("\"{}\"", query.replace('"', "\"\""));
         stmt = conn
             .prepare(&format!(
-                "SELECT {cols} FROM attachments_fts
+                "SELECT {ATT_HIT_COLS} FROM attachments_fts
                  JOIN attachments a ON a.rowid = attachments_fts.rowid
                  JOIN threads t ON t.id = a.thread_id
                  JOIN workspaces w ON w.id = t.workspace_id
@@ -2516,7 +2782,7 @@ fn search_attachments(
                  ORDER BY rank LIMIT ?2"
             ))
             .map_err(|e| e.to_string())?;
-        stmt.query_map(rusqlite::params![&phrase, SEARCH_LIKE_SCAN_CAP], map)
+        stmt.query_map(rusqlite::params![&phrase, SEARCH_LIKE_SCAN_CAP], AttHit::from_row)
             .map_err(|e| e.to_string())?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?
@@ -2524,7 +2790,7 @@ fn search_attachments(
         let escaped = query.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_");
         stmt = conn
             .prepare(&format!(
-                "SELECT {cols} FROM attachments a
+                "SELECT {ATT_HIT_COLS} FROM attachments a
                  JOIN threads t ON t.id = a.thread_id
                  JOIN workspaces w ON w.id = t.workspace_id
                  WHERE a.extracted_text LIKE ?1 ESCAPE '\\'
@@ -2532,7 +2798,7 @@ fn search_attachments(
                  ORDER BY a.created_at DESC LIMIT ?2"
             ))
             .map_err(|e| e.to_string())?;
-        stmt.query_map(rusqlite::params![format!("%{escaped}%"), SEARCH_LIKE_SCAN_CAP], map)
+        stmt.query_map(rusqlite::params![format!("%{escaped}%"), SEARCH_LIKE_SCAN_CAP], AttHit::from_row)
             .map_err(|e| e.to_string())?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?
@@ -2544,51 +2810,43 @@ fn search_attachments(
         // any length, so a Latin query without this hits "GRE" inside "degree".
         .filter_map(|h| {
             let snippet = snippet_around(&h.extracted_text, query, boundary)?;
-            // ⚠️ v18 (§3.4): a hit inside a file the user has not opened up says WHICH file
-            // matched and nothing of what it says. Dropping the hit entirely would be worse
-            // than either extreme — an AI that cannot tell the file is relevant has no reason
-            // to ask for it, and 「申请访问」 becomes a door with no handle. Keeping the
-            // snippet would make the permission decorative: ±80 chars around the exact phrase
-            // is the part of a document somebody looking for it wants most.
-            let locked = !h.readable;
-            let now = file_now(&h.target, &h.label, h.identity.as_deref(), h.readable, rules.as_ref());
-            let mut attachment = json!({
-                "label": if now.label.trim().is_empty() { &now.path } else { &now.label },
-                "target": now.path,
-                "extraction_kind": h.extraction_kind,
-            });
-            if let Some(note) = now.not_found {
-                attachment["not_found"] = json!(note);
-            }
-            Some(json!({
-                "thread_id": h.thread_id,
-                "thread_title": h.thread_title,
-                "workspace": h.workspace,
-                "created_at": format_pack_time(h.created_at),
-                "matched_in": "attachment",
-                "attachment_id": h.id,
-                "ai_readable": h.readable,
-                // Which file the sentence is actually in — without this the user is sent
-                // looking for words that are in no block's text, and concludes search is
-                // broken. ⚠️ v15: a file the USER put in the project is the user's own
-                // choice of material, so it carries no source label to weigh; that is why
-                // there is no "source" here where a block hit has one.
-                "attachment": attachment,
-                "snippet": if locked { Value::Null } else { json!(snippet) },
-                "locked": if locked {
-                    json!(t!(
-                        "命中在这个文件里,但用户还没有让 AI 读它 —— 所以这里不显示原文。\
-                         要看就用 request_file_access 拿着 attachment_id 申请。",
-                        "The match is inside this file, but the user has not let an AI read it, so \
-                         the text is not shown. Ask for it with request_file_access using this \
-                         attachment_id."
-                    ))
-                } else {
-                    Value::Null
-                },
-            }))
+            Some(h.into_json(snippet, rules.as_ref()))
         })
         .take(ATTACHMENT_HIT_CAP)
+        .collect())
+}
+
+/// P32-5: several words, the same rules as for blocks — the best ATTACHMENT_HIT_CAP files, with their ranks.
+fn search_attachments_by_terms(conn: &Connection, terms: &Terms) -> Result<Vec<(usize, Value)>, String> {
+    let (any, params) = terms.any_sql("a", "attachments_fts", &["extracted_text"]);
+    let mut stmt = conn
+        .prepare(&format!(
+            "SELECT {ATT_HIT_COLS} FROM attachments a
+             JOIN threads t ON t.id = a.thread_id
+             JOIN workspaces w ON w.id = t.workspace_id
+             WHERE ({any}) AND t.deleted_at IS NULL AND w.deleted_at IS NULL
+             ORDER BY a.created_at DESC, a.rowid DESC"
+        ))
+        .map_err(|e| e.to_string())?;
+    let mut found: Vec<(usize, Vec<String>, String, AttHit)> = stmt
+        .query_map(rusqlite::params_from_iter(&params), |r| {
+            let h = AttHit::from_row(r)?;
+            Ok(terms.rank(&[&h.extracted_text], &[&h.thread_title, &h.workspace]).map(|(rank, missing)| {
+                let snippet = terms.snippet(&h.extracted_text).unwrap_or_else(|| head_snippet(&h.extracted_text));
+                // A book's worth of text per file: only the snippet stays in memory.
+                (rank, missing, snippet, AttHit { extracted_text: String::new(), ..h })
+            }))
+        })
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::transpose)
+        .collect::<Result<_, _>>()
+        .map_err(|e| e.to_string())?;
+    found.sort_by_key(|(rank, ..)| *rank);
+    found.truncate(ATTACHMENT_HIT_CAP);
+    let rules = path_gate_rules();
+    Ok(found
+        .into_iter()
+        .map(|(rank, missing, snippet, h)| (rank, with_missing(h.into_json(snippet, rules.as_ref()), missing)))
         .collect())
 }
 
@@ -9229,7 +9487,7 @@ fn tools_descriptor() -> Value {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "query": { "type": "string", "description": "Keyword or phrase." },
+                    "query": { "type": "string", "description": "One word or several, separated by spaces (six at most). Several words are looked for one by one: blocks where they stand together come first, then blocks that have all of them, then blocks that have only some \u{2014} those name the rest in `missing_terms`. `partial: true` on the reply means nothing has all of them. A word in the project's or workspace's name counts." },
                     "limit": { "type": "integer", "description": "Max hits, default 20, cap 50." },
                     "offset": { "type": "integer", "description": "Hits to skip, default 0 — page through a `total` larger than `limit`." }
                 },
@@ -15356,6 +15614,244 @@ mod tests {
         let h = hit_for(&conn, &bid);
         assert_eq!(h["corrected"], true, "更正还挂着,这一条不变");
         assert_eq!(h["gist_predates_the_correction"], false);
+    }
+
+    // P32-5: several words in one search — 「推荐信 截止」 is two words, not one string.
+    mod search_terms {
+        use super::*;
+
+        /// Every block is written a minute after the one before it; they are `b0`, `b1`… in that order.
+        fn seed(rows: &[(&str, &str)]) -> Connection {
+            store_lang(Lang::Zh);
+            let conn = Connection::open_in_memory().unwrap();
+            conn.execute_batch(include_str!("../../src/lib/db/schema.sql")).unwrap();
+            conn.execute_batch(
+                "INSERT INTO workspaces (id, title, sort_order, created_at, updated_at) VALUES ('ws1', '学习', 0, 1, 1);",
+            )
+            .unwrap();
+            for (i, (project, text)) in rows.iter().enumerate() {
+                conn.execute(
+                    "INSERT OR IGNORE INTO threads (id, workspace_id, title, status, is_capture_target, created_at, updated_at)
+                     VALUES (?1, 'ws1', ?1, 'active', 0, 1, 1)",
+                    [project],
+                )
+                .unwrap();
+                conn.execute(
+                    "INSERT INTO blocks (id, thread_id, kind, content, pinned, seq, created_at)
+                     VALUES (?1, ?2, 'text', ?3, 0, ?4, ?5)",
+                    rusqlite::params![format!("b{i}"), project, text, i as i64 + 1, 1_756_000_000_000i64 + i as i64 * 60_000],
+                )
+                .unwrap();
+            }
+            conn
+        }
+
+        /// …seen the way an AI sees it.
+        fn lib_with(rows: &[(&str, &str)]) -> Connection {
+            let conn = seed(rows);
+            hide_projects(&conn, false, None).unwrap();
+            conn
+        }
+
+        fn reply(c: &Connection, q: &str) -> Value {
+            serde_json::from_str(&search_blocks_json(c, q, None, None).unwrap()).unwrap()
+        }
+
+        fn hits(c: &Connection, q: &str) -> Vec<Value> {
+            reply(c, q)["hits"].as_array().unwrap().clone()
+        }
+
+        fn keys(v: &Value) -> Vec<String> {
+            let mut keys: Vec<String> = v.as_object().unwrap().keys().cloned().collect();
+            keys.sort();
+            keys
+        }
+
+        #[test]
+        fn two_words_find_the_block_that_holds_both() {
+            let c = lib_with(&[
+                ("申请", "推荐信要三封，截止 12 月 1 日"),
+                ("申请", "推荐信模板"),
+                ("申请", "截止时间表"),
+                ("申请", "别的"),
+            ]);
+            let h = hits(&c, "推荐信 截止");
+            assert_eq!(h.len(), 3);
+            assert!(h[0]["snippet"].as_str().unwrap().contains("三封"));
+            assert!(h[0].get("missing_terms").is_none());
+            assert_eq!(h[1]["missing_terms"], json!(["推荐信"])); // 新的在前
+            assert_eq!(h[2]["missing_terms"], json!(["截止"]));
+        }
+
+        #[test]
+        fn a_full_width_space_splits_too() {
+            assert_eq!(split_terms("推荐信\u{3000}截止 截止"), ["推荐信", "截止"]);
+            assert_eq!(split_terms(" Plan plan  PLAN "), ["Plan"]);
+            assert_eq!(split_terms("1 2 3 4 5 6 7").len(), 6);
+            assert!(split_terms(" \u{3000} ").is_empty());
+        }
+
+        #[test]
+        fn a_word_may_be_in_the_project_title() {
+            let c = lib_with(&[("Alpha 申请", "The interim deadline is Friday"), ("Beta", "Alpha is elsewhere")]);
+            let h = hits(&c, "Alpha interim deadline");
+            assert!(h[0]["snippet"].as_str().unwrap().contains("interim"));
+            assert!(h[0].get("missing_terms").is_none());
+            // …the workspace's name counts the same way, and a name alone does not make a block a hit.
+            let h = hits(&c, "学习 elsewhere");
+            assert_eq!(h.len(), 1);
+            assert!(h[0].get("missing_terms").is_none());
+        }
+
+        #[test]
+        fn one_word_goes_down_the_old_road() {
+            let c = lib_with(&[("申请", "推荐信要三封"), ("申请", "推荐信模板")]);
+            assert_eq!(
+                search_blocks_json(&c, " 推荐信 ", None, None).unwrap(),
+                search_one_term_json(&c, "推荐信", None, None).unwrap()
+            );
+        }
+
+        #[test]
+        fn latin_words_match_whole_words_only() {
+            let c = lib_with(&[("p", "the AI plan"), ("p", "we maintain a plan")]);
+            let h = hits(&c, "AI plan");
+            assert!(h[0].get("missing_terms").is_none());
+            assert_eq!(h[1]["missing_terms"], json!(["AI"]));
+        }
+
+        #[test]
+        fn quotes_percent_underscore_are_ordinary_characters() {
+            let c = lib_with(&[("p", "100% done \"x\" a_b"), ("p", "1000 done aXb")]);
+            assert_eq!(hits(&c, "100% \"x\" a_b").len(), 1);
+        }
+
+        /// The GUI's search is held to the same file (src/lib/search/query.test.ts).
+        #[test]
+        fn the_shared_examples_hold() {
+            let cases: Value =
+                serde_json::from_str(include_str!("../../src/lib/search/fixtures/terms.json")).unwrap();
+            for case in cases.as_array().unwrap() {
+                let blocks: Vec<(&str, &str)> =
+                    case["blocks"].as_array().unwrap().iter().map(|b| ("p", b.as_str().unwrap())).collect();
+                let h = hits(&lib_with(&blocks), case["query"].as_str().unwrap());
+                let order: Vec<i64> =
+                    h.iter().map(|h| h["block_id"].as_str().unwrap()[1..].parse().unwrap()).collect();
+                let missing: Vec<Value> =
+                    h.iter().map(|h| h.get("missing_terms").cloned().unwrap_or(json!([]))).collect();
+                assert_eq!(json!(order), case["order"], "order for {}", case["query"]);
+                assert_eq!(json!(missing), case["missing"], "missing for {}", case["query"]);
+            }
+        }
+
+        #[test]
+        fn blocks_written_at_the_same_moment_come_later_one_first() {
+            let c = seed(&[("p", "推荐信，截止"), ("p", "截止，推荐信"), ("p", "截止")]);
+            c.execute_batch("UPDATE blocks SET created_at = 1;").unwrap();
+            let ids: Vec<Value> = hits(&c, "推荐信 截止").iter().map(|h| h["block_id"].clone()).collect();
+            assert_eq!(ids, ["b1", "b0", "b2"]);
+        }
+
+        #[test]
+        fn a_word_in_the_note_counts_and_the_snippet_starts_at_the_first_word_there_is() {
+            let c = seed(&[("p", "模板在这里"), ("p", "先说截止，再说推荐信")]);
+            c.execute_batch("UPDATE blocks SET annotation = '推荐信的截止时间' WHERE id = 'b0';").unwrap();
+            let h = hits(&c, "推荐信 截止");
+            assert_eq!(h[0]["snippet"], "先说**截止**，再说推荐信");
+            assert_eq!(h[1]["snippet"], format!("{NOTE_MARKER}**推荐信**的截止时间"));
+            assert!(h[1].get("missing_terms").is_none());
+        }
+
+        #[test]
+        fn partial_is_said_only_when_nothing_has_every_word() {
+            let c = seed(&[("p", "推荐信模板"), ("p", "截止时间表")]);
+            assert_eq!(reply(&c, "推荐信 截止")["partial"], true);
+            assert!(reply(&c, "护照 体检").get("partial").is_none(), "nothing was found at all");
+            // A file that has both is something that has every word.
+            c.execute_batch(
+                "INSERT INTO attachments (id, thread_id, kind, target, label, extracted_text, ai_access, created_at)
+                   VALUES ('f1', 'p', 'file', '/x/要求.pdf', '要求.pdf', '推荐信的截止时间', 1, 5);",
+            )
+            .unwrap();
+            assert!(reply(&c, "推荐信 截止").get("partial").is_none());
+            c.execute_batch("DELETE FROM attachments; UPDATE blocks SET content = '推荐信，截止' WHERE id = 'b0';").unwrap();
+            assert!(reply(&c, "推荐信 截止").get("partial").is_none());
+        }
+
+        #[test]
+        fn text_inside_files_follows_the_same_rules() {
+            let c = seed(&[("申请", "无关")]);
+            c.execute_batch(
+                "INSERT INTO attachments (id, thread_id, kind, target, label, extracted_text, ai_access, created_at) VALUES
+                   ('both', '申请', 'file', '/x/要求.pdf', '要求.pdf', '十二月一日截止，交三封推荐信', 0, 1),
+                   ('one',  '申请', 'file', '/x/模板.docx', '模板.docx', '推荐信模板', 1, 2),
+                   ('none', '申请', 'file', '/x/别的.txt', '别的.txt', '别的', 1, 3);",
+            )
+            .unwrap();
+            hide_projects(&c, false, None).unwrap();
+            let v = reply(&c, "推荐信 截止");
+            assert_eq!(v["total"], 0);
+            assert_eq!(v["attachment_total"], 2);
+            let files = v["attachment_hits"].as_array().unwrap();
+            assert_eq!(files[0]["attachment_id"], "both");
+            assert!(files[0].get("missing_terms").is_none());
+            // The user has not opened this one to AI: which file matched, and nothing of what it says.
+            assert!(files[0]["snippet"].is_null());
+            assert!(files[0]["locked"].as_str().unwrap().contains("request_file_access"));
+            assert!(!v.to_string().contains("十二月"), "{v}");
+            assert_eq!(files[1]["attachment_id"], "one");
+            assert_eq!(files[1]["missing_terms"], json!(["截止"]));
+            assert_eq!(files[1]["snippet"], "**推荐信**模板");
+            // The project's name counts for a file as it does for a block.
+            assert!(reply(&c, "申请 模板")["attachment_hits"][0].get("missing_terms").is_none());
+        }
+
+        #[test]
+        fn a_private_project_stays_out_of_a_search_for_several_words() {
+            let c = seed(&[("公开", "推荐信模板"), ("体检", "推荐信截止前去医院"), ("体检", "医院")]);
+            c.execute_batch(
+                "UPDATE threads SET private = 1 WHERE id = '体检';
+                 INSERT INTO attachments (id, thread_id, kind, target, label, extracted_text, ai_access, created_at)
+                   VALUES ('f1', '体检', 'file', '/x/报告.pdf', '报告.pdf', '推荐信截止', 1, 1);",
+            )
+            .unwrap();
+            hide_projects(&c, false, None).unwrap();
+            let v = reply(&c, "推荐信 截止 医院");
+            assert_eq!(v["total"], 1);
+            assert_eq!(v["attachment_total"], 0);
+            assert_eq!(v["hits"][0]["thread_title"], "公开");
+            assert!(!v["hits"].to_string().contains("体检"), "{v}");
+        }
+
+        #[test]
+        fn paging_walks_the_same_order_and_total_counts_them_all() {
+            let c = lib_with(&[("p", "甲 乙"), ("p", "甲"), ("p", "乙"), ("p", "甲"), ("p", "丙")]);
+            let page = |limit, offset| -> Value {
+                serde_json::from_str(&search_blocks_json(&c, "甲 乙", Some(limit), Some(offset)).unwrap()).unwrap()
+            };
+            let ids = |v: &Value| -> Vec<Value> {
+                v["hits"].as_array().unwrap().iter().map(|h| h["block_id"].clone()).collect()
+            };
+            assert_eq!(ids(&page(2, 0)), ["b0", "b3"]);
+            assert_eq!(ids(&page(2, 2)), ["b2", "b1"]);
+            let past = page(2, 4);
+            assert_eq!((&past["total"], &past["returned"]), (&json!(4), &json!(0)));
+        }
+
+        /// Two functions build a hit now. An AI must not be able to tell which one did.
+        #[test]
+        fn one_word_and_several_words_answer_in_the_same_shape() {
+            let c = seed(&[("p", "推荐信的截止时间")]);
+            c.execute_batch(
+                "INSERT INTO attachments (id, thread_id, kind, target, label, extracted_text, ai_access, created_at)
+                   VALUES ('f1', 'p', 'file', '/x/要求.pdf', '要求.pdf', '推荐信的截止时间', 1, 5);",
+            )
+            .unwrap();
+            let (one, two) = (reply(&c, "推荐信"), reply(&c, "推荐信 截止"));
+            assert_eq!(keys(&one), keys(&two));
+            assert_eq!(one["hits"], two["hits"]);
+            assert_eq!(one["attachment_hits"], two["attachment_hits"]);
+        }
     }
 
     // ⭐⭐ 周回顾走形态 C（2026-08-25，Ocean：「加入 deepseek 的周总结」）。
