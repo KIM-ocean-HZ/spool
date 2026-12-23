@@ -468,6 +468,35 @@ macOS was still asking for Automation, the compression "Length" figure (it had c
 pack header), no cost line for local-CLI runs, English singular/plural and quote marks, and a few
 layout and wording problems. The privacy policy changed in one sentence: where the Windows key is kept.
 
+---
+
+| Field | v0.8.3 |
+|---|---|
+| Published | **2026-12-23** |
+| Tagged commit | tag `v0.8.3` → `fbd7386`, the commit the macOS app was built from; the Windows installer was built from a commit with the same files. The commits after it on `main` change documentation and the website only |
+| Signing identity — macOS | Developer ID Application (Apple Developer Program, Team `Q5Y5JRXZ58`) |
+| **Notarisation — `.app`** | submission `6ad3c62d-fb9c-4ee6-8c0e-10c863bf43a5` · **Accepted** |
+| **Notarisation — `.dmg`** | submission `2bd1ed00-7efb-4858-8cc4-8267147a7e5e` · **Accepted** |
+| Artefact — macOS | `Spool_0.8.3_aarch64.dmg`, 13,810,488 bytes |
+| sha256 — macOS | `c7c93d602cf446f514778538261360f14fdafc8c3cd91699b7ce313328d7bb4c` |
+| Gatekeeper verdict — macOS | `accepted` · `source=Notarized Developer ID` on **both** artefacts, and re-verified on the copy downloaded back through the fixed-name link (byte-identical sha256, staple intact); `--verify --deep --strict` passes |
+| macOS checks | vitest 1,545 passed, `cargo test --lib` 356 passed / 0 failed / 18 ignored, sidecar 31 passed, `tsc -b` and the translation check clean, all on the tagged commit |
+| Artefact — Windows | `Spool_0.8.3_x64-setup.exe`, 10,236,283 bytes — NSIS, per-user, **not code-signed**; built by GitHub Actions run `51315955979` (`windows-latest`, x64) |
+| sha256 — Windows | `d056e4e8438fcc87b42290dcac100d46e416e2d74683965c381ce3367e124d30` |
+| Windows checks | the same CI run: vitest 1,545 passed, `cargo test` 332 passed / 0 failed / 17 ignored. The installer was then used on a GitHub-hosted Windows Server 2025 machine, with real key and mouse events and made-up content: installed over v0.8.2 it opened the same library with everything still there (run `51318928752`), and 26 of 27 checks passed on the last run (`51320118534`). The one that did not — the key after a lone tap of Alt is swallowed in the main window — is the same in v0.8.2 |
+| Fixed-name assets | `Spool-macOS-arm64.dmg` and `Spool-windows-x64-setup.exe` — **HTTP 200** through `releases/latest/download/`, redirecting to `download/v0.8.3/`, byte-identical to the versioned assets |
+| Database schema | unchanged (**v39**) |
+| MCP surface (release binary) | 30 tools (15 read-only, 15 write); 22 under `--engine-run` — the same as v0.8.2. The text a client receives when it connects went from 18,548 characters to 3,894; the longest tool description is 1,871. Counted from the notarized binary against a copy of the demo library; the server reports version 0.8.3 |
+| MCP Registry | not yet published for 0.8.3 when this row was written (the publish step needs the owner to run it); the registry's latest was 0.8.2 |
+
+**What this row adds: finding your way around a long project.** A rail beside the timeline with one
+tick per block, a line that names the block you are inside when it is longer than the screen, search
+that takes several words one by one, and ⌘F that starts in the open project. A screenshot can be
+captured straight after it is taken, without waiting for macOS to put its preview away. The text an
+AI receives on connecting is short enough to arrive whole. The rest are fixes, listed in the release
+notes. The privacy policy changed in one sentence, and the home page in two: on a Mac the clipboard
+is also looked at when a screenshot shortcut is pressed, which has been so since v0.7.0.
+
 ## 2. Measured findings
 
 These are the rows that matter most: results obtained by measuring a running system, not

@@ -39,9 +39,9 @@ AI apps now keep their own memory of you — written by the AI, in its own words
 
 ## Status
 
-**v0.8.0** — released for **macOS and Windows** together; on Windows it is the first release since
-v0.6.1. What changed: [v0.8.0](docs/RELEASE_NOTES_v0.8.0.md) · [v0.7.4](docs/RELEASE_NOTES_v0.7.4.md) ·
-[v0.7.3](docs/RELEASE_NOTES_v0.7.3.md).
+**v0.8.3** — released for **macOS and Windows** together. What changed:
+[v0.8.3](docs/RELEASE_NOTES_v0.8.3.md) · [v0.8.2](docs/RELEASE_NOTES_v0.8.2.md) ·
+[v0.8.1](docs/RELEASE_NOTES_v0.8.1.md).
 
 On Windows, capture is a double-tap of Ctrl instead of ⌥, and holding Ctrl writes a note. A capture
 is labelled with the title of the window you copied from — for Edge, Chrome and Firefox, the page's
