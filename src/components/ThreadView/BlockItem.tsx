@@ -507,7 +507,7 @@ function TextBlockItem({
     if (!isNavTarget) return;
     const article = articleRef.current;
     if (!article) return;
-    const mark = article.querySelector(`mark[data-hit-index="${navHitIndex}"]`);
+    const mark = article.querySelector(`[data-hit-index="${navHitIndex}"]`);
     if (mark instanceof HTMLElement) {
       mark.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }

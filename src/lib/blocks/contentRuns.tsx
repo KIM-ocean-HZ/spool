@@ -611,10 +611,14 @@ export function ContentRuns({
             />
           );
         };
+        const hitCls = run.hit?.active
+          ? 'bg-[var(--highlight)] shadow-[inset_0_0_0_1px_var(--accent-2)]'
+          : 'bg-[var(--selection)]';
         if (run.href && !run.math) {
           return wrap(
             <a
               key={i}
+              data-hit-index={run.hit?.idx}
               href={run.href}
               rel="noreferrer"
               title={run.href}
@@ -623,7 +627,7 @@ export function ContentRuns({
                 e.stopPropagation();
                 void invoke('open_target', { target: run.href }).catch(() => {});
               }}
-              className={`${markCls} ${run.hit || run.highlight ? 'rounded-sm bg-[var(--selection)]' : ''} ${correctedCls}`.trim()}
+              className={`${markCls} ${run.hit || run.highlight ? `rounded-sm ${hitCls}` : ''} ${correctedCls}`.trim()}
             >
               {run.text}
             </a>,
@@ -635,11 +639,7 @@ export function ContentRuns({
             <mark
               key={i}
               data-hit-index={run.hit.idx}
-              className={`rounded-sm px-0.5 text-ink transition-colors duration-200 ${
-                run.hit.active
-                  ? 'bg-[var(--highlight)] shadow-[inset_0_0_0_1px_var(--accent-2)]'
-                  : 'bg-[var(--selection)]'
-              } ${spineCls}`}
+              className={`rounded-sm px-0.5 text-ink transition-colors duration-200 ${hitCls} ${spineCls}`}
             >
               {body(run.text)}
             </mark>,

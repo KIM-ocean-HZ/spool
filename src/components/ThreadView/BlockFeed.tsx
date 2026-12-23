@@ -205,9 +205,17 @@ export default function BlockFeed({ threadId, scrollRef }: Props) {
   useEffect(() => {
     if (!highlightBlockId) return;
     if (!blocks.some((b) => b.id === highlightBlockId)) return;
-    const el = document.querySelector(`[data-block-id="${highlightBlockId}"]`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [highlightBlockId, blocks, windowSize]);
+    const el = document.querySelector<HTMLElement>(`[data-block-id="${highlightBlockId}"]`);
+    if (!el) return;
+    // P32: a find in a block taller than the screen lands on the word, not on the block's middle. This
+    // scroll comes after BlockItem's own (the one to the word), so it is the one that counts.
+    const { activeNavigationBlockId, activeHitIndex } = useSearchStore.getState();
+    const word =
+      activeNavigationBlockId === highlightBlockId && el.offsetHeight > (scrollRef.current?.clientHeight ?? 0)
+        ? el.querySelector(`[data-hit-index="${activeHitIndex}"]`)
+        : null;
+    (word ?? el).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlightBlockId, blocks, windowSize, scrollRef]);
 
   // P9S-4 (Ocean 2026-10-23: 「等用户浏览到新增 block 再回到原来的样子」): the project's green dot goes
   // out when a block an AI wrote, newer than what was seen, is actually on screen — not merely because

@@ -187,4 +187,16 @@ describe('MarkdownContent —— 真库里那几种样子画出来', () => {
     expect(html).toContain('平方');
     expect(html).not.toContain('**');
   });
+
+  it('查找停在链接里的字上：和别处一样有记号，看得出是当前这一处；链接还是链接', () => {
+    const c = '原文在[独角兽手册](https://example.org/book)，独角兽。';
+    const hits = [...c.matchAll(/独角兽/g)].map((m, idx) => ({ start: m.index, end: m.index + 3, idx }));
+    const at = (activeHitIndex: number) =>
+      renderToStaticMarkup(<MarkdownContent content={c} hits={hits} activeHitIndex={activeHitIndex} />);
+    const inLink = (html: string) => html.match(/<a [^>]*>独角兽<\/a>/)?.[0] ?? '';
+    expect(inLink(at(0))).toContain('data-hit-index="0"');
+    expect(inLink(at(0))).toContain('bg-[var(--highlight)]');
+    expect(inLink(at(1))).toContain('bg-[var(--selection)]');
+    expect(at(0)).toMatch(/<a [^>]*href="https:\/\/example.org\/book"[^>]*>手册<\/a>/);
+  });
 });
