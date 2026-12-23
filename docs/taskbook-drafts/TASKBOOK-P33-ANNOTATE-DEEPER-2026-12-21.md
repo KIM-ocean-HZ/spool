@@ -1,10 +1,10 @@
 # 产品任务书 P33 —— 批注做深（计划二）
 
-> **状态：DRAFT — 未下发**（2026-12-21 写）。不是 ACTIVE，不授权施工。计划一（P32）发版之后再下发；下发那一窗按 HANDOFF 附录 H 第 6 条重核现状、改首屏、移到 `docs/` 根目录。
+> **状态：DRAFT — 未下发**（2026-12-21 写；12-23 在 `fbd7386` 上重核过，行号和现状已改）。不是 ACTIVE，不授权施工。P32 的 v0.8.3 发出去之后下发：改首屏、移到 `docs/` 根目录、把附录 A 的原文搬进来。那天离 12-23 超过一周，就再核一遍。
 >
 > **唯一交付**：同一份材料上能连着批几处，看得出是一组；捕捉弹窗里看得见存到哪个项目，一步改对；捕捉一句时能不能把全文一起存下，先出一张表，行的再做。
 >
-> **来历**：六份计划里的第二份。并进来的：P24、P25 两份草稿（做完这一份，那两份归档），`DISCOVERED-20261113-2`、`DISCOVERED-20261113-3`、`DISCOVERED-20261117-3`，《新功能&新想法记录》第 17、29 条。
+> **来历**：六份计划里的第二份。并进来的：P24、P25 两份草稿（12-21 已归档，首屏 SUPERSEDED），`DISCOVERED-20261113-2`、`DISCOVERED-20261113-3`、`DISCOVERED-20261117-3`，《新功能&新想法记录》第 17、29 条。任务 2a – 2c 是 P32 窗四查出来的三件小事（`DISCOVERED-20261223-1` – `-3`），12-23 加进草稿；要不要放在这一份里，Ocean 还没说（§4）。
 >
 > **边界**：不做「要办」（计划三），不改打包的整体格式，不给 AI 写回加新工具。
 >
@@ -23,10 +23,14 @@
 ## 共同规矩
 
 - 推送、发版、改版本号、换装、花钱、对外发布、往正式库里写：先问 Ocean，他说「可以」再做。
-- 改库只加表、加列，不重建表、不回填。`src/lib/db/client.ts` 的 `SCHEMA_VERSION`、`schema.sql`、`mcp.rs:5034` 的 `EXPECTED_SCHEMA_VERSION` 一起抬。先在真库**副本**上跑真迁移（记忆 `spool-db-wipe-incident` 的两条验证法），不起 debug 窗口连真库目录。
+- 改库只加表、加列，不重建表、不回填。`src/lib/db/client.ts:41` 的 `SCHEMA_VERSION`、`schema.sql`、`mcp.rs:5294` 的 `EXPECTED_SCHEMA_VERSION` 一起抬（`schema_version_locked_to_gui` 会比）。先在真库**副本**上跑真迁移（记忆 `spool-db-wipe-incident` 的两条验证法），不起 debug 窗口连真库目录。
+- 库升到 v40 之后，开着的 AI 客户端还跑着旧程序，旧程序见到新库会报「比我新」、什么都读不了。换装那天就告诉 Ocean：每个 AI 客户端都要完全退出重开。
 - 主进程零出网；CSP 不改；文件可读只认 `ai_access`；私密和已完成的项目不进批量 AI。
 - 捕捉这条路不能变慢：按下去到卡片出来仍在 200 ms 以内；主窗口不跳到前面。
 - 界面大白话，中英两份文字，三种外观都看过。
+- 给 AI 的文字有长度，两条测试看着：连接说明不超过 4,000 个字符，现在 3,894；单个工具说明不超过 1,900，现在 `get_blocks` 1,759、`get_pack` 1,450。
+- 每窗开工前、做完后各跑一遍按键、鼠标、捕捉卡那两套脚本：仓库外 `~/Desktop/Spool/P32-screenshots-20261221/harness/` 的 `all9.sh`、`all8.sh`。
+- Windows 上怎么试：虚拟机没了，用 GitHub 的 Windows 机器（同一个 harness 下的 `windows-runner/README.md`），推之前问 Ocean。
 - 仓库里没有浏览器环境的测试（只有 `renderToStaticMarkup` 和 node:sqlite 测试库）。点、拖、按键的判断写成纯函数或 store 动作来测，画面用静态渲染测，手感在演示版里试。不为了测试加依赖。
 - 提交只带自己改的文件；不用 `git stash`；提交说明不写任何 AI 或工具的名字；每次提交后跑 `CLAUDE.md` §5 的自查。
 
@@ -46,26 +50,28 @@
 
 - HANDOFF §4、附录 B（尤其「两个 pack 渲染器」「文件可读只认 `ai_access`」）。
 - 记忆：`capture-note-first`、`double-tap-exclusivity`、`spool-db-wipe-incident`、`mcp-tool-routing-required`；窗三还要读 `verify-system-premise-before-building`、`video-shoot-p0-lessons`。
-- 归档前的 P24、P25 草稿。
+- P24、P25 的旧草稿，只当材料：`docs/archive/product-taskbooks/TASKBOOK-P24-MULTI-NOTES-SAME-SOURCE-2026-11-14.md`、`TASKBOOK-P25-FULL-TEXT-CAPTURE-PROTOTYPE-2026-11-14.md`。
 
-### 0.2 现状（2026-12-21 在 `fd14bdf` 上核的；下发时重核）
+### 0.2 现状（2026-12-23 在 `fbd7386` 上核的，P32 的改动都在里面）
 
 | 东西 | 现在 |
 |---|---|
-| 捕捉弹窗上的去处 | `src/overlay/CaptureOverlay.tsx`：有「工作区 / 项目 · 来源」一行，10 px、灰字，看不见。底部有「转存」，点开是按工作区列的一长串，没有搜索 |
-| 转存怎么做的 | 同文件 `onRedirect`（约 859 行起）：删掉原来那块，在新项目里另建一块，图片搬过去，然后**卡片就关了**。编号变了，撤销也接不上 |
-| 真移动 | `src/lib/db/blocks.ts:1182` `moveBlock(id, threadId, seq, createdAt)`：编号撞了才换，挂的文件跟着走。弹窗没用它 |
-| 弹窗怎么写库 | 弹窗是单独的进程，不碰数据库。`src/lib/capture/overlayProtocol.ts` 的 `OverlayDbOps` 把操作交给主窗口（`src/hooks/useOverlayDbHost.ts`） |
+| 捕捉弹窗上的去处 | `src/overlay/CaptureOverlay.tsx:1212`：有「工作区 / 项目 · 来源」一行，10 px、灰字，看不见。底部有「转存」（1366 – 1405 行），点开是按工作区列的一长串，已完成的不列，没有搜索 |
+| 转存怎么做的 | 同文件 926 行 `onRedirect`：删掉原来那块，在新项目里另建一块，图片搬过去，然后**卡片就关了**。编号变了；撤销由主窗口另记一条（`src/hooks/useCapture.ts:265`）。有两种卡不走这条：长按写的，和图还没到的（P32 任务 10）。它们的块还没建，换项目只换卡上记着的那个 |
+| 真移动 | `src/lib/db/blocks.ts:1182` `moveBlock(id, threadId, seq, createdAt)`：编号撞了才换，挂的文件跟着走。弹窗没用它；图晚到的卡换过项目的，主窗口收尾时已经在用它（`src/stores/lateShots.ts:224` 起，连撤销一起改） |
+| 弹窗怎么写库 | 弹窗是单独的进程，不碰数据库。`src/lib/capture/overlayProtocol.ts:90` 的 `OverlayDbOps` 把操作交给主窗口（`src/hooks/useOverlayDbHost.ts`） |
 | 来源标签 | `src-tauri/src/capture.rs:58` `get_foreground_app`：Mac 上浏览器取标签页标题，其余取软件名；Windows 取窗口标题。最晚 2.2 秒后补上 |
 | 同一来源的几次捕捉 | 几条互不相干的块，库里没有字段连着 |
-| 打包 | `src/lib/pack/assemble.ts` 和 `mcp.rs` 各一份，金样本锁着一字不差 |
+| 库 | v39。`ref_kind` 这一列没有取值限制，直接存 `'part'` 就行；TS 那边的类型在 `blocks.ts:19`。建块的三处 `INSERT` 在 `blocks.ts` 553、649、786 行 |
+| 时间线怎么分组 | `src/lib/blocks/feedGroups.ts` 的 `feedRows`：一行要么是一块，要么是一批更正 / 跟进。没有测试文件 |
+| 打包 | `src/lib/pack/assemble.ts` 和 `mcp.rs` 各一份，金样本锁着一字不差（`mcp.rs:14853`、`assemble.test.ts:1019`） |
 | 在块里选一句 | 已经有「更正这一句」（`CorrectionPopover.tsx`、`src/lib/blocks/selectionRange.ts`） |
 
 ---
 
 ## 1. 要做的
 
-窗一：弹窗上的去处（1、2）。窗二：连着批几处（3 到 7）。窗三：全文，只出表（8），停。窗四：行的那几个做成功能（9）。
+窗一：弹窗上的去处（1、2），三件小事（2a – 2c）。窗二：连着批几处（3 到 7）。窗三：全文，只出表（8），停。窗四：行的那几个做成功能（9）。
 
 ### 任务 1 · 弹窗第一行就写存到哪，点一下能换
 
@@ -131,11 +137,74 @@ it('⌘Z 撤的是搬过去的那一块', async () => {
 
 - [ ] 跑，失败；写；过
 - [ ] 写到一半的批注、置顶、图片注释留在卡片上，不因为换项目丢掉
-- [ ] 长按 ⌥ 手写那一路（块还没建）照旧：只换卡上记着的目标；提交
+- [ ] 长按 ⌥ 手写的卡、图还没到的卡（块都还没建）照旧：只换卡上记着的目标
+- [ ] 图晚到的卡：先换项目、图后到，和图先到、再换项目，结果一样 —— 图和写的字在新项目的同一块上，旧项目里什么都不留。测试加在 `src/stores/lateShots.test.ts`；提交
+
+### 任务 2a · 已经到头了，再按 ↓ / ↑ 不丢读到的地方
+
+`DISCOVERED-20261223-1`。人在最后一块的中间往下读，这一块比一屏还高，再按 ↓ 会退回它的第一行。
+
+**文件**：`src/lib/blocks/viewportAnchor.ts`、`viewportAnchor.test.ts`、`BlockFeed.tsx`（322 – 336 行）。
+
+**规矩**：没有下一块、这一块又比一屏还高：只亮一下，时间线不动。↑ 在第一块上同理。装得下一屏的照旧摆正。
+
+- [ ] **写测试**
+
+```ts
+it('到头了：比一屏还高的块不再从头摆，别的照旧', () => {
+  expect(landsAgain({ from: 'b', to: 'b', taller: true })).toBe(false);
+  expect(landsAgain({ from: 'b', to: 'b', taller: false })).toBe(true);
+  expect(landsAgain({ from: 'a', to: 'b', taller: true })).toBe(true);
+});
+```
+
+- [ ] 跑，失败；写；过；提交
+
+### 任务 2b · 点引用、更正、钉住的块，跳到很高的块时从头读
+
+`DISCOVERED-20261223-2`。现在停在那一块的中段，看不见开头。
+
+**文件**：`BlockFeed.tsx`（202 – 218 行）、`viewportAnchor.ts`。
+
+**规矩**：有要停的词就停在词上（P32 做的，不动）；没有词，照点滑槽的规矩（`landingTop`）：装得下放正中，装不下从头读。
+
+- [ ] **写测试**
+
+```ts
+it('跳过去停在哪：词、开头、正中', () => {
+  expect(arrival({ word: true, taller: true })).toBe('word');
+  expect(arrival({ word: false, taller: true })).toBe('top');
+  expect(arrival({ word: true, taller: false })).toBe('center');
+  expect(arrival({ word: false, taller: false })).toBe('center');
+});
+```
+
+- [ ] 跑，失败；写；过；提交
+
+### 任务 2c · 查找停下来的地方，都看得出是哪一处
+
+`DISCOVERED-20261223-3`。词只在链接的网址里，或者在引用别的项目的那一行里：查找条算了一处，屏幕上什么都没标。
+
+**文件**：`src/lib/blocks/contentRuns.tsx`（604 – 634 行画链接）、`richText.test.tsx`；引用别的项目的那一行画在哪，动手前先找到。
+
+**规矩**：词在网址里，框画在那条链接的文字上。引用别的项目的那一行，照普通文字标。
+
+- [ ] **写测试**（`richText.test.tsx`，接在「查找停在链接里的字上」后面）
+
+```ts
+it('词只在链接的网址里：框画在链接的文字上', () => {
+  const c = '见[这一页](https://example.org/recommendation)。';
+  const start = c.indexOf('recommendation');
+  const html = renderToStaticMarkup(<MarkdownContent content={c} hits={[{ start, end: start + 14, idx: 0 }]} activeHitIndex={0} />);
+  expect(html).toMatch(/<a [^>]*data-hit-index="0"[^>]*>这一页<\/a>/);
+});
+```
+
+- [ ] 引用别的项目的那一行也写一条；跑，失败；写；过；提交
 
 ### 任务 3 · 库里认得出「同一份材料」（v40）
 
-**文件**：`src/lib/db/schema.sql`、`src/lib/db/client.ts`（`MIGRATIONS` 加 39 → 40）、`mcp.rs:5034`、`src/lib/db/blocks.ts`（`SELECT_COLS`、三处 `INSERT`、`moveBlock`）、新建 `src/lib/db/materials.ts`、`materials.test.ts`；`src/lib/db/transfer.ts`（`MERGE_TABLES` 里 `materials` 放在 `blocks` 前面）；`src/lib/split/projectSplit.ts`。
+**文件**：`src/lib/db/schema.sql`、`src/lib/db/client.ts`（`MIGRATIONS` 加 39 → 40）、`mcp.rs:5294`、`src/lib/db/blocks.ts`（`SELECT_COLS`、三处 `INSERT`、`moveBlock`）、新建 `src/lib/db/materials.ts`、`materials.test.ts`；`src/lib/db/transfer.ts`（21 行 `MERGE_TABLES` 里 `materials` 放在 `blocks` 前面；`transfer.test.ts:377` 看着顺序）；`src/lib/split/projectSplit.ts`。
 
 ```sql
 CREATE TABLE IF NOT EXISTS materials (
@@ -217,7 +286,7 @@ it('「无标题」「Untitled」当成软件名：只问，不自动', () => {
 
 ### 任务 5 · 项目里看得出是一组
 
-**文件**：`src/lib/blocks/feedGroups.ts`、`feedGroups.test.ts`、`BlockFeed.tsx`、`BlockItem.tsx`；新建 `src/components/ThreadView/MaterialLine.tsx`。
+**文件**：`src/lib/blocks/feedGroups.ts`、`BlockFeed.tsx`、`BlockItem.tsx`；新建 `feedGroups.test.ts`、`src/components/ThreadView/MaterialLine.tsx`。
 
 **定下来的样子**：
 
@@ -246,7 +315,7 @@ it('两处重叠：两个编号都在，线不断', () =>
     { start: 0, end: 3, blockId: 'p1' }, { start: 2, end: 4, blockId: 'p2' }]));
 ```
 
-- [ ] 查全仓库读 `ref_kind` 的地方（TS 和 `mcp.rs`）：不认识的值一律当成普通引用。加一条测试：`an_unknown_ref_kind_reads_as_a_plain_citation`
+- [ ] `blocks.ts:19` 的 `RefKind` 加 `'part'`。查全仓库读 `ref_kind` 的地方（TS，和 `mcp.rs` 里 122 行）：不认识的值一律当成普通引用。加一条测试：`an_unknown_ref_kind_reads_as_a_plain_citation`
 - [ ] `ref_kind = 'part'` 的块属于原来那块所在的材料；原来那块没有材料就不建；提交
 
 ### 任务 7 · 交给 AI 的时候说清楚
@@ -258,7 +327,7 @@ it('两处重叠：两个编号都在，线不断', () =>
 - MCP 的 `get_blocks`、`get_pack`：每块多一个 `material: { title, n, of }`，没有就不出现这个字段。
 
 - [ ] 金样本：先跑一遍旧的，确认**一字不变**；再加一份带材料的新样本，两边各生成一次，逐字相同
-- [ ] `golden_pack_matches_fixture` 和 `assemble.test.ts` 里那一对都过；工具说明里加一句 `material` 是什么；提交
+- [ ] `golden_pack_matches_fixture` 和 `assemble.test.ts` 里那一对都过；工具说明里加一句 `material` 是什么（`get_blocks` 里最多 130 个字符，再长就过线了）；提交
 
 ### 任务 8 · 全文能不能拿到：只出一张表（一周）
 
@@ -294,7 +363,7 @@ it('两处重叠：两个编号都在，线不断', () =>
 ## 2. 收尾
 
 - vitest、`npx tsc -b`、`cargo test --lib`、`node scripts/i18n-check.mjs` 全过。
-- P24、P25 两份草稿归档；HANDOFF 光标、§5.0 更新；按附录 H 第 4 条收尾。
+- HANDOFF 光标、§5.0 更新；按附录 H 第 4 条收尾。
 - 发不发版、和哪一份一起发，问 Ocean。
 
 ## 3. 不做
@@ -306,12 +375,13 @@ it('两处重叠：两个编号都在，线不断', () =>
 
 ## 4. 开工前要 Ocean 定的
 
-我替你选了两样，不同意在下发时说一声：
+我替你选了三样，不同意在下发时说一声：
 
 1. **AI 那边也看得出是一组**（P24 原来要问的第 2 问）。选了「变」：计划三要 AI 一处一处地回，它得先认得出一处一处。代价是要改 MCP 的输出和测试。
 2. **全文原型 Windows 先不做**（P25 原来的第 2 问）：不花钱，一周做得完。代价是以后要另试一次。
+3. **P32 查出来的三件小事放在窗一**（任务 2a – 2c：到头了再按 ↓、点引用跳到很长的块、词在网址里）。都是原来就有的小毛病，改动很小。不放的话就留在待办里。
 
-窗三开工前还要你告诉我：哪天可以占用屏幕、点几次授权框；邮件平时用哪个软件。
+窗三开工前还要你告诉我：哪天可以占用屏幕、点几次授权框；邮件平时用哪个软件（拍宣传片那次用的是 Outlook）。
 
 ## 5. 什么时候停下来问
 
@@ -329,6 +399,11 @@ it('两处重叠：两个编号都在，线不断', () =>
 5. 让你平时用的 AI 读这个项目：问它「这三句说的是不是同一篇」。
 6. 打开一块长的，选中间一句，点「批这一处」，写一句：原文那里有一条细线和小编号，点了能过去。
 7. 单独存一条别的：和以前一样。
+8. 打开一个项目，滚到最后一块很长的，读到一半再按 ↓：屏幕不动。
+9. 点一条「引用了 #N」，那一块很长：看见的是它的开头。
+10. 按 ⌘F 搜一个只在网址里的词：那条链接的文字上有框。
+
+装上新版之后，先把平时用的 AI 客户端都完全退出、重开一次，再试第 5 步。
 
 ## 7. 回执（执行窗填）
 
@@ -340,4 +415,4 @@ it('两处重叠：两个编号都在，线不断', () =>
 
 ## 附录 A · 搬来的原文
 
-（下发时从 HANDOFF 附录 I 搬 `DISCOVERED-20261113-2`、`DISCOVERED-20261113-3`、`DISCOVERED-20261117-3`。）
+（下发时从 HANDOFF 附录 I 搬 `DISCOVERED-20261113-2`、`DISCOVERED-20261113-3`、`DISCOVERED-20261117-3`；任务 2a – 2c 留下的话，再搬 `DISCOVERED-20261223-1` – `-3`。）
