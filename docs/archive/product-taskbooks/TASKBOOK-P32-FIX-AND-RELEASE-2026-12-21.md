@@ -1084,7 +1084,13 @@ Ocean 12-23 说：「换装，推送，发布，v0.8.3 ，全部做完准备下�
 
 **还差的**
 
-- **MCP Registry 要 Ocean 自己跑**（线上还是 0.8.2）。在对话框里：`! cd ~/Desktop/Knote && mcp-publisher login github --token "$(gh auth token)" && mcp-publisher publish`；在终端里跑就去掉开头的 `!`。
+- **MCP Registry 要 Ocean 自己跑**（线上还是 0.8.2）。12-23 第一次没成，登录时回 401：Registry 不再收 `gh auth token` 给的令牌（`gho_` 开头），只收个人令牌（`ghp_`、`github_pat_`），或者它自己网页登录发的。改成网页登录，只能在终端里跑，因为要照着屏幕上的验证码去网页上点同意：
+
+  ```sh
+  brew upgrade mcp-publisher; cd ~/Desktop/Knote && mcp-publisher login github && mcp-publisher publish
+  ```
+
+  先升级是因为本机的 1.8.1 等网页点同意时可能中途报错退出，1.8.2 修了。看到 `✓ Successfully published` 才算成，再查线上版本。
 - **重拍教程里的旧截图**：要占屏幕，先问 Ocean。
 
 推完 `main`（`45a70fa`）核过线上：中英首页、教程、隐私说明六页，和仓库里一字节不差。临时分支 `p32-windows` 删了。下一份是 `docs/TASKBOOK-P33-ANNOTATE-DEEPER-2026-12-23.md`。
