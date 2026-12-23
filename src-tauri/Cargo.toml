@@ -1,6 +1,6 @@
 [package]
 name = "spool"
-version = "0.8.2"
+version = "0.8.3"
 description = "Spool — context hub for long-running projects"
 edition = "2021"
 
