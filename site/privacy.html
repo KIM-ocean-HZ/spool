@@ -39,7 +39,7 @@
 <main class="wrap article measure" style="margin: 0 auto;" data-zh-body="privacy">
 
 <h1>Privacy Policy</h1>
-<p class="lede">Last updated: 2026-11-21 (Spool v0.8.2). This English version is authoritative; the
+<p class="lede">Last updated: 2026-12-23 (Spool v0.8.3). This English version is authoritative; the
 <a href="zh/privacy.html" hreflang="zh-Hans" lang="zh">Chinese translation</a> is provided for convenience.</p>
 
 <h2>The one-sentence version</h2>
@@ -255,8 +255,10 @@ sub-projects (a finished project has to be reopened by you first).</p>
           still can</td></tr>
 </table>
 <p>Permissions are used only when the corresponding feature fires — no background monitoring.
-The clipboard is read exactly once, at the moment you press the capture shortcut; the
-screenshot folder is looked at only when you double-tap ⌥ to capture, for the picture just taken.</p>
+The clipboard is read at two moments only: when you press the capture shortcut, and, on a Mac, when
+you press a screenshot shortcut. The second look keeps nothing but a number in memory, so that Spool
+can tell whether you mean to capture the screenshot or text you have just copied. The screenshot
+folder is looked at only when you double-tap ⌥ to capture, for the picture just taken.</p>
 
 <h2>Contact</h2>
 <p>Questions or concerns: open an issue on
