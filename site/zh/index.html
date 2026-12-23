@@ -458,7 +458,7 @@ the user's feelings at the cost of correctness.</span>
     <div class="grid-3 reveal-stagger">
       <div class="card">
         <h3 data-i18n="t3-h">没有任何追踪，你不打开开关，数据就不会离开电脑</h3>
-        <p data-i18n="t3-p">没有数据分析，没有遥测，没有崩溃上报，Spool 自己的进程甚至发不出任何网络请求——程序里根本没内置 HTTP 客户端。内容只会在你主动打开的通道上离开你的电脑：把打包结果粘贴进某个服务、启用 MCP 客户端、让你自己装的命令行 AI 建议项目该盯着什么、执行跟进或生成周回顾，或者打开 API 引擎让 Spool 帮你压缩项目。前三种情况，数据交给对方程序后由对方决定如何处理；用 API 引擎时，请求由一个随软件附带的独立子进程发出，用的是你自己填的 key，走的是你自己的额度。只有当你按下捕捉快捷键的那一刻，Spool 才会读取剪贴板，平时绝不碰。</p>
+        <p data-i18n="t3-p">没有数据分析，没有遥测，没有崩溃上报，Spool 自己的进程甚至发不出任何网络请求——程序里根本没内置 HTTP 客户端。内容只会在你主动打开的通道上离开你的电脑：把打包结果粘贴进某个服务、启用 MCP 客户端、让你自己装的命令行 AI 建议项目该盯着什么、执行跟进或生成周回顾，或者打开 API 引擎让 Spool 帮你压缩项目。前三种情况，数据交给对方程序后由对方决定如何处理；用 API 引擎时，请求由一个随软件附带的独立子进程发出，用的是你自己填的 key，走的是你自己的额度。Spool 只在你按下捕捉快捷键，或者在 Mac 上按下截图快捷键的那一刻读剪贴板，平时绝不碰。</p>
       </div>
       <div class="card">
         <h3 data-i18n="t2-h">一个文件，存在你自己的电脑上</h3>
@@ -527,7 +527,7 @@ the user's feelings at the cost of correctness.</span>
       </details>
       <details>
         <summary data-i18n="q7">它会一直盯着我的剪贴板吗？</summary>
-        <p data-i18n="a7">不会。只有在你连按两下捕捉键的那一瞬间——macOS 上是 <span class="kbd">⌥</span>，Windows 上是 <span class="kbd">Ctrl</span>——Spool 才会读取剪贴板，其他任何时候都不会读。它不会后台轮询，也不会保存你的剪贴板历史。</p>
+        <p data-i18n="a7">不会。Spool 只在你用捕捉键的那一瞬间读剪贴板——macOS 上是 <span class="kbd">⌥</span>，Windows 上是 <span class="kbd">Ctrl</span>；在 Mac 上，你按截图快捷键时也会看一眼，好分清你要捕捉的是截图还是刚复制的字。其他任何时候都不会读。它不会后台轮询，也不会保存你的剪贴板历史。</p>
       </details>
       <details>
         <summary data-i18n="q8">需要自己花精力整理归类吗？</summary>
