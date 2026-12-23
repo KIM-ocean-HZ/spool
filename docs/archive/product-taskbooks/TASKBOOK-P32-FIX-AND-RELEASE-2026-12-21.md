@@ -1,6 +1,6 @@
 # 产品任务书 P32 —— 修毛病，发一版（计划一）
 
-> **状态：ACTIVE**（2026-12-21 写、当天下发，HANDOFF 第 409 条）。**四窗都做完，v0.8.3（Mac + Windows）12-23 已发（§7.5）。**HANDOFF §5.0 第 3 件。§0.2 的现状当天在 `fd14bdf` 上核过；开工那一窗离这天超过一周就再核一遍。
+> **状态：COMPLETE — 待 Ocean 验收**（2026-12-21 写、当天下发，HANDOFF 第 409 条；12-23 做完，当天移进 archive）。**四窗都做完，v0.8.3（Mac + Windows）12-23 已发（§7.5）。**窗一 12-22 验收通过（第 416 条）；窗二 – 窗四等 Ocean 照 §6 试。HANDOFF §5.0 第 3 件。§0.2 的现状当天在 `fd14bdf` 上核过；开工那一窗离这天超过一周就再核一遍。
 >
 > **唯一交付**：右边滑槽重做，搜索、误触、截图这些天天碰到的毛病修完，AI 连接的说明不再被截断，发一个新版本。
 >
@@ -1087,12 +1087,14 @@ Ocean 12-23 说：「换装，推送，发布，v0.8.3 ，全部做完准备下�
 - **MCP Registry 要 Ocean 自己跑**（线上还是 0.8.2）。在对话框里：`! cd ~/Desktop/Knote && mcp-publisher login github --token "$(gh auth token)" && mcp-publisher publish`；在终端里跑就去掉开头的 `!`。
 - **重拍教程里的旧截图**：要占屏幕，先问 Ocean。
 
+推完 `main`（`45a70fa`）核过线上：中英首页、教程、隐私说明六页，和仓库里一字节不差。临时分支 `p32-windows` 删了。下一份是 `docs/TASKBOOK-P33-ANNOTATE-DEEPER-2026-12-23.md`。
+
 **没验的、说不清的**
 
 - Mac 上真手连按两下 ⌥、长按、⌘⇧3：Ocean 的「暂停捕捉手势」开着，是有意的，没动。照 §6 第 7 – 9 条试，试之前先把它关掉。
 - 0.8.3 启动时，日志里多了两行 `sandbox_extension_consume failed: 22 (Invalid argument)`。不是 Spool 自己打的，以前的日志里没有，来历没查清；没看到有什么受影响。
 
-**东西在哪**：`~/Desktop/Spool/P32-release-20261223/`（两个平台的安装包，编译、公证和试装的日志，截图，用过的脚本）；试装的脚本和用法在 `~/Desktop/Spool/P32-screenshots-20261221/harness/windows-runner/`。临时分支 `p32-windows` 还在 GitHub 上，发完再删。
+**东西在哪**：`~/Desktop/Spool/P32-release-20261223/`（两个平台的安装包，编译、公证和试装的日志，截图，用过的脚本）；试装的脚本和用法在 `~/Desktop/Spool/P32-screenshots-20261221/harness/windows-runner/`。临时分支 `p32-windows` 12-23 删了。
 
 ## 附录 A · 搬来的原文
 
