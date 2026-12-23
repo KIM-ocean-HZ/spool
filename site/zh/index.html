@@ -450,7 +450,7 @@ the user's feelings at the cost of correctness.</span>
       <p data-i18n="perm-p1">这一步常让人意外，所以先把话说在前面。Spool 需要<strong>输入监控</strong>权限，才能在任何软件里监听连按两下 <span class="kbd">⌥</span> 的操作。<strong>辅助功能</strong>则是可选的，作用有两点：一是 Spool 触发捕捉后吞掉第二次按键，避免同时误触其他也用这个手势的软件；二是让捕捉卡片自动接管键盘焦点，不用先点进输入框就能直接写批注。</p>
       <p data-i18n="perm-p2">第一次从浏览器里捕捉内容时，macOS 还会再问一次，请求允许 Spool 与该浏览器通信。有了这个权限，存下的内容就能一并记下你当时在看的标签页，而不只是浏览器名字。</p>
       <p data-i18n="perm-p3">拒绝输入监控，连按两下 <span class="kbd">⌥</span> 就用不了，但自定义的捕捉快捷键依然有效。拒绝辅助功能，捕捉也能照常工作，只是可能同时打开占用同一手势的其他软件，而且得先点一下批注框才能打字。拒绝浏览器的自动化权限，捕捉同样不受影响，只是来源会退回到只显示浏览器名称。无论选哪一项，都不会让 Spool 擅自往外发送任何数据。</p>
-      <p data-i18n="perm-win"><strong>在 Windows 上不需要授予任何权限。</strong>连按两下 <span class="kbd">Ctrl</span> 是通过 Raw Input 读取的，既不需要申请权限，也不是杀毒软件有理由警惕的那种键盘钩子。Windows 下捕捉到的来源是你复制内容时所在的软件名称；浏览器标签页标题只有 macOS 版才会记下。</p>
+      <p data-i18n="perm-win"><strong>在 Windows 上不需要授予任何权限。</strong>连按两下 <span class="kbd">Ctrl</span> 是通过 Raw Input 读取的，既不需要申请权限，也不是杀毒软件有理由警惕的那种键盘钩子。Windows 上记下的来源是你复制时那个窗口的标题；在 Edge、Chrome、Firefox 里，就是网页的标题。</p>
     </div>
 
     <!-- Order matters here: a stranger's first worry is "will it take my things",
