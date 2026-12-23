@@ -1,15 +1,10 @@
-<!--
-Not published yet. The Windows half is final. When the macOS disk image has been notarized: put its size and sha256
-in the two {MAC_…} places, then delete this comment.
--->
-
 Spool is a small Mac and Windows app for work that takes weeks — an application, a dissertation, a decision you keep weighing up. When you find something worth keeping in any app, copy it, tap ⌥ twice (Ctrl on Windows), and write a line on what you make of it; it's saved to the project with where it came from. When you're ready, hand the whole project to any AI: paste it, or let an AI app read it directly over MCP.
 
 **v0.8.3 is about finding your way around a long project**: a new rail beside the timeline, search that takes your words one by one, and ⌘F that starts in the project in front of you.
 
 ## Download
 
-**macOS** — `Spool_0.8.3_aarch64.dmg` · {MAC_SIZE} MB · Apple Silicon (M1 or later), macOS 11 or newer
+**macOS** — `Spool_0.8.3_aarch64.dmg` · 13.2 MB · Apple Silicon (M1 or later), macOS 11 or newer
 
 The macOS build is signed and notarized with a Developer ID, so it opens without the "unidentified developer" warning. `Spool-macOS-arm64.dmg` is the same file under a fixed name, for direct-download links — either name works.
 
@@ -18,7 +13,7 @@ The macOS build is signed and notarized with a Developer ID, so it opens without
 The Windows installer is **not code-signed**, so SmartScreen warns once before it will install (*More info → Run anyway*). It installs for your user only and needs no administrator rights. `Spool-windows-x64-setup.exe` is the same file under a fixed name.
 
 ```
-sha256  {MAC_SHA256}  Spool_0.8.3_aarch64.dmg
+sha256  c7c93d602cf446f514778538261360f14fdafc8c3cd91699b7ce313328d7bb4c  Spool_0.8.3_aarch64.dmg
 sha256  d056e4e8438fcc87b42290dcac100d46e416e2d74683965c381ce3367e124d30  Spool_0.8.3_x64-setup.exe
 ```
 
