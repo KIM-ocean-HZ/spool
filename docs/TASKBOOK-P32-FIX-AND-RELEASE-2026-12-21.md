@@ -1,6 +1,6 @@
 # 产品任务书 P32 —— 修毛病，发一版（计划一）
 
-> **状态：ACTIVE**（2026-12-21 写、当天下发，HANDOFF 第 409 条）。**四窗的代码都做完了，只剩把 v0.8.3 发出去，等苹果公证（§7.5）。**HANDOFF §5.0 第 3 件。§0.2 的现状当天在 `fd14bdf` 上核过；开工那一窗离这天超过一周就再核一遍。
+> **状态：ACTIVE**（2026-12-21 写、当天下发，HANDOFF 第 409 条）。**四窗都做完，v0.8.3（Mac + Windows）12-23 已发（§7.5）。**HANDOFF §5.0 第 3 件。§0.2 的现状当天在 `fd14bdf` 上核过；开工那一窗离这天超过一周就再核一遍。
 >
 > **唯一交付**：右边滑槽重做，搜索、误触、截图这些天天碰到的毛病修完，AI 连接的说明不再被截断，发一个新版本。
 >
@@ -711,15 +711,15 @@ expect(arrowStart({ ...at, cursor: null, onScreen: false })).toBe('b86');       
 
 | 窗 | 任务 | 状态 | commit | 怎么验的（命令和结果） |
 |---|---|---|---|---|
-| 一 | 1 – 4 滑槽和长块 | **做完（12-21），Ocean 12-22 验收通过**（第 416 条） | 任务 1 `50b32fe`、2 `c237386`、3 `8125187`、4 `c13800b`；补任务 3 的两处 `9dd7336`、`b30a20f`。都没推 | `npx vitest run` 1428 过，158 个文件（开工时 1397、153）；`npx tsc -b` 0；`cargo test --lib` 330 过、0 红、18 ignored（和开工时一样）；`node scripts/i18n-check.mjs` 没有缺的。点、拖、滚、按键另外用真事件走过，见 7.1 |
-| 二 | 5 – 8 搜索 | **做完（12-22），等 Ocean 试** | 任务 5 `e3804e0`、6 `7598a78`、7 `8c0124a`、8 `07536d7`。都没推 | `npx vitest run` 1478 过，162 个文件（开工时 1428、158）；`npx tsc -b` 0；`cargo test --lib` 344 过、0 红、18 ignored（开工时 330 过）；`node scripts/i18n-check.mjs` 没有缺的。按键、打字、鼠标另外用真事件走过，见 7.2 |
-| 三 | 9 – 13c 误触和小毛病 | **做完（12-22），等 Ocean 试** | 任务 9 `a0081e9`、10 `647a56d`、11 `19fecd6`、12 `f24e5c0`、13 `9d7f9d3`、13a `6717d3a`、13b `781c17a`、13c `21b79f2` 和 `d33ba7e`。都没推 | `npx vitest run` 1537 过，165 个文件（开工时 1478、162）；`npx tsc -b` 0；`cargo test --lib` 354 过、0 红、18 ignored（开工时 344 过）；`node scripts/i18n-check.mjs` 没有缺的。按键、鼠标、卡片另外用真事件走过，见 7.3 |
-| 四 | 14 – 15 连接说明、四件小事、发版 | **代码做完（12-23），等 Ocean 试；本机换装做完；发布等苹果公证** | 任务 14 `23025eb`、14a `dcaf6d5`、14b `80158ab`、14c `710955e`、14d `83f7f1c`、15 查出来的一处 `dcdb247`、版本号 `fbd7386`。都没推 | `npx vitest run` 1545 过，166 个文件（开工时 1537、165）；`npx tsc -b` 0；`cargo test --lib` 356 过、0 红、18 ignored（开工时 354 过）；`node scripts/i18n-check.mjs` 没有缺的。真客户端、真库副本、按键和鼠标见 7.4，Windows 和换装见 7.5 |
+| 一 | 1 – 4 滑槽和长块 | **做完（12-21），Ocean 12-22 验收通过**（第 416 条） | 任务 1 `50b32fe`、2 `c237386`、3 `8125187`、4 `c13800b`；补任务 3 的两处 `9dd7336`、`b30a20f`。12-23 随 v0.8.3 推了 | `npx vitest run` 1428 过，158 个文件（开工时 1397、153）；`npx tsc -b` 0；`cargo test --lib` 330 过、0 红、18 ignored（和开工时一样）；`node scripts/i18n-check.mjs` 没有缺的。点、拖、滚、按键另外用真事件走过，见 7.1 |
+| 二 | 5 – 8 搜索 | **做完（12-22），等 Ocean 试** | 任务 5 `e3804e0`、6 `7598a78`、7 `8c0124a`、8 `07536d7`。12-23 随 v0.8.3 推了 | `npx vitest run` 1478 过，162 个文件（开工时 1428、158）；`npx tsc -b` 0；`cargo test --lib` 344 过、0 红、18 ignored（开工时 330 过）；`node scripts/i18n-check.mjs` 没有缺的。按键、打字、鼠标另外用真事件走过，见 7.2 |
+| 三 | 9 – 13c 误触和小毛病 | **做完（12-22），等 Ocean 试** | 任务 9 `a0081e9`、10 `647a56d`、11 `19fecd6`、12 `f24e5c0`、13 `9d7f9d3`、13a `6717d3a`、13b `781c17a`、13c `21b79f2` 和 `d33ba7e`。12-23 随 v0.8.3 推了 | `npx vitest run` 1537 过，165 个文件（开工时 1478、162）；`npx tsc -b` 0；`cargo test --lib` 354 过、0 红、18 ignored（开工时 344 过）；`node scripts/i18n-check.mjs` 没有缺的。按键、鼠标、卡片另外用真事件走过，见 7.3 |
+| 四 | 14 – 15 连接说明、四件小事、发版 | **做完（12-23），等 Ocean 试；本机已换装，v0.8.3 已发** | 任务 14 `23025eb`、14a `dcaf6d5`、14b `80158ab`、14c `710955e`、14d `83f7f1c`、15 查出来的一处 `dcdb247`、版本号 `fbd7386`。12-23 随 v0.8.3 推了 | `npx vitest run` 1545 过，166 个文件（开工时 1537、165）；`npx tsc -b` 0；`cargo test --lib` 356 过、0 红、18 ignored（开工时 354 过）；`node scripts/i18n-check.mjs` 没有缺的。真客户端、真库副本、按键和鼠标见 7.4，Windows 和换装见 7.5 |
 
 - 滑槽重新量的数：200 块，拖动最慢的 5% 从 40.5 ms 到 17.7 ms（要求不超过 20），滚动时 React 重画从 138 次到 0 次。全部的数在 7.1。
 - 说明里哪句搬去了哪：见 7.4 第一张表，没有一句是没处放、只能删的。
-- 还差什么：窗一没有了，12-22 验收通过。窗二、窗三、窗四等 Ocean 试：在他 12-23 换上的 0.8.3 里照 §6 的验收单，或者在演示版里照 7.2、7.3、7.4。发布等苹果，见 7.5。
-- 新发现记在哪：`DISCOVERED-20261221-2`（按 ↓ / ↑ 会跳回上次点中的那一块）。12-22 Ocean 说一起修，成了任务 13a，原文在附录 A。窗二两条：`DISCOVERED-20261222-1`（点查找条的 ▲▼ 之后光标不在查找条里了）、`-2`（英文要打完整个词才搜得到）。12-22 Ocean 说一起放进窗三，成了任务 13c、13b，原文在附录 A。窗三四条：`DISCOVERED-20261222-3`（图片卡片上那行尺寸被截断）、`-4`（教程里「先关掉浮动缩略图」那一步，新版起不对了）、`-5`（自己把 AI 写的旧块复制、转移到别的项目，那个项目的绿灯会亮）、`-6`（设置里「暂停捕捉手势」的说明写反了）。12-22 Ocean 说四件都放进窗四，成了任务 14a、14d、14b、14c，原文在附录 A。窗四三条，原来就有，都没动：`DISCOVERED-20261223-1`（已经是最后一块，按 ↓ 会回到它开头）、`-2`（点引用跳到很长的块，停在中段）、`-3`（要找的词在链接的网址里，算了一处，页面上看不见），在 HANDOFF 附录 I，12-23 写进了 P33 草稿。发版那天两条，也都是原来就有的：`-4`（隐私说明少写了一处读剪贴板：隐私说明当天改了，第 421 条；首页还有两句同样的话，等 Ocean 定）、`-5`（Windows 上单按一下 Alt，下一个键被吃掉）。
+- 还差什么：窗一没有了，12-22 验收通过。窗二、窗三、窗四等 Ocean 试：在他 12-23 换上的 0.8.3 里照 §6 的验收单，或者在演示版里照 7.2、7.3、7.4。v0.8.3 12-23 已发，还差两件小事，见 7.5。
+- 新发现记在哪：`DISCOVERED-20261221-2`（按 ↓ / ↑ 会跳回上次点中的那一块）。12-22 Ocean 说一起修，成了任务 13a，原文在附录 A。窗二两条：`DISCOVERED-20261222-1`（点查找条的 ▲▼ 之后光标不在查找条里了）、`-2`（英文要打完整个词才搜得到）。12-22 Ocean 说一起放进窗三，成了任务 13c、13b，原文在附录 A。窗三四条：`DISCOVERED-20261222-3`（图片卡片上那行尺寸被截断）、`-4`（教程里「先关掉浮动缩略图」那一步，新版起不对了）、`-5`（自己把 AI 写的旧块复制、转移到别的项目，那个项目的绿灯会亮）、`-6`（设置里「暂停捕捉手势」的说明写反了）。12-22 Ocean 说四件都放进窗四，成了任务 14a、14d、14b、14c，原文在附录 A。窗四三条，原来就有，都没动：`DISCOVERED-20261223-1`（已经是最后一块，按 ↓ 会回到它开头）、`-2`（点引用跳到很长的块，停在中段）、`-3`（要找的词在链接的网址里，算了一处，页面上看不见），在 HANDOFF 附录 I，12-23 写进了 P33 草稿。发版那天三条，也都是原来就有的：`-4`（隐私说明和首页少写了一处读剪贴板：当天都改了，第 421、422 条）、`-5`（Windows 上单按一下 Alt，下一个键被吃掉）、`-6`（首页说 Windows 上记下的来源只是软件名，是旧话，等 Ocean 定）。
 
 ### 7.1 窗一（2026-12-21）：滑槽和长块
 
@@ -1032,7 +1032,7 @@ Chrome 那两列是 `rail-trial/` 里的 `node build.mjs old && node measure.mjs
 **还差什么**
 
 - Ocean 照 7.2 六步、7.3 七步、上面四步试一遍，三窗都还没说验收。
-- 发布：等苹果公证，见 7.5。发版后重拍教程里的旧截图，删掉 HANDOFF §6 讲浮动缩略图的那一条。
+- 发布：12-23 已发，见 7.5。教程里的旧截图还没重拍。
 
 **Windows（12-23，Ocean 点头之后）**
 
@@ -1050,10 +1050,10 @@ Ocean 12-23 说：「换装，推送，发布，v0.8.3 ，全部做完准备下�
 - **版本号** `fbd7386`，六个文件。四项检查在这一笔上重跑：`npx vitest run` 1545 过，166 个文件；`npx tsc -b` 0；`cargo test --lib` 356 过、0 红、18 ignored；`node scripts/i18n-check.mjs` 没有缺的；sidecar 31 过。
 - **Windows 安装包**：GitHub Actions run 51315955979，从 `433f175` 编的，文件和 `fbd7386` 一样。vitest 1545 过；`cargo test` 332 过、0 红、17 ignored。`Spool_0.8.3_x64-setup.exe` 10,236,283 字节，sha256 `d056e4e8438fcc87b42290dcac100d46e416e2d74683965c381ce3367e124d30`。
 - **Windows 上真用过一遍**（下面单列）。
-- **Mac 的包**：Developer ID 签名，**没公证**，只拿来换装，不能发。
+- **换装用的 Mac 包**：Developer ID 签名，还没公证。
 - **换装**（11:14:24）：装的是上面那份。换之前 `drafts.json` 是空的，没有在跑的 AI 任务；7 个 `--mcp` 子进程一个没动。换装前后库逐项一样：v39，45 个工作区、131 个项目、1737 块、45 张图、120 个附件、104 条跟进。启动日志里双击的监听在最前一层，权限没掉。
 - **装好的这份程序**接着演示库的副本，当 MCP 服务问过：30 个工具（15 读 15 写），`--engine-run` 下 22 个，和 v0.8.2 一样；搜索正常。
-- **隐私说明**：「什么时候读剪贴板」那一句改准了，中英两页和仓库里那份（`7759c27`，第 421 条），跟这一版一起上线。
+- **隐私说明**：「什么时候读剪贴板」那一句改准了，中英两页和仓库里那份（`7759c27`，第 421 条）；首页两句也改了（`36c992f`，第 422 条）。跟这一版一起上线。
 - **推之前查过**：改动里没有密钥；正式库里的项目名只对上 6 个早就公开的常用词。`mcp-publisher validate` 过。
 
 **Windows 上试的**（GitHub 的 Windows Server 2025，真的发按键和鼠标，只用编的内容；先装 v0.8.2、放数据、用，再装 0.8.3）
@@ -1068,41 +1068,31 @@ Ocean 12-23 说：「换装，推送，发布，v0.8.3 ，全部做完准备下�
 - 连接说明 3,895 个字符，30 个工具，整段收到。页面没有报错。
 - 最后一遍（run 51320118534）27 项过 26 项。没过的是临时加的一项「单按 Alt」，v0.8.2 也一样，记成 `DISCOVERED-20261223-5`。v0.8.2 用同一套试（run 51318928752），24 项里 8 项没过：7 项是这一版改掉的（尺寸被截断，截完图要先等，晚到的图补不上，等图时打的字漏进底下的窗口），1 项没跑完，是脚本自己碰了 Alt。
 
-**卡在苹果**
+**卡过苹果**
 
-公证服务 12-23 10:56 起一直回 `HTTP status code: 403. A required agreement is missing or has expired.`。只有 Ocean 能解：登录 developer.apple.com/account，同意更新过的协议；再到 App Store Connect 的「商务 → 协议」看一眼。10 月那次点完过了几个小时才通。「通了」只认这条命令退出 0：
+公证服务 12-23 10:56 起一直回 `HTTP status code: 403. A required agreement is missing or has expired.`，12:03 恢复。中间没有发没公证的包，也没有先单独发 Windows。
 
-```sh
-( set -a; . ~/.spool-release-env; set +a; xcrun notarytool history --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" >/dev/null ) && echo 通了
-```
+**发出去的**（都在 12-23）
 
-⛔ 没公证的 dmg 不发。⛔ 也不先单独发 Windows：Release 一变成 Latest，官网 Mac 的下载按钮就断了。
+1. **Mac 的包**：早上编好、装上、试过的那份程序没有重编，只重新打包公证（`npx tauri bundle --bundles app,dmg`），所以发出去的和 Ocean 装着的是同一个程序（UUID `2E1218E2-B7C2-357E-81D0-15A34DC8D490`）。`.app` 公证 `6ad3c62d-fb9c-4ee6-8c0e-10c863bf43a5`，dmg 公证 `2bd1ed00-7efb-4858-8cc4-8267147a7e5e`，都是 Accepted，都钉上了回执。`Spool_0.8.3_aarch64.dmg` 13,810,488 字节，sha256 `c7c93d602cf446f514778538261360f14fdafc8c3cd91699b7ce313328d7bb4c`。
+2. **核过**：`.app` 和 dmg 都是 `Notarized Developer ID`；`codesign --verify --deep --strict` 过；第一行 Authority 是 Developer ID；版本 0.8.3。用公证过的这份接演示库的副本数过：30 个工具（15 读 15 写），`--engine-run` 下 22 个。
+3. **发布说明**填好了 Mac 的大小和 sha256。
+4. **标签和 Release**：附注标签 `v0.8.3` 打在 `fbd7386` 上，先只推标签；12:08 发出「Spool 0.8.3 (macOS + Windows)」，是 Latest，四个文件。
+5. **下载地址**：两个 `releases/latest/download/…` 固定名都是 200、跳到 v0.8.3；四个文件下回来，哈希全对，dmg 上的公证回执还在。
+6. **文档**：README 的「Status」、`RELEASE.md` §0.0、台账 §1.2、HANDOFF 都改了；HANDOFF §6 讲浮动缩略图的那条删了。
+7. **官网**：首页有两句「什么时候读剪贴板」也不准，Ocean 点头后一起改了（`36c992f`，第 422 条）。推 `main` 之前，把新增的行、每一笔提交、提交说明都扫过：没有密钥、没有邮箱；正式库里的项目名和工作区名，对上的都是早就公开的词。
 
-**苹果通了之后，按这个顺序**
+**还差的**
 
-1. 打 Mac 的包。`.app` 会自动公证、钉上回执；输出写进文件，不接 `| tail`：
-
-   ```sh
-   ( set -a; . ~/.spool-release-env; set +a; CI=true CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP=none APPLE_SIGNING_IDENTITY="Developer ID Application: Hanze JIN (Q5Y5JRXZ58)" npm run tauri build ) > 日志文件 2>&1
-   ```
-
-   dmg 要另外补公证（`RELEASE.md` §2）：`notarytool submit <dmg 的绝对路径> --wait`，再 `stapler staple`。两个 submission id 都留下。偶尔报时间戳错误，重跑就行。
-2. 核：`.app` 和 dmg 的 `spctl -a -vv -t install` 都是 `Notarized Developer ID`；`codesign --verify --deep --strict` 过；第一行 Authority 是 Developer ID；版本 0.8.3。
-3. `docs/RELEASE_NOTES_v0.8.3.md` 填上 Mac 的大小和 sha256，删掉最上面那段注释。
-4. 附注标签 `v0.8.3` 打在 `fbd7386` 上，只推标签。`gh release create v0.8.3 --verify-tag --latest`，标题「Spool 0.8.3 (macOS + Windows)」，四个文件：两个带版本号的，和两个固定名的 `Spool-macOS-arm64.dmg`、`Spool-windows-x64-setup.exe`。Windows 的用 `~/Desktop/Spool/P32-release-20261223/` 里那个。
-5. 两个 `releases/latest/download/…` 固定名都是 200、跳到 v0.8.3；四个文件下回来，哈希对得上。
-6. README 的「Status」改成 v0.8.3；`RELEASE.md` §0.0 改最新发布；台账 §1.2 加一段；HANDOFF §6 删掉讲浮动缩略图的那条。提交。
-7. 推的那天不是 12-23，先把隐私说明的日期改成那天：`docs/PRIVACY.md`、`site/privacy.html`、`scripts/site-zh-privacy.html`，再跑 `node scripts/build-site-zh.mjs`。推 `main`（推前再扫一遍新增的行），`git update-ref refs/remotes/origin/main HEAD`；等 Pages 部署完，打开线上中英教程，看「截图」那一步是新的；中英隐私说明，看剪贴板那一句是新的。
-8. 删远端临时分支 `p32-windows`。
-9. 请 Ocean 发 MCP Registry。在对话框里：`! cd ~/Desktop/Knote && mcp-publisher login github --token "$(gh auth token)" && mcp-publisher publish`；在终端里跑就去掉开头的 `!`。跑完查线上 isLatest 是不是 0.8.3（12-23 时是 0.8.2）。
-10. 首屏改 `COMPLETE — 待 Ocean 验收`，移进 `docs/archive/product-taskbooks/`；下发 P33。
+- **MCP Registry 要 Ocean 自己跑**（线上还是 0.8.2）。在对话框里：`! cd ~/Desktop/Knote && mcp-publisher login github --token "$(gh auth token)" && mcp-publisher publish`；在终端里跑就去掉开头的 `!`。
+- **重拍教程里的旧截图**：要占屏幕，先问 Ocean。
 
 **没验的、说不清的**
 
 - Mac 上真手连按两下 ⌥、长按、⌘⇧3：Ocean 的「暂停捕捉手势」开着，是有意的，没动。照 §6 第 7 – 9 条试，试之前先把它关掉。
 - 0.8.3 启动时，日志里多了两行 `sandbox_extension_consume failed: 22 (Invalid argument)`。不是 Spool 自己打的，以前的日志里没有，来历没查清；没看到有什么受影响。
 
-**东西在哪**：`~/Desktop/Spool/P32-release-20261223/`（Windows 安装包，编译和试装的日志、截图、用过的脚本）；试装的脚本和用法在 `~/Desktop/Spool/P32-screenshots-20261221/harness/windows-runner/`。临时分支 `p32-windows` 还在 GitHub 上，发完再删。
+**东西在哪**：`~/Desktop/Spool/P32-release-20261223/`（两个平台的安装包，编译、公证和试装的日志，截图，用过的脚本）；试装的脚本和用法在 `~/Desktop/Spool/P32-screenshots-20261221/harness/windows-runner/`。临时分支 `p32-windows` 还在 GitHub 上，发完再删。
 
 ## 附录 A · 搬来的原文
 
